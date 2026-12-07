@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>المصحف المعلّم</title>
+<title>حلقتي</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f5132">
 <link rel="icon" href="icon-192.png">
@@ -146,7 +146,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
 </head>
 <body>
 <header>
-  <h1>المصحف المعلّم</h1>
+  <h1>حلقتي</h1>
   <button class="hdbtn" id="darkBtn" title="الوضع الليلي">🌙</button><button class="hdbtn" id="focusBtn" title="وضع التركيز" style="left:54px">⛶</button>
   <nav id="nav">
     <button data-s="mushaf" class="on">المصحف</button>
@@ -474,7 +474,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
   </div>
 </div>
 <div id="toast"></div>
-<footer>المصحف المعلّم — مساعد في المراجعة، ولا يُغني عن التلقّي من شيخ.</footer>
+<footer>حلقتي — مساعد في المراجعة، ولا يُغني عن التلقّي من شيخ.</footer>
 
 <script>
 'use strict';
@@ -994,7 +994,7 @@ $('#recExport').onclick=async()=>{const all=await DB.all();if(!all.length){toast
   for(const r of all){const ext=/mp4/.test(r.mime)?'m4a':/ogg/.test(r.mime)?'ogg':'webm';
     const fn=`audio/${String(r.id).padStart(4,'0')}_s${pad(r.surah)}_a${pad(r.from)}-${pad(r.to)}_${r.kind}.${ext}`;
     files.push({name:fn,data:new Uint8Array(await r.blob.arrayBuffer())});const {blob,...m}=r;meta.push({...m,file:fn});}
-  files.push({name:'metadata.json',data:enc.encode(JSON.stringify({app:'المصحف المعلّم',exported:new Date().toISOString(),count:meta.length,clips:meta},null,2))});
+  files.push({name:'metadata.json',data:enc.encode(JSON.stringify({app:'حلقتي',exported:new Date().toISOString(),count:meta.length,clips:meta},null,2))});
   const z=makeZip(files),a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=`mushaf-recordings-${today()}.zip`;document.body.appendChild(a);a.click();a.remove();
   toast('تم التصدير — ابعتلي الملف ده');};
 
@@ -1055,7 +1055,7 @@ function pUpd(){if(!P.on)return;const R=P.rec||lrec();
   $$('.ayah.playing').forEach(x=>x.classList.remove('playing'));
   if(cur&&cur.n===P.s){const el=document.querySelector(`.ayah[data-k="${P.a-1}"]`);if(el){el.classList.add('playing');
     if(P.follow&&$('#mushaf').classList.contains('on')&&!scrolling){const r=el.getBoundingClientRect();if(r.top<130||r.bottom>innerHeight-140)el.scrollIntoView({block:'center',behavior:'smooth'});}}}
-  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:surahName(P.s),artist:R.name,album:'المصحف المعلّم',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});}catch(e){}}}
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:surahName(P.s),artist:R.name,album:'حلقتي',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});}catch(e){}}}
 if('mediaSession' in navigator){try{const ms=navigator.mediaSession;ms.setActionHandler('play',pToggle);ms.setActionHandler('pause',pToggle);
   ms.setActionHandler('nexttrack',()=>pJump(1));ms.setActionHandler('previoustrack',()=>pJump(-1));ms.setActionHandler('stop',pStop);}catch(e){}}
 $('#pbPrev').onclick=()=>pJump(-1);$('#pbPlay').onclick=pToggle;$('#pbNext').onclick=()=>pJump(1);$('#pbStop').onclick=pStop;$('#pbPage').onclick=pShowPage;
@@ -1311,7 +1311,8 @@ $('#tbReset').onclick=()=>{const t=store.get('tasbih',{n:0,goal:33,total:0});t.n
 const RA=new Audio();let radios=null;
 async function radioInit(){if(radios)return renderRadios();$('#raList').innerHTML='<div class="mut">جاري التحميل…</div>';
   try{const r=await fetch('https://mp3quran.net/api/v3/radios?language=ar');const j=await r.json();radios=(j.radios||[]).map(x=>({n:x.name,u:x.url}));
-    const top=radios.findIndex(x=>/القاهرة/.test(x.n));if(top>0)radios.unshift(radios.splice(top,1)[0]);renderRadios();}
+    radios.unshift({n:'إذاعة القرآن الكريم من القاهرة (مصر)',u:'https://stream.radiojar.com/8s5u5tpdtwzuv'});
+    const pri=[/القاهرة/,/إذاعة القرآن الكريم/,/العامة/,/تلاوات خاشعة/];const rank=x=>{const i=pri.findIndex(r=>r.test(x.n));return i<0?99:i;};radios.sort((a,b)=>rank(a)-rank(b));renderRadios();}
   catch(e){$('#raList').innerHTML='<div class="mut">تعذّر تحميل قائمة الإذاعات — تأكد من الإنترنت.</div>';}}
 function renderRadios(){const q=norm($('#raQ').value||'',false);$('#raList').innerHTML=radios.filter(x=>!q||norm(x.n,false).includes(q)).slice(0,150).map((x,i)=>`<button class="b alt" data-ra="${radios.indexOf(x)}">📻 ${esc(x.n)}</button>`).join('');}
 $('#raQ').oninput=()=>radios&&renderRadios();
