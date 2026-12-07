@@ -55,12 +55,12 @@ button.b:disabled{opacity:.5;cursor:default}
 body.hasbar footer{padding-bottom:150px}body.hasbar #panel{bottom:118px}
 .ayah.playing{background:#d7f0df;border-radius:8px}
 /* التقويم */
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal .h{text-align:center;font-weight:700;color:var(--g);font-size:13px}
-.cal .d{background:#fff;border:1px solid var(--line);border-radius:8px;min-height:58px;padding:4px;text-align:center;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-width:560px;margin:0 auto}
+.cal .h{text-align:center;font-weight:700;color:var(--g);font-size:11px}
+.cal .d{background:#fff;border:1px solid var(--line);border-radius:6px;min-height:38px;padding:2px 1px;text-align:center;font-size:10px;line-height:1.25;overflow:hidden}
 .cal .d.out{opacity:.35}.cal .d.today{border:2px solid var(--g2);background:#e6f4ea}
-.cal .d b{display:block;font-size:17px}.cal .d small{color:var(--mut)}
-.cal .d .ev{display:block;color:#b02a37;font-size:11px;font-weight:700}
+.cal .d b{display:block;font-size:14px}.cal .d small{color:var(--mut)}
+.cal .d .ev{display:block;color:#b02a37;font-size:8.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cal .d.white{background:#fffbe9}
 /* الخطة */
 .dchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
@@ -146,6 +146,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
       <select id="surahSel" aria-label="السورة"><option>جاري تحميل السور…</option></select>
       <button class="b alt" id="showBtn">عرض</button>
       <button class="b alt" id="playSurahBtn">▶ استمع للسورة</button>
+      <select id="mRec" aria-label="القارئ" title="القارئ"></select>
       <button class="b alt" id="scrollBtn">تمرير تلقائي</button>
       <label class="mut">السرعة <input type="range" id="speed" min="5" max="120" value="30" style="vertical-align:middle"></label>
     </div>
@@ -277,7 +278,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
 <!-- التقويم -->
 <section id="cal">
   <div class="card" style="text-align:center">
-    <div id="calToday" style="font-size:18px;font-weight:700;color:var(--g)"></div>
+    <div id="calToday" style="font-size:16px;font-weight:700;color:var(--g)"></div>
   </div>
   <div class="card">
     <div class="row" style="justify-content:space-between">
@@ -291,7 +292,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
       <button class="b alt" id="calNow">اليوم</button>
     </div>
     <div class="cal" id="calGrid"></div>
-    <div class="mut" style="margin-top:8px">التاريخ الهجري حسب تقويم أم القرى، وممكن يختلف يوم عن رؤية الهلال.</div>
+    <div class="mut" style="margin-top:6px;font-size:12px">الخانات الصفرا = الأيام البيض. الهجري حسب تقويم أم القرى، وممكن يختلف يوم عن رؤية الهلال.</div>
   </div>
   <div class="card">
     <b>تحويل التاريخ</b>
@@ -349,7 +350,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
       <label><input type="radio" name="recKind" value="errors" checked> فيها غلطات مقصودة</label>
       <label><input type="radio" name="recKind" value="correct"> قراءة صحيحة</label>
     </div>
-    <div id="errHelp" class="mut" style="margin-top:8px;background:#fff4d6;border-radius:8px;padding:6px 10px">١) دوس على الكلمة اللي هتغلط فيها وحدد نوع الغلطة. ٢) سجّل وانت بتقرأ الآيات وتغلط في الكلمات المعلّمة بالظبط، وباقي الكلام يبقى صح.</div>
+    <div id="errHelp" class="mut" style="margin-top:8px;background:#fff4d6;border-radius:8px;padding:6px 10px">١) دوس على الكلمة اللي هتغلط فيها واختار نوع الغلطة. ٢) التطبيق هيكتبلك تنطقها إزاي غلط بالظبط (بالأحمر)، ولو مش عاجبك دوس "اقتراح تاني". ٣) سجّل وانت بتقرأ الآيات صح، وفي الكلمات دي تنطقها زي المكتوب بالأحمر.</div>
     <div id="recText" class="quran" style="margin-top:8px"></div>
     <div id="errList"></div>
     <div class="row" style="margin-top:10px">
@@ -778,6 +779,27 @@ $('#resetWird').onclick=()=>{if(confirm('ترجع الورد لأول القرآ
 
 /* ===== التسجيلات ===== */
 const ETYPES={tashkeel:'تشكيل (حركة)',madd:'مد',letter:'حرف متشابه',other:'أخرى'};
+const HAR={'َ':'فتحة','ُ':'ضمة','ِ':'كسرة','ْ':'سكون','ۡ':'سكون','ً':'تنوين فتح','ٌ':'تنوين ضم','ٍ':'تنوين كسر'};
+const HSWAP={'ُ':'َ','َ':'ِ','ِ':'َ','ْ':'َ','ۡ':'َ','ٌ':'ً','ً':'ٍ','ٍ':'ٌ'};
+const LSWAP={'ص':'س','س':'ص','ض':'د','د':'ض','ط':'ت','ت':'ط','ظ':'ز','ذ':'ز','ز':'ذ','ث':'س','ق':'ك','ك':'ق','ح':'ه','ه':'ح','ع':'أ'};
+const isL=c=>/[ء-يٱ]/.test(c);
+function baseAt(w,i){for(let j=i;j>=0;j--)if(isL(w[j]))return j;return -1;}
+const hl=(w,a,b,rep)=>esc(w.slice(0,a))+`<u style="color:#b02a37;text-decoration-thickness:2px">${esc(rep!=null?rep:w.slice(a,b))}</u>`+esc(w.slice(b));
+// يطلّع كل طرق الغلط الممكنة في الكلمة حسب النوع
+function errOptions(w,type){const out=[];
+  if(type==='tashkeel'){for(let i=w.length-1;i>=0;i--){const c=w[i];if(!HSWAP[c])continue;const b=baseAt(w,i);if(b<0)continue;const n=HSWAP[c];
+      if(w[b]==='ل'&&b>0&&w[b-1]==='ٱ')continue;
+      if(w[i+1]==='ٰ'||(c==='َ'&&w[i+1]==='ا')||(c==='ُ'&&w[i+1]==='و')||(c==='ِ'&&(w[i+1]==='ي'||w[i+1]==='ى')))continue;
+      const wrong=w.slice(0,i)+n+w.slice(i+1);out.push({wrong,html:hl(wrong,b,i+1),hint:`انطق «${w[b]}» ب${HAR[n]} بدل ال${HAR[c]}`});}}
+  else if(type==='madd'){for(let i=w.length-1;i>=0;i--){const c=w[i];
+      if(c==='ٓ'){const b=baseAt(w,i);const wrong=w.slice(0,i)+w.slice(i+1);out.push({wrong,html:hl(w,b,i+1),hint:`المد هنا طويل (٤ أو ٦ حركات) — اقرأه قصير حركتين بس`});}
+      else if(c==='ٰ'||(i>0&&!/[ً-ْۡ۟۠ٓ]/.test(w[i+1]||'')&&((c==='ا'&&w[i-1]==='َ')||(c==='و'&&w[i-1]==='ُ')||((c==='ي'||c==='ى')&&w[i-1]==='ِ')))){
+        const b=baseAt(w,i-1);if(b<0)continue;const wrong=w.slice(0,i)+w.slice(i+1);out.push({wrong,html:hl(w,b,i+1),hint:`احذف المد هنا — انطقها من غير ما تمد الحرف (كأن الـ«${c==='ٰ'?'ا':c}» مش موجودة)`});}}}
+  else if(type==='letter'){for(let i=0;i<w.length;i++){const c=w[i];if(!LSWAP[c])continue;const n=LSWAP[c];const wrong=w.slice(0,i)+n+w.slice(i+1);
+      out.push({wrong,html:hl(wrong,i,i+1),hint:`انطق «${c}» كأنها «${n}»`});}}
+  return out;}
+function setErrPick(i,k){const e=RC.errs[i],opts=errOptions(RC.words[i].t,e.type);e.k=opts.length?k%opts.length:0;const o=opts[e.k];
+  e.said=o?o.wrong:(e.type==='other'?e.said:'');e.hint=o?o.hint:'';e.n=opts.length;}
 const DB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{const r=indexedDB.open('mm_rec',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error);});},
   async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('clips',mode);const st=t.objectStore('clips');const out=fn(st);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);});},
@@ -807,14 +829,23 @@ $('#recFrom').onchange=()=>{if(+$('#recTo').value<+$('#recFrom').value)$('#recTo
 $('#recTo').onchange=()=>{if(+$('#recTo').value<+$('#recFrom').value)$('#recFrom').value=$('#recTo').value;if(+$('#recTo').value-+$('#recFrom').value>9)$('#recFrom').value=+$('#recTo').value-9;recRenderText();};
 $$('input[name="recKind"]').forEach(r=>r.onchange=()=>{const e=recKind()==='errors';$('#errHelp').style.display=e?'':'none';if(!e){RC.errs={};}recRenderErrs();});
 $('#recText').addEventListener('click',e=>{const w=e.target.closest('.wpick');if(!w||recKind()!=='errors')return;const i=+w.dataset.i;
-  if(RC.errs[i])delete RC.errs[i];else RC.errs[i]={type:'tashkeel',said:''};recRenderErrs();});
+  if(RC.errs[i])delete RC.errs[i];else{RC.errs[i]={type:'tashkeel',said:'',k:0};setErrPick(i,0);}recRenderErrs();});
 function recRenderErrs(){$$('#recText .wpick').forEach(el=>el.classList.toggle('bad',!!RC.errs[el.dataset.i]));
   const ks=Object.keys(RC.errs).map(Number).sort((a,b)=>a-b);
-  $('#errList').innerHTML=ks.length?`<div class="mut" style="margin-top:8px">الغلطات المقصودة (${arNum(ks.length)}):</div>`+ks.map(i=>`<div class="errrow" data-i="${i}"><span class="q">${esc(RC.words[i].t)}</span>
-    <select data-f="type">${Object.entries(ETYPES).map(([k,v])=>`<option value="${k}" ${RC.errs[i].type===k?'selected':''}>${v}</option>`).join('')}</select>
-    <input data-f="said" placeholder="هتقرأها إزاي؟ (اختياري)" value="${esc(RC.errs[i].said)}" style="width:170px">
-    <button class="b alt" data-f="rm">✖</button></div>`).join(''):'';}
-$('#errList').addEventListener('input',e=>{const r=e.target.closest('.errrow');if(!r)return;const f=e.target.dataset.f;if(f==='type'||f==='said')RC.errs[r.dataset.i][f]=e.target.value;});
+  $('#errList').innerHTML=ks.length?`<div class="mut" style="margin-top:8px">الغلطات المقصودة (${arNum(ks.length)}):</div>`+ks.map(i=>{const e=RC.errs[i],w=RC.words[i].t,o=errOptions(w,e.type)[e.k||0];
+    return `<div class="errrow" data-i="${i}" style="display:block">
+    <div class="row"><span class="mut">الكلمة:</span><span class="q" style="color:#1d1d1d">${esc(w)}</span>
+      <select data-f="type">${Object.entries(ETYPES).map(([k,v])=>`<option value="${k}" ${e.type===k?'selected':''}>${v}</option>`).join('')}</select>
+      <button class="b alt" data-f="rm" style="margin-inline-start:auto">✖</button></div>
+    ${e.type==='other'?`<div class="row" style="margin-top:6px"><input data-f="said" placeholder="اكتب الغلطة بكلامك (مثلاً: هبدّل الكلمة بكلمة تانية)" value="${esc(e.said||'')}" style="flex:1"></div>`
+     :o?`<div style="margin-top:6px;background:#fdecee;border-radius:8px;padding:6px 10px">📢 انطقها كده: <span class="q">${o.html}</span><br><b>${o.hint}</b>
+        ${e.n>1?`<button class="b alt" data-f="next" style="padding:4px 10px;margin-top:4px">🔄 اقتراح تاني (${arNum((e.k||0)+1)} من ${arNum(e.n)})</button>`:''}</div>`
+     :`<div class="mut" style="margin-top:6px;color:#b02a37">الكلمة دي مفيهاش ${ETYPES[e.type]} ينفع نغلط فيه — اختار نوع تاني أو كلمة تانية.</div>`}
+    </div>`;}).join(''):'';}
+$('#errList').addEventListener('input',e=>{const r=e.target.closest('.errrow');if(!r)return;const f=e.target.dataset.f,i=r.dataset.i;
+  if(f==='said'){RC.errs[i].said=e.target.value;RC.errs[i].hint='';}});
+$('#errList').addEventListener('change',e=>{const r=e.target.closest('.errrow');if(!r||e.target.dataset.f!=='type')return;const i=r.dataset.i;RC.errs[i].type=e.target.value;RC.errs[i].said='';setErrPick(i,0);recRenderErrs();});
+$('#errList').addEventListener('click',e=>{const r=e.target.closest('.errrow');if(r&&e.target.dataset.f==='next'){const i=r.dataset.i;setErrPick(i,(RC.errs[i].k||0)+1);recRenderErrs();}});
 $('#errList').addEventListener('click',e=>{if(e.target.dataset.f!=='rm')return;delete RC.errs[e.target.closest('.errrow').dataset.i];recRenderErrs();});
 function recReset(){RC.blob=null;$('#recPreview').style.display='none';$('#recPreview').removeAttribute('src');$('#recSave').disabled=true;$('#recDiscard').style.display='none';$('#recTimer').textContent='';}
 $('#recBtn').onclick=async()=>{
@@ -836,11 +867,12 @@ $('#recBtn').onclick=async()=>{
 $('#recDiscard').onclick=()=>{recReset();$('#recBtn').textContent='⏺ ابدأ التسجيل';};
 $('#recSave').onclick=async()=>{if(!RC.blob)return;const kind=recKind();
   if(kind==='errors'&&!Object.keys(RC.errs).length){alert('مفيش غلطات معلّمة.');return;}
+  if(kind==='errors'&&Object.values(RC.errs).some(e=>!e.said)){alert('فيه كلمة معلّمة من غير غلطة محددة — غيّر نوعها أو شيلها.');return;}
   const spk={type:$('#spkType').value,dia:$('#spkDia').value,name:$('#spkName').value.trim()};store.set('spk',spk);
   const rec={created:new Date().toISOString(),surah:RC.surah.number,surahName:RC.surah.name,from:+$('#recFrom').value,to:+$('#recTo').value,
     kind,speaker:spk,duration:Math.round(RC.dur*10)/10,mime:RC.mime,blob:RC.blob,
     text:RC.words.map(w=>w.t).join(' '),
-    errors:Object.entries(RC.errs).map(([i,e])=>({wordIndex:+i,ayah:RC.words[i].a,word:RC.words[i].t,type:e.type,said:e.said}))};
+    errors:Object.entries(RC.errs).map(([i,e])=>({wordIndex:+i,ayah:RC.words[i].a,word:RC.words[i].t,type:e.type,said:e.said,instruction:e.hint||''}))};
   try{await DB.add(rec);}catch(e){alert('تعذّر الحفظ على الجهاز.');return;}
   toast('تم حفظ التسجيل ✔');recReset();$('#recBtn').textContent='⏺ ابدأ التسجيل';RC.errs={};recRenderErrs();recRenderList();};
 const SPK={man:'رجل',woman:'سيدة',child:'طفل'},DIA={eg:'مصري',sa:'سعودي',other:'أخرى'};
@@ -955,10 +987,12 @@ async function listenInit(){
 async function lFill(v){const n=await ensureLen(+$('#lSurah').value);$('#lFrom').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${arNum(i+1)}</option>`).join('');$('#lFrom').value=Math.min(v||1,n||1);}
 $('#lSurah').onchange=()=>{store.set('lSurah',+$('#lSurah').value);store.set('lFrom',1);lFill(1);};
 $('#lFrom').onchange=()=>store.set('lFrom',+$('#lFrom').value);
-$('#lRec').onchange=e=>{store.set('lrec',e.target.value);lNote();};
+$('#lRec').onchange=e=>{store.set('lrec',e.target.value);$('#mRec').value=e.target.value;lNote();};
 $('#pCont').onchange=e=>store.set('pCont',e.target.checked);
 $('#lWith').onclick=()=>pStart(+$('#lSurah').value,+$('#lFrom').value||1,true);
 $('#lOnly').onclick=()=>pStart(+$('#lSurah').value,+$('#lFrom').value||1,false);
+$('#mRec').innerHTML=LREC.map(r=>`<option value="${r.id}">🎙 ${r.name}</option>`).join('');$('#mRec').value=lrec().id;
+$('#mRec').onchange=e=>{store.set('lrec',e.target.value);if($('#lRec').options.length)$('#lRec').value=e.target.value;lNote();if(P.on)pStart(P.s,P.a,P.follow);};
 $('#playSurahBtn').onclick=()=>pStart(+$('#surahSel').value||1,1,true);
 
 /* ===== الفهرس ===== */
@@ -995,11 +1029,11 @@ function calRender(){const t=day0(new Date());
     const h1=hP(start),h2=hP(end);$('#calSub').textContent=h1.m===h2.m?`${HM[h1.m-1]} ${arNum(h1.y)}`:`${HM[h1.m-1]} – ${HM[h2.m-1]} ${arNum(h2.y)} هـ`;}
   else{start=day0(calAnchor);while(hP(start).d!==1)start=addD(start,-1);end=addD(start,27);while(hP(addD(end,1)).d!==1)end=addD(end,1);
     const h=hP(start);$('#calTitle').textContent=`${HM[h.m-1]} ${arNum(h.y)} هـ`;$('#calSub').textContent=`${gStr(start)} – ${gStr(end)}`;}
-  const lead=(start.getDay()+1)%7;let h=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].map(x=>`<div class="h">${x}</div>`).join('');
+  const lead=(start.getDay()+1)%7;let h=['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'].map(x=>`<div class="h">${x}</div>`).join('');
   for(let i=0;i<lead;i++)h+='<div></div>';
   for(let d=day0(start);d<=end;d=addD(d,1)){const hh=hP(d),ev=hEvent(hh),isT=d.toDateString()===t.toDateString(),white=hh.d>=13&&hh.d<=15;
     const big=calMode()==='g'?arNum(d.getDate()):arNum(hh.d),small=calMode()==='g'?`${arNum(hh.d)} ${hh.d===1?HM[hh.m-1]:''}`:`${arNum(d.getDate())} ${d.getDate()===1?GM[d.getMonth()]:''}`;
-    h+=`<div class="d${isT?' today':''}${white?' white':''}" title="${hStr(d)} — ${gStr(d)}"><b>${big}</b><small>${small}</small>${ev?`<span class="ev">${ev}</span>`:white&&hh.d===13?'<span class="ev" style="color:#8a5a00">الأيام البيض</span>':''}</div>`;}
+    h+=`<div class="d${isT?' today':''}${white?' white':''}" title="${hStr(d)} — ${gStr(d)}"><b>${big}</b><small>${small}</small>${ev?`<span class="ev">${ev}</span>`:''}</div>`;}
   $('#calGrid').innerHTML=h;}
 $('#calPrev').onclick=()=>{calAnchor=calMode()==='g'?new Date(calAnchor.getFullYear(),calAnchor.getMonth()-1,15,12):addD(calAnchor,-29);calRender();};
 $('#calNext').onclick=()=>{calAnchor=calMode()==='g'?new Date(calAnchor.getFullYear(),calAnchor.getMonth()+1,15,12):addD(calAnchor,30);calRender();};
