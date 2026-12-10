@@ -1,5 +1,5 @@
-const C='mm-v2', DATA='mm-data-v1';
-const SHELL=['./','./index.html','./manifest.json','./adhkar.json','./icon-192.png','./icon-512.png'];
+const C='mm-v3', DATA='mm-data-v1';
+const SHELL=['./','./index.html','./manifest.json','./adhkar.json','./quizdata.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==DATA).map(k=>caches.delete(k)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{

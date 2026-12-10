@@ -15,11 +15,20 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--g);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px #0003;position:sticky}
-header h1{margin:0;padding:10px 14px 4px;font-size:20px}
-nav{display:flex;overflow-x:auto;gap:4px;padding:4px 8px 8px}
-nav button{flex:0 0 auto;background:transparent;color:#d8efe2;border:0;padding:8px 12px;border-radius:20px;font:600 15px Cairo,sans-serif;cursor:pointer}
+header h1{margin:0;padding:6px 12px 0;font-size:17px;line-height:30px}
+nav{display:flex;overflow-x:auto;gap:2px;padding:2px 6px 6px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:transparent;color:#d8efe2;border:0;padding:4px 10px;border-radius:16px;font:600 13.5px Cairo,sans-serif;cursor:pointer}
 nav button.on{background:#fff;color:var(--g)}
 main{max-width:900px;margin:0 auto;padding:12px}
+@media(max-width:640px){main{padding:6px}.card{padding:10px!important;border-radius:10px!important;margin-bottom:8px!important}
+  select,input,button.b{font-size:14px!important;padding:6px 9px!important}.hdbtn{top:4px!important;height:28px!important;width:32px!important;font-size:15px!important}#focusBtn{left:46px!important}}
+.mbar{display:flex;gap:6px;align-items:center}.mbar select{flex:1;min-width:0}
+.ib{flex:0 0 auto;width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--g);font-size:18px;cursor:pointer;padding:0}
+.ib.on{background:var(--g2);color:#fff;border-color:var(--g2)}
+#mMore{display:none;margin-top:8px}#mMore.on{display:block}
+.marks{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.marks:empty{display:none}.marks button{flex:0 0 auto}
+.qexp{margin-top:8px;background:#fbf6e6;border-radius:10px;padding:8px 12px;font-size:14px}.qexp .q{font-family:'Amiri Quran',serif;font-size:18px;line-height:1.9}
+body.dark .qexp{background:#232a24}
 section{display:none}section.on{display:block}
 body.p-white{--bg:#f4f4f4;--card:#fff;--line:#e3e3e3}
 body.p-green{--bg:#e9f3ea;--card:#f6fbf6;--line:#cfe3d2}
@@ -53,7 +62,7 @@ button.b.red{background:#b02a37}
 button.b:disabled{opacity:.5;cursor:default}
 .mut{color:var(--mut);font-size:14px}
 .quran{font-family:'Amiri Quran','Amiri',serif;font-size:var(--qsize);line-height:2.3;text-align:justify}
-.sname{text-align:center;font:700 22px Cairo,sans-serif;color:var(--g);border:2px solid var(--line);border-radius:12px;padding:6px;margin:14px 0 6px;background:#fbf6e6}
+.sname{text-align:center;font:700 19px Cairo,sans-serif;color:var(--g);border:2px solid var(--line);border-radius:12px;padding:3px;margin:6px 0 4px;background:#fbf6e6}
 .basm{text-align:center;font-family:'Amiri Quran',serif;font-size:calc(var(--qsize)*.95);margin-bottom:6px}
 .ayah{cursor:pointer;border-radius:8px}
 .ayah:hover,.ayah.sel{background:#f1e6c4}
@@ -177,20 +186,21 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
 <!-- المصحف -->
 <section id="mushaf" class="on">
   <div class="card">
-    <div class="row">
-      <button class="b" id="idxBtn">📑 الفهرس</button>
+    <div class="mbar">
+      <button class="ib" id="idxBtn" title="الفهرس">📑</button>
       <select id="surahSel" aria-label="السورة"><option>جاري تحميل السور…</option></select>
-      <button class="b alt" id="showBtn">عرض</button>
-      <button class="b alt" id="playSurahBtn">▶ استمع للسورة</button>
-      <select id="mRec" aria-label="القارئ" title="القارئ"></select>
-      <button class="b alt" id="scrollBtn">تمرير تلقائي</button>
-      <label class="mut">السرعة <input type="range" id="speed" min="5" max="120" value="30" style="vertical-align:middle"></label>
+      <button class="ib" id="playSurahBtn" title="استمع للسورة">▶</button>
+      <button class="ib" id="moreBtn" title="خيارات">⚙</button>
+      <button id="showBtn" style="display:none"></button>
     </div>
     <div class="marks" id="marksRow"></div>
-    <details style="margin-top:8px"><summary class="mut">دليل ألوان التجويد</summary>
-      <div class="legend" id="legend"></div>
-    </details>
-    <div class="mut" style="margin-top:6px">اضغط على أي آية لعرض التفسير الميسّر والاستماع لها.</div>
+    <div id="mMore">
+      <div class="row"><select id="mRec" aria-label="القارئ" title="القارئ"></select>
+        <button class="b alt" id="scrollBtn">تمرير تلقائي</button>
+        <label class="mut">السرعة <input type="range" id="speed" min="5" max="120" value="30" style="vertical-align:middle;width:110px"></label></div>
+      <details style="margin-top:6px"><summary class="mut">دليل ألوان التجويد</summary><div class="legend" id="legend"></div></details>
+      <div class="mut" style="margin-top:4px">اضغط على أي آية لعرض التفسير والاستماع والعلامات.</div>
+    </div>
   </div>
   <div class="card" id="idxCard" style="display:none">
     <div class="row"><b style="flex:1">فهرس السور</b><input id="idxSearch" placeholder="ابحث باسم السورة" style="width:170px"></div>
@@ -584,7 +594,7 @@ async function initSurahs(){
 }
 $('#legend').innerHTML=Object.entries(TJ).filter(([k])=>!['s','d'].includes(k)).map(([k,v])=>`<span><b class="tj-${k}" style="background:currentColor"></b>${v}</span>`).join('');
 async function loadSurah(n,ayah){
-  $('#idxCard').style.display='none';$('#textCard').style.display='';$('#surahSel').value=n;
+  $('#idxCard').style.display='none';$('#idxBtn').classList.remove('on');$('#textCard').style.display='';$('#surahSel').value=n;
   const box=$('#mushafText');box.innerHTML='<div class="mut" style="font-family:Cairo">جاري التحميل…</div>';
   try{
     const d=await cached(`${API}/surah/${n}/editions/quran-tajweed,quran-uthmani,ar.muyassar`);
@@ -602,6 +612,8 @@ async function loadSurah(n,ayah){
   }catch(e){box.innerHTML='<div class="mut" style="font-family:Cairo">تعذّر التحميل — تأكد من الإنترنت وحاول تاني.</div>';}
 }
 $('#showBtn').onclick=()=>loadSurah(+$('#surahSel').value);
+$('#surahSel').onchange=()=>loadSurah(+$('#surahSel').value);
+$('#moreBtn').onclick=()=>{$('#mMore').classList.toggle('on');$('#moreBtn').classList.toggle('on');};
 $('#mushafText').addEventListener('click',e=>{const a=e.target.closest('.ayah');if(!a||!cur)return;
   $$('.ayah.sel').forEach(x=>x.classList.remove('sel'));a.classList.add('sel');const k=+a.dataset.k;
   $('#pTitle').textContent=`${cur.name.replace(/^سُورَةُ\s*/,'سورة ')} — الآية ${arNum(k+1)}`;
@@ -1120,7 +1132,7 @@ function renderIndex(){const q=norm($('#idxSearch').value||'',false);
   $('#juzList').innerHTML=JUZ.map((j,i)=>`<button data-js="${j[0]}" data-ja="${j[1]}" title="${surahName(j[0])} ${j[1]}">${arNum(i+1)}</button>`).join('');
   $('#idxList').innerHTML=(surahList.length?surahList:[]).filter(x=>!q||norm(x.name,false).includes(q)).map(x=>`<button data-s="${x.number}"><span class="n">${arNum(x.number)}</span>${sn(x.name).replace('سورة ','')}
     <small>${arNum(x.numberOfAyahs)} آية · ${x.revelationType==='Meccan'?'مكية':'مدنية'}</small></button>`).join('')||'<div class="mut">جاري التحميل…</div>';}
-$('#idxBtn').onclick=()=>{const on=$('#idxCard').style.display==='none';$('#idxCard').style.display=on?'':'none';$('#textCard').style.display=on?'none':'';if(on){renderIndex();window.scrollTo(0,0);}};
+$('#idxBtn').onclick=()=>{const on=$('#idxCard').style.display==='none';$('#idxBtn').classList.toggle('on',on);$('#idxCard').style.display=on?'':'none';$('#textCard').style.display=on?'none':'';if(on){renderIndex();window.scrollTo(0,0);}};
 $('#idxSearch').oninput=renderIndex;
 $('#idxList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)loadSurah(+b.dataset.s);});
 $('#juzList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)loadSurah(+b.dataset.js,+b.dataset.ja);});
@@ -1392,28 +1404,62 @@ const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
 const shuffle=(r,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const cut=(t,n)=>{const w=words(t);return w.length>n?w.slice(0,n).join(' ')+' …':w.join(' ');};
 const ayText=(d,i)=>{let t=d.ayahs[i].text;if(i===0&&d.number!==1&&d.number!==9&&hasBasmala(t))t=words(t).slice(4).join(' ');return t;};
-async function makeQ(r,scope){const [a,b]=QSCOPE[scope]||QSCOPE.all;
-  for(let tries=0;tries<6;tries++){const sNo=a+Math.floor(r()*(b-a+1));const d=await cached(`${API}/surah/${sNo}/quran-uthmani`);const L=d.ayahs.length;
-    const type=pick(r,L>=5?['next','surah','juz','next']:['surah','juz']);const i=Math.floor(r()*(type==='next'?L-1:L));
-    if(type==='next'){const pool=shuffle(r,[...Array(L).keys()].filter(x=>x!==i+1&&x!==i)).slice(0,3);
-      const opts=shuffle(r,[i+1,...pool]).map(x=>({t:cut(ayText(d,x),9),ok:x===i+1}));
-      return {q:'أكمل: إيه الآية اللي بعد دي؟',text:ayText(d,i),ref:`${sn(d.name)} ${arNum(i+1)}`,opts};}
-    if(type==='surah'){const others=new Set();while(others.size<3){const n=1+Math.floor(r()*114);if(n!==sNo)others.add(n);}
-      const opts=shuffle(r,[sNo,...others]).map(n=>({t:surahName(n),ok:n===sNo,plain:1}));
-      return {q:'الآية دي من أنهي سورة؟',text:ayText(d,i),ref:`${sn(d.name)} ${arNum(i+1)}`,opts};}
-    const j=d.ayahs[i].juz;if(!j)continue;const set=new Set([j]);while(set.size<4){const n=Math.min(30,Math.max(1,j+Math.round((r()-.5)*8)));set.add(n);if(set.size<4&&r()<.3)set.add(1+Math.floor(r()*30));}
-    const opts=shuffle(r,[...set].slice(0,4)).map(n=>({t:'الجزء '+arNum(n),ok:n===j,plain:1}));
-    return {q:'الآية دي في أنهي جزء؟',text:ayText(d,i),ref:`${sn(d.name)} ${arNum(i+1)}`,opts};}
+// أسئلة السيرة وأسباب النزول (أشهر أقوال المفسرين) ومعلومات
+const QNUZUL=[['سورة نزلت في أبي لهب وامرأته',111],['سورة عاتب الله فيها النبي ﷺ لما انشغل عن الصحابي الأعمى عبد الله ابن أم مكتوم',80],
+ ['سورة نزلت في الصحابية خولة بنت ثعلبة لما جادلت النبي ﷺ في زوجها',58],['سورة نزلت فيها براءة السيدة عائشة رضي الله عنها في حادثة الإفك',24],
+ ['سورة اتسمّت باسم الغزوة اللي حاصر فيها المشركون المدينة وحفر المسلمون الخندق',33],['سورة نزلت بعد غزوة بدر وتكلمت عن الغنائم',8],
+ ['سورة نزلت بعد صلح الحديبية وسمّاه الله فيها فتحاً',48],['سورة نزلت في إجلاء يهود بني النضير من المدينة',59],
+ ['سورة تكلمت عن غزوة تبوك والمتخلفين عنها',9],['سورة بدأت بخبر هزيمة الروم وبشّرت بانتصارهم بعد بضع سنين',30],
+ ['سورة نزلت بعد فترة انقطاع الوحي تطمئن النبي ﷺ',93],['سورة فيها قول عبد الله بن أُبيّ: ﴿لَيُخْرِجَنَّ الأعز منها الأذل﴾',63],
+ ['سورة أول آياتها هي أول ما نزل من القرآن',96],['سورة بتحكي قصة جيش أبرهة اللي جه يهدم الكعبة',105],
+ ['سورة فيها ذكر الهجرة: ﴿ثاني اثنين إذ هما في الغار﴾',9],['سورة تكلمت عن غزوة أُحد والرماة اللي نزلوا من الجبل',3],
+ ['سورة فيها تحويل القبلة من بيت المقدس للكعبة',2],['سورة بدأت بذكر الإسراء بالنبي ﷺ من المسجد الحرام للمسجد الأقصى',17]];
+const QFACT=[['السورة الوحيدة اللي مابتبدأش بالبسملة',9],['السورة اللي البسملة جت فيها مرتين',27],['السورة اللي فيها آية الكرسي',2],
+ ['السورة اللي النبي ﷺ قال إنها تعدل ثلث القرآن',112],['أقصر سورة في القرآن',108],['أطول سورة في القرآن',2],['السورة الوحيدة اللي اتسمّت باسم امرأة',19],
+ ['السورة الوحيدة اللي اتذكر فيها اسم صحابي (زيد)',33],['سورة اتكررت فيها ﴿فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ﴾',55],['السورة اللي فيها آية: ﴿اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ﴾',24],
+ ['سورة فيها قصة أصحاب الكهف وذي القرنين وموسى مع الخضر',18],['السورة اللي فيها سجدتين للتلاوة',22],['من حفظ أول عشر آيات منها عُصم من الدجال',18]];
+let QD=null;async function qdata(){if(!QD)QD=await (await fetch('quizdata.json')).json();return QD;}
+const sName=n=>(QD&&QD.meta[n-1]?'سورة '+QD.meta[n-1].n:surahName(n));
+function surahOpts(r,correct,near,pool){const set=new Set([correct]);const cand=(pool||[]).filter(x=>x!==correct);shuffle(r,cand);
+  for(const c of cand){if(set.size>=4)break;set.add(c);}
+  while(set.size<4){const n=near?Math.min(114,Math.max(1,correct+Math.round((r()-.5)*12))):1+Math.floor(r()*114);set.add(n);}
+  return shuffle(r,[...set]).map(n=>({t:sName(n),ok:n===correct,plain:1}));}
+function numOpts(r,v,spread){const set=new Set([v]);while(set.size<4){const n=v+Math.round((r()-.5)*2*spread);if(n>0)set.add(n);}return shuffle(r,[...set]).map(n=>({t:arNum(n),ok:n===v,plain:1}));}
+async function makeQ(r,scope){await qdata();const [a,b]=QSCOPE[scope]||QSCOPE.all;const inS=n=>n>=a&&n<=b;const one=(scope==='amma'||scope==='tabarak');
+  const types=['mut','mut','next','next','surah','start','nuzul','fact','faw','count','order'];if(scope==='all')types.push('juz');
+  for(let tries=0;tries<12;tries++){try{const type=pick(r,types);
+    if(type==='mut'){const L=QD.mut.filter(m=>inS(m[0])||inS(m[2]));if(!L.length)continue;const m=pick(r,L);const [s1,a1,s2,a2]=inS(m[0])?m:[m[2],m[3],m[0],m[1]];
+      const [x,y]=await Promise.all([cached(`${API}/ayah/${s1}:${a1}/quran-uthmani`),cached(`${API}/ayah/${s2}:${a2}/quran-uthmani`)]);
+      return {q:'🧩 متشابهات: الآية دي بالظبط في أنهي سورة؟',text:x.text,ref:`${sName(s1)} ${arNum(a1)}`,opts:surahOpts(r,s1,false,[s2]),
+        exp:`انتبه! فيه آية شبهها في ${sName(s2)} (${arNum(a2)}):<div class="q">${esc(y.text)}</div>`};}
+    if(type==='nuzul'||type==='fact'){const L=(type==='nuzul'?QNUZUL:QFACT).filter(x=>scope==='all'||inS(x[1]));if(!L.length)continue;const x=pick(r,L);
+      const pool=(type==='nuzul'?QNUZUL:QFACT).map(y=>y[1]).filter(n=>scope==='all'||inS(n));
+      return {q:(type==='nuzul'?'📜 من السيرة وأسباب النزول: ':'💡 معلومة: ')+x[0]+'؟',text:'',opts:surahOpts(r,x[1],false,pool),ref:sName(x[1]),
+        exp:type==='nuzul'?'حسب أشهر أقوال المفسرين.':''};}
+    if(type==='faw'){const L=Object.entries(QD.faw).map(([k,v])=>[+k,v]).filter(x=>inS(x[0]));if(!L.length)continue;const [sNo,ch]=pick(r,L);
+      const same=Object.entries(QD.faw).filter(([k,v])=>v===ch).length>1;
+      return {q:`🔤 لغز: سورة كل آياتها بتنتهي بحرف «${ch}»${same?` وعدد آياتها ${arNum(QD.meta[sNo-1].v)}`:''}، تبقى أنهي سورة؟`,text:'',ref:sName(sNo),
+        opts:surahOpts(r,sNo,false,Object.keys(QD.faw).map(Number).filter(n=>n!==sNo&&(scope==='all'||inS(n))))};}
+    const sNo=a+Math.floor(r()*(b-a+1));const M=QD.meta[sNo-1];
+    if(type==='count'&&M.v>3)return {q:`🔢 ${sName(sNo)} فيها كام آية؟`,text:'',ref:sName(sNo),opts:numOpts(r,M.v,Math.max(3,Math.round(M.v*.25)))};
+    if(type==='order')return {q:`🔢 ${sName(sNo)} ترتيبها في المصحف رقم كام؟`,text:'',ref:sName(sNo),opts:numOpts(r,sNo,6)};
+    const d=await cached(`${API}/surah/${sNo}/quran-uthmani`);const L=d.ayahs.length;
+    if(type==='start'&&sNo!==1){const w=words(ayText(d,0));return {q:'🔎 السورة اللي أول آية فيها بتبدأ بـ:',text:w.slice(0,Math.min(4,w.length)).join(' ')+' …',ref:sName(sNo),opts:surahOpts(r,sNo,true)};}
+    if(type==='next'&&L>=5){const i=Math.floor(r()*(L-1));const pool=shuffle(r,[...Array(L).keys()].filter(x=>x!==i+1&&x!==i)).slice(0,3);
+      return {q:'أكمل: إيه الآية اللي بعد دي؟',text:ayText(d,i),ref:`${sName(sNo)} ${arNum(i+1)}`,opts:shuffle(r,[i+1,...pool]).map(x=>({t:cut(ayText(d,x),9),ok:x===i+1}))};}
+    if(type==='surah'){const i=Math.floor(r()*L);return {q:'الآية دي من أنهي سورة؟',text:ayText(d,i),ref:`${sName(sNo)} ${arNum(i+1)}`,opts:surahOpts(r,sNo,true)};}
+    if(type==='juz'&&!one){const i=Math.floor(r()*L),j=d.ayahs[i].juz;if(!j)continue;return {q:'الآية دي في أنهي جزء؟',text:ayText(d,i),ref:`${sName(sNo)} ${arNum(i+1)}`,opts:numOpts(r,j,3).map(o=>({...o,t:'الجزء '+o.t}))};}
+  }catch(e){}}
   throw new Error('no q');}
 async function quizNew(daily){const box=$('#qzBox');box.innerHTML='<div class="mut">جاري تجهيز السؤال…</div>';
   const seed=daily?+dkey(new Date()).replace(/-/g,''):Date.now()%2147483647;const scope=daily?'all':$('#qzScope').value;
   try{QZ=await makeQ(rng(seed),scope);QZ.daily=daily;}catch(e){box.innerHTML='<div class="mut">تعذّر التحميل — تأكد من الإنترنت.</div>';return;}
   const prev=daily?store.get('daily_'+dkey(new Date()),null):null;
-  box.innerHTML=`<div style="font-weight:700;margin-bottom:6px">${daily?'⭐ سؤال اليوم: ':''}${QZ.q}</div><div class="qtext">${esc(QZ.text)}</div>`+
+  box.innerHTML=`<div style="font-weight:700;margin-bottom:6px">${daily?'⭐ سؤال اليوم: ':''}${QZ.q}</div>${QZ.text?`<div class="qtext">${esc(QZ.text)}</div>`:''}`+
     QZ.opts.map((o,i)=>`<button class="qz" data-q="${i}" style="${o.plain?"font-family:Cairo;font-size:16px":''}">${esc(o.t)}</button>`).join('')+'<div id="qzRes" style="margin-top:8px;font-weight:700"></div>';
   if(prev!=null)showAns(prev,true);}
 function showAns(i,already){const ok=QZ.opts[i].ok;$$('#qzBox .qz').forEach((b,j)=>{b.disabled=true;if(QZ.opts[j].ok)b.classList.add('right');else if(j===i)b.classList.add('wrong');});
-  $('#qzRes').innerHTML=(ok?'✔ إجابة صحيحة، بارك الله فيك':'✖ الإجابة الصحيحة متعلّمة بالأخضر')+` <span class="mut">(${esc(QZ.ref)})</span>`+(already?' <span class="mut">— جاوبت سؤال النهارده</span>':'');}
+  $('#qzRes').innerHTML=(ok?'✔ إجابة صحيحة، بارك الله فيك':'✖ الإجابة الصحيحة متعلّمة بالأخضر')+` <span class="mut">(${esc(QZ.ref)})</span>`+(already?' <span class="mut">— جاوبت سؤال النهارده</span>':'')+(QZ.exp?`<div class="qexp">${QZ.exp}</div>`:'');}
 $('#qzBox').addEventListener('click',e=>{const b=e.target.closest('.qz');if(!b||b.disabled)return;const i=+b.dataset.q,ok=QZ.opts[i].ok;
   const st=store.get('qzStats',{n:0,ok:0,streak:0,best:0,last:''});st.n++;if(ok)st.ok++;
   if(QZ.daily){store.set('daily_'+dkey(new Date()),i);const y=dkey(addD(new Date(),-1));st.streak=ok?(st.last===y?st.streak+1:1):0;st.best=Math.max(st.best,st.streak);st.last=ok?dkey(new Date()):st.last;}
