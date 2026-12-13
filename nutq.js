@@ -44,7 +44,7 @@ class PhSeg{constructor(){this.n=0;this.x=new Float32Array(16000*20);this.fr=[];
   async run(at){const io=PH.io,C=io.chunkFrames,M=io.featureDim,b=new Float32Array(C*M).fill(Math.log(1.1920929e-7));for(let i=0;i<C&&at+i<this.fr.length;i++)b.set(this.fr[at+i],i*M);
     const r=await PH.sess.run({[io.featureInput]:new ort.Tensor('float32',b,[1,C,M]),...this.st});const o=r[io.logProbOutput],V=io.vocabSize;
     for(let i=0;i<o.dims[1];i++)this.rows.push(o.data.slice(i*V,(i+1)*V));const ns={};for(const s of io.states)ns[s.input]=r[s.output];this.st=ns;}
-  async end(){this.push(new Float32Array(8000));this.pump(true);await this.q;return heardUnits(phGreedy(this.rows));}}
+  async end(){this.push(new Float32Array(8000));this.pump(true);await this.q;const H=heardUnits(phGreedy(this.rows));H.rows=this.rows;return H;}}
 function phGreedy(rows){let p=-1,out=[];rows.forEach((r,t)=>{let b=0;for(let i=1;i<r.length;i++)if(r[i]>r[b])b=i;if(b!==p&&b!==PH.io.blankId)out.push({k:PH.tok[b],t,p:Math.exp(r[b])});p=b;});return out;}
 /* الميكروفون وتقطيع الكلام بالسكوت */
 const MIC={on:false,ctx:null,st:null,node:null,cb:null,seg:null,id:0};
@@ -158,5 +158,66 @@ function judge(E,H,starts){const A=alignSeg(E,H,starts),W={};const get=w=>W[w]=W
   const out={};Object.keys(W).map(Number).sort((a,b)=>a-b).forEach(w=>{const g=W[w];let v='ok',is=g.iss.find(x=>x.sure)||g.iss[0]||null;
     if(!g.hit)v='skipped';else if(g.n>=2&&(g.sub+g.miss)/g.n>=.6)v='wrong';else if(is&&is.sure&&g.add<=2)v='err';else if(is||g.miss>0&&g.n>2||g.add>2)v='review';out[w]={v,is};});
   return {words:out,rel:A.cost/Math.max(1,H.length),from:A.from,end:A.end};}
-function issueText(is){if(!is)return '';const {e,h}=is;return is.k==='letter'?`الحرف «${e.c}» طلع قريب من «${h.c}»`:`«${e.c}${VC[e.v]}» لازم ${VN[e.v]}، واتسمعت ${VN[h.v]}`;}
+function issueText(is){if(!is)return '';const {e,h}=is;if(is.k==='del')return `الحرف «${e.c}» ماتسمعش`;if(is.k==='suk')return `«${e.c}${VC[e.v]}» اتسكّنت، ولازم ${VN[e.v]}`;return is.k==='letter'?`الحرف «${e.c}» طلع قريب من «${h.c}»`:`«${e.c}${VC[e.v]}» لازم ${VN[e.v]}، واتسمعت ${VN[h.v]}`;}
 const phStrip=w=>w.replace(/[\u06D6-\u06DB\u06DD\u06DE\u06E9\uFEFF]/g,'');
+
+/* ===== التحقق الدقيق: كل حرف وحركة، "اللي المفروض" ضد "الغلط المحتمل" على الصوت نفسه ===== */
+const GV=['','a','u','i'],GC='ءبتثجحخدذرزسشصضطظعغفقكلمنهوي';const gId=(c,v)=>1+GC.indexOf(c)*4+GV.indexOf(v),GN=1+GC.length*4;
+let GMAP=null;
+function gMap(){if(GMAP)return GMAP;return GMAP=PH.tok.map((k,i)=>{if(i===PH.io.blankId||k==='<blank>')return 0;let c='',v='';for(const ch of k){const b=ch==='ٲ'?'ء':ch==='ں'?'ن':ch==='۾'?'م':ch;if(!c&&GC.includes(b))c=b;if(V3[ch])v=V3[ch];if(ch==='۪')v='i';}return c?gId(c,v):0;});}
+// صفوف النموذج -> احتمال (حرف+حركة) لكل إطار. المد والغنة والقلقلة مالهمش دور هنا
+function gRows(rows){const m=gMap();return rows.map(r=>{const o=new Float32Array(GN).fill(1e-9);for(let i=0;i<r.length;i++)if(m[i]!==undefined)o[m[i]]+=Math.exp(r[i]);return o;});}
+const NUNS=['ن','م','و','ي','ل','ر'];
+function gSet(e,strictEnd){const cs=e.nun?NUNS:e.ta&&e.endv?['ت','ه']:[e.c],vs=[e.v];if(e.endv&&!strictEnd)vs.push('');if(e.any)return cs.flatMap(c=>GV.map(v=>gId(c,v)));
+  if(e.c==='ء'&&e.wasl)return GV.map(v=>gId('ء',v));return cs.flatMap(c=>vs.map(v=>gId(c,v)));}
+const em=(r,set)=>{let s=0;for(const i of set)s+=r[i];return Math.log(s);};
+const hits=(a,b)=>a.some(x=>b.includes(x));
+// محاذاة كل وحدة بزمنها (Viterbi)
+function gAlign(G,E){const n=E.length,T=G.length,S=2*n+1,NI=-1e9,sets=E.map(e=>gSet(e)),cl=sets.map((s,i)=>i&&hits(s,sets[i-1]));let p=new Float64Array(S).fill(NI);const B=[];
+  const start=[0,1];for(let i=0;i<n&&E[i].opt;i++)start.push(2*i+2,2*i+3);
+  for(let t=0;t<T;t++){const c=new Float64Array(S).fill(NI),b=new Int16Array(S).fill(-1);const bl=Math.log(G[t][0]);
+    for(let s=0;s<S;s++){let best=NI,k=-1;const tr=q=>{if(q>=0&&p[q]>best){best=p[q];k=q;}};
+      if(t===0){if(start.includes(s)){best=0;k=s;}}else{tr(s);tr(s-1);if(s&1){const i=s>>1;if(i&&!cl[i])tr(s-2);let j=i-1;while(j>=0&&E[j].opt){tr(2*j);if(j&&!hits(sets[i],sets[j-1]))tr(2*j-1);j--;}}}
+      if(k<0)continue;c[s]=best+(s&1?em(G[t],sets[s>>1]):bl);b[s]=k;}
+    p=c;B.push(b);}
+  let e=S-1,bs=p[S-1];for(let j=n-1,s=S-2;j>=0;j--,s-=2){if(p[s]>bs){bs=p[s];e=s;}if(p[2*j]>bs&&E[j].opt){bs=p[2*j];e=2*j;}if(!E[j].opt)break;}
+  const at=E.map(()=>null);let s=e;for(let t=T-1;t>=0;t--){if(s&1){const i=s>>1;if(!at[i])at[i]=[t,t];at[i][0]=t;}s=B[t][s];}
+  return {score:bs,at};}
+// احتمال تسلسل (مجموعات) على مقطع زمني
+function gFwd(G,a,b,sets){const n=sets.length,S=2*n+1,NI=-Infinity,la=(x,y)=>x===NI?y:y===NI?x:x>y?x+Math.log1p(Math.exp(y-x)):y+Math.log1p(Math.exp(x-y));const cl=sets.map((s,i)=>i&&hits(s,sets[i-1]));
+  let p=null;for(let t=a;t<=b;t++){const c=new Float64Array(S).fill(NI),bl=Math.log(G[t][0]);
+    for(let s=0;s<S;s++){let v=NI;if(!p){if(s<2)v=0;}else{v=p[s];if(s)v=la(v,p[s-1]);if(s&1&&s>2&&!cl[s>>1])v=la(v,p[s-2]);}if(v!==NI)c[s]=v+(s&1?em(G[t],sets[s>>1]):bl);}
+    p=c;}return p?la(p[S-1],S>1?p[S-2]:NI):NI;}
+const SIM={ص:'س',س:'صث',ض:'دظ',د:'ضذت',ط:'ت',ت:'طد',ظ:'زضذ',ذ:'زدظ',ز:'ذظ',ث:'ست',ق:'كغ',ك:'ق',ح:'هخ',ه:'حء',ع:'ءح',ء:'عه',غ:'خق',خ:'غح',ش:'س',ج:'شد',ل:'رن',ر:'لغ',ن:'م',م:'ن',ب:'',ف:'',و:'',ي:''};
+/* لكل وحدة: أقوى غلط محتمل ودرجته (كل ما زادت = النموذج شايف الغلط أقرب من الصح) */
+function gCheck(G,E){const A=gAlign(G,E);const act=E.map((e,i)=>i).filter(i=>A.at[i]);const out=[];
+  act.forEach((ui,k)=>{const e=E[ui];if(e.skip||e.opt||e.wasl||e.muq)return;const lo=Math.max(0,k-2),hi=Math.min(act.length-1,k+2);
+    const a=lo?Math.min(A.at[act[lo]][0],A.at[act[lo-1]][1]+1):0,b=hi<act.length-1?Math.max(A.at[act[hi]][1],A.at[act[hi+1]][0]-1):G.length-1;
+    const nx=act[k+1],gap=nx===undefined?99:A.at[nx][0]-A.at[ui][1];
+    const sets=act.slice(lo,hi+1).map(i=>gSet(E[i])),q=k-lo;const base=gFwd(G,a,b,sets);const tr=(m)=>{const s=sets.slice();if(m===null)s.splice(q,1);else s[q]=m;return (s.length?gFwd(G,a,b,s):gFwd(G,a,b,[]))-base;};
+    const cs=e.nun?['ن']:e.ta&&e.endv?['ت','ه']:[e.c],r={c:e.c+e.v,u:ui,w:e.w,gap,t:A.at[ui][0]};
+    r.h=-99;for(const v of GV){if(v===e.v||(v===''&&e.endv))continue;if(e.any)continue;const x=tr(cs.map(c=>gId(c,v)));if(x>r.h){r.h=x;r.hv=v;}}
+    if(e.endv&&e.v){const s=sets.slice();s[q]=gSet(e,true);const st=gFwd(G,a,b,s);r.s=tr(cs.map(c=>gId(c,'')))+base-st;} // آخر حركة اتسكّنت
+    r.l=-99;if(!e.nun)for(const c of SIM[e.c]||''){if(cs.includes(c))continue;const x=tr([...new Set([gId(c,e.v),...(e.endv?[gId(c,'')]:[])])]);if(x>r.l){r.l=x;r.lc=c;}}
+    r.d=e.nun&&!e.v?-99:tr(null);out.push(r);});
+  return {A,out};}
+/* ===== الحكم النهائي على الكلمة =====
+   شجر قرار صغير (nutq-gb.json) متدرّب على ١٥٣٣ تسجيل فيها أخطاء حقيقية (QuranMB.v2، رخصة غير تجارية) + تلاوات مشايخ صحيحة */
+let GB=null;const GBT={red:.77,red2:.45,org:.3};
+const gbTree=(t,x)=>{while(typeof t!=='number')t=x[t[0]]<t[1]?t[2]:t[3];return t;};
+const gbPred=x=>{let s=GB.b0;for(const t of GB.trees)s+=gbTree(t,x);return 1/(1+Math.exp(-s));};
+// خصائص كل كلمة (نفس الترتيب اللي اتدرّب عليه — ماتغيّروش من غير تدريب جديد)
+function wordFeats(G,E,base,H,C){const A=alignSeg(E,H,[{u:0,pen:0}]),W={},ws=[...new Set(E.map(e=>e.w))],cnt={};const gc=w=>cnt[w]=cnt[w]||{s:0,m:0,a:0};
+  for(const [i,j,ins] of A.P){if(ins){if(i>=0&&E[i])gc(E[i].w).a++;continue;}if(j<0){if(!E[i].opt)gc(E[i].w).m++;}else if(cCost(E[i],H[j])>.3)gc(E[i].w).s++;}
+  const z=v=>v===undefined?-20:v;
+  ws.forEach((w,q)=>{const us=C.out.filter(u=>u.w===w),top=k=>us.map(u=>Math.max(-20,z(u[k]))).sort((a,b)=>b-a),h=top('h'),l=top('l'),d=top('d'),s=us.filter(u=>u.gap<8).map(u=>Math.max(-20,z(u.s))).sort((a,b)=>b-a),cs=[];
+    E.forEach((e,i)=>{if(e.w!==w||!C.A.at[i]||e.opt||e.wasl)return;const [a,b]=C.A.at[i],st=gSet(e);let m=0;for(let t=a;t<=b;t++){let p=0;for(const y of st)p+=G[t][y];if(p>m)m=p;}cs.push(m);});
+    const c=cnt[w]||{s:0,m:0,a:0},b=base[w]||{v:'skipped'},is=b.is;
+    W[w]=[z(h[0]),z(l[0]),z(d[0]),z(s[0]),z(h[1]),z(l[1]),c.s,c.m,c.a,is&&is.k==='letter'?1:0,is&&is.k==='haraka'?1:0,is?is.h.p:0,b.v==='review'?1:0,['err','wrong','skipped'].includes(b.v)?1:0,cs.length?Math.min(...cs):0,cs.length?cs.reduce((x,y)=>x+y,0)/cs.length:0,us.length,q===0?1:0,q===ws.length-1?1:0,0,0,E.some(e=>e.w===w&&'ضظذثصطقحعغ'.includes(e.c))?1:0,0,0];});
+  ws.forEach((w,q)=>{const p=W[ws[q-1]],n=W[ws[q+1]];W[w][22]=Math.max(p?p[0]:-20,n?n[0]:-20);W[w][23]=Math.max(p?p[1]:-20,n?n[1]:-20);});
+  return W;}
+// يعيد الحكم على كلمات R باستخدام الصوت نفسه. لو حصلت أي مشكلة يفضل الحكم الأول
+function refine(R,E,H,rows){if(!GB||!rows||R.end-R.from<2)return R;try{const t0=Math.max(0,H[0].t-3),G=gRows(rows.slice(t0)),E2=E.slice(R.from,R.end),b=judge(E2,H,[{u:0,pen:0}]).words,C=gCheck(G,E2),W=wordFeats(G,E2,b,H,C);
+  for(const k in R.words){const r=R.words[k],w=+k;if(!W[w]||r.v==='skipped'||r.v==='wrong'||E2.some(e=>e.w===w&&e.muq))continue;const p=gbPred(W[w]);r.p=p;const was=r.v;r.v=p>=GBT.red||(was==='err'&&p>=GBT.red2)?'err':p>=GBT.org?'review':'ok';
+    if(r.v==='ok'){r.is=null;continue;}let m=r.is?0:-1e9,is=r.is;for(const u of C.out)if(u.w===w){const e=E2[u.u];for(const [s,x] of [[u.h,{k:'haraka',e,h:{v:u.hv}}],[u.l,{k:'letter',e,h:{c:u.lc}}],[u.d-2,{k:'del',e}],[u.gap<8&&u.s!==undefined?u.s-2:-99,{k:'suk',e}]])if(s>m){m=s;is=x;}}r.is=is;}
+  }catch(e){}return R;}

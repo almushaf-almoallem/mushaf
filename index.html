@@ -889,7 +889,7 @@ function nqUI(msg){$('#nqOn').checked=store.get('nq',false);const on=store.get('
     :on?'جاري التجهيز…':NQ_TXT+' محتاج تحميل ٧٣ ميجا مرة واحدة.<br>⚠ من غيره التطبيق بيصحّح الكلمات بس، والتشكيل لأ.');}
 async function nqLoad(){const pr=$('#nqProg'),bar=pr.querySelector('i');
   try{if(typeof PH==='undefined')await new Promise((res,rej)=>{const s=document.createElement('script');s.src='nutq.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
-    pr.style.display='';await phLoad(f=>{bar.style.width=f*100+'%';nqUI(`جاري التحميل… ${arNum(Math.round(f*100))}٪`);});pr.style.display='none';nqUI();return true;}
+    pr.style.display='';await phLoad(f=>{bar.style.width=f*100+'%';nqUI(`جاري التحميل… ${arNum(Math.round(f*100))}٪`);});try{GB=GB||await (await fetch('nutq-gb.json')).json();}catch(e){}pr.style.display='none';nqUI();return true;}
   catch(e){pr.style.display='none';store.set('nq',false);nqUI('تعذّر التحميل — تأكد من الإنترنت وحاول تاني. التصحيح العادي (كلمات) لسه شغّال.');return false;}}
 $('#nqOn').onchange=e=>{store.set('nq',e.target.checked);nqUI();if(e.target.checked)nqLoad();else stopRec();};
 if(store.get('nq',false))setTimeout(nqLoad,1500);
@@ -898,7 +898,7 @@ function nqExpect(from,to){const E=[];let k=from;while(k<to){const ay=S.ayahs[S.
     expectUnits(S.words.slice(ay.start,ay.end).map(w=>phStrip(w.t)),ay.s,ay.a).forEach(u=>{const w=u.w+ay.start;if(w>=k&&w<e)E.push({...u,w});});k=e;}return E;}
 function nqStart(){const s0=S;micStart({start(){if(S===s0)$('#live').textContent='🎙 سامعك…';},busy(b){if(S===s0)$('#live').textContent=b?'… بيراجع قراءتك':'';},drop(){if(S===s0)$('#live').textContent='';},
     seg(H){if(S===s0&&!S.stopped&&!S.busy)nqHeard(H);}}).catch(()=>{if(S===s0){S.listening=false;setStatus('الميكروفون مرفوض: اسمح للموقع باستخدام الميكروفون من الأيقونة اللي جنب الرابط.');}});}
-function nqHeard(H){if(H.length<2)return;if(nqStopWord(H))return sessEnd();const td=S.mode==='tardid';if(td&&S.waitAyah==null)return;
+function nqHeard(H){const rows=H.rows;if(H.length<2)return;if(nqStopWord(H))return sessEnd();const td=S.mode==='tardid';if(td&&S.waitAyah==null)return;
   const ay=S.ayahs[S.words[Math.min(S.i,S.words.length-1)].ay],lo=td?S.ayahs[S.waitAyah].start:S.rStart,hi=td?S.ayahs[S.waitAyah].end:S.rEnd;
   const from=Math.max(lo,Math.min(S.i-12,ay.start)),to=Math.min(hi,S.i+Math.ceil(H.length/2)+6);const E=nqExpect(from,to);if(!E.length)return;
   // يبدأ من مكانه، أو يرجع لورا (إعادة) بجزاء بسيط
@@ -910,6 +910,7 @@ function nqHeard(H){if(H.length<2)return;if(nqStopWord(H))return sessEnd();const
   if(R.rel>.5&&!td&&H.length>=6){ // يمكن نطّ آية أو جملة: ندوّر على اللي قاله قدّام شوية
     const F=nqExpect(S.i,Math.min(hi,S.i+60)),a=alignSeg(F,H,F.map((u,i)=>({u:i,pen:0})).filter(x=>x.u&&F[x.u-1].w!==F[x.u].w&&F[x.u].w>S.i));
     if(a.cost/H.length<.25)return reportErr(S.i,'skip');}
+  if(R.rel<=.5)refine(R,E,H,rows);
   if(R.rel>.5){$('#live').textContent='ماسمعتش كويس — اقرأ الكلمة دي تاني بصوت واضح';return;}
   const ks=Object.keys(R.words).map(Number).sort((a,b)=>a-b);if(!ks.length)return;
   // كلمة ناقصة في آخر المقطع = لسه ماتقرتش
