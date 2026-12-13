@@ -756,10 +756,12 @@ window.addEventListener('scroll',()=>{if(!posT&&!posHold)posT=setTimeout(posSave
 window.addEventListener('pagehide',posSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)posSave();});
 $('#mushafText').addEventListener('click',e=>{const x=e.target.closest('.pw,.ayah');if(!x||posHold)return;posSave();const p=store.get('pos',null);if(p){p.tap=x.dataset.s?{s:+x.dataset.s,a:+x.dataset.a}:{s:cur.n,a:+x.dataset.k+1};store.set('pos',p);}});
 // أول فتح للتطبيق: نفس الصفحة أو السورة، ونفس المكان فيها
-async function posOpen(){const p=store.get('pos',null),pg=viewMode()==='page';
-  if(pg&&(p&&p.pg?p.k:store.get('lastPage',0)))await goPage(p&&p.pg?p.k:store.get('lastPage',1));else await loadSurah(p&&!pg&&!p.pg?p.k:+$('#surahSel').value||1);
-  try{await document.fonts.ready;}catch(e){}
-  if($('#mushaf').classList.contains('on')&&posRestore(p,true)&&p&&(p.off!==null||p.k>1))toast(`📖 رجعت لمكانك: ${pg?surahName(PG.first.s)+' — صفحة '+arNum(PG.n):surahName(cur.n)}`,3000);posHold=false;}
+async function posOpen(){const p=store.get('pos',null),pg=viewMode()==='page';if(PG.tok||cur){posHold=false;return;} // المستخدم سبق وفتح صفحة
+  const tok=PG.tok+1;
+  if(pg&&(p&&p.pg?p.k:store.get('lastPage',0)))await goPage(store.get('lastPage',0)||p.k);else await loadSurah(p&&!pg&&!p.pg?p.k:+$('#surahSel').value||1);
+  if(pg&&PG.tok!==tok){posHold=false;return;}
+  if($('#mushaf').classList.contains('on')&&posRestore(p,true)&&p&&(p.off!==null||p.k>1))toast(`📖 رجعت لمكانك: ${pg?surahName(PG.first.s)+' — صفحة '+arNum(PG.n):surahName(cur.n)}`,3000);posHold=false;
+  const y=window.scrollY;try{await document.fonts.ready;}catch(e){}if(p&&Math.abs(window.scrollY-y)<3&&$('#mushaf').classList.contains('on'))posRestore(p);}
 // تمرير تلقائي
 // الزرار الجانبي: ⇅ يبدأ، ＋/− السرعة، ودوسة على الصفحة توقّف مؤقتاً ودوسة تانية تكمّل من نفس المكان
 let scrolling=false,scrollHold=false,touching=false,lastT=0,acc=0,dwell=0;
