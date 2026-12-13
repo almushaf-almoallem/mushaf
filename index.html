@@ -29,6 +29,7 @@ main{max-width:900px;margin:0 auto;padding:12px}
 #mBarCard{position:relative}
 /* صفحات المصحف */
 .pgwrap{overflow:hidden;touch-action:pan-y}
+.pw.back,.ayah.back{background:#ffe9a8;border-radius:6px}body.dark .pw.back,body.dark .ayah.back{background:#6b5a1e}
 .pgtop,.pgnav{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut);gap:8px}
 .pgnav{margin-top:8px}.pgnav button{min-width:92px}.pgnav select{padding:6px 8px;font-size:14px}
 .pgl{display:flex;justify-content:space-between;white-space:nowrap;direction:rtl;line-height:1.95}
@@ -112,7 +113,7 @@ button.b:disabled{opacity:.5;cursor:default}
 #pbar{position:fixed;left:0;right:0;bottom:0;background:var(--g);color:#fff;z-index:25;padding:6px 10px 8px;display:none;box-shadow:0 -3px 10px #0003}
 #pbar.on{display:block}
 #pbTitle{text-align:center;font-weight:700;font-size:15px;margin-bottom:4px}
-#pbar button{background:#ffffff22;color:#fff;border:0;border-radius:10px;font-size:20px;width:48px;height:40px;cursor:pointer}
+#pbar #pbEar.on{background:#c0392b}#pbar button{background:#ffffff22;color:#fff;border:0;border-radius:10px;font-size:20px;width:48px;height:40px;cursor:pointer}
 body.hasbar footer{padding-bottom:150px}body.hasbar #panel{bottom:118px}
 .ayah.playing{background:#d7f0df;border-radius:8px}
 /* التقويم */
@@ -581,11 +582,11 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
   <div class="row" style="justify-content:center">
     <button id="pbPrev" title="الآية السابقة">⏮</button><button id="pbPlay" title="إيقاف مؤقت / تشغيل">⏸</button>
     <button id="pbNext" title="الآية التالية">⏭</button><button id="pbStop" title="إيقاف">⏹</button>
-    <button id="pbPage" title="افتح الصفحة">📖</button><button id="pbRpt" title="التكرار" style="width:auto;padding:0 8px;font-size:14px">🔁</button>
+    <button id="pbPage" title="افتح الصفحة">📖</button><button id="pbRpt" title="التكرار" style="width:auto;padding:0 8px;font-size:14px">🔁</button><button id="pbEar" title="الإيقاف بصوتك" aria-label="الإيقاف بصوتك">🎤</button>
   </div>
 </div>
 <div id="vox"><div id="voxT"></div><button id="voxMic" aria-label="اتكلم">🎤</button>
-  <div class="ex">قول مثلاً:<br>«سورة الكهف بصوت المنشاوي»<br>«سورة البقرة للحصري من الآية خمسين»<br>«هات الآيات اللي بتبدأ بكلمة قل»<br>«شغّل أذكار الصباح»<br>«وقّف» أو «كمّل»</div>
+  <div class="ex">قول مثلاً:<br>«سورة الكهف بصوت المنشاوي»<br>«سورة البقرة للحصري من الآية خمسين»<br>«هات الآيات اللي بتبدأ بكلمة قل»<br>«شغّل أذكار الصباح»<br>«وقّف» أو «كمّل»<br>والقارئ شغّال: «قف» أو «صدق الله العظيم»</div>
   <button class="b alt" id="voxX">إغلاق</button></div>
 <div id="zbar"><div id="zT"></div><button id="zPrev" title="اللي قبله">⏮</button><button id="zPause" title="إيقاف مؤقت">⏸</button><button id="zNext" title="اللي بعده">⏭</button><button id="zStop" title="إغلاق">⏹</button></div>
 <div id="spd"><button id="spdBtn" title="تمرير تلقائي">⇅</button><button class="x" id="spdUp" title="أسرع">＋</button><div class="x" id="spdBar"><i></i></div><span class="x" id="spdN"></span><button class="x" id="spdDn" title="أبطأ">−</button><button class="x" id="spdOff" title="إنهاء التمرير">✕</button></div>
@@ -651,12 +652,12 @@ function playAyah(s,a){stopAudio();if(typeof Z!=='undefined'&&Z.on)zStop();if(ty
 function stopAudio(){audio.onended=audio.onerror=null;try{audio.pause()}catch(e){}if(audioDone){const r=audioDone;audioDone=null;r(false);}}
 
 /* ===== التنقل ===== */
-function showTab(id,keepScroll){const b=document.querySelector(`#nav button[data-s="${id}"]`);
+function showTab(id,keepScroll){posSave();const b=document.querySelector(`#nav button[data-s="${id}"]`);
   $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('main section').forEach(s=>s.classList.toggle('on',s.id===id));
   if(b)b.scrollIntoView({inline:'center',block:'nearest'});$('#panel').classList.remove('on');
   document.body.classList.toggle('onmushaf',id==='mushaf');if(id!=='mushaf')toggleScroll(false);
   if(id==='wird'){renderWirdPrompt();if(!S&&!SRC)openWird();}if(id==='times')autoTimes();if(id==='rec')recInit();
-  if(id==='listen')listenInit();if(id==='adhkar')adhkarInit();if(id==='radio')radioInit();if(id==='quiz')quizInit();if(id==='search')setTimeout(()=>$('#sQ').focus(),100);if(id==='plan')planRender();if(id==='cal')calRender();if(!keepScroll)window.scrollTo(0,0);}
+  if(id==='listen')listenInit();if(id==='adhkar')adhkarInit();if(id==='radio')radioInit();if(id==='quiz')quizInit();if(id==='search')setTimeout(()=>$('#sQ').focus(),100);if(id==='plan')planRender();if(id==='cal')calRender();if(!keepScroll&&!(id==='mushaf'&&posRestore()))window.scrollTo(0,0);}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.s);});
 
 /* ===== المصحف ===== */
@@ -742,6 +743,23 @@ let fitT=0;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTime
  t.addEventListener('touchend',e=>{if(x0==null||viewMode()!=='page')return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))goPage(PG.n+(dx>0?1:-1));});
  document.addEventListener('keydown',e=>{if(viewMode()!=='page'||!$('#mushaf').classList.contains('on')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')goPage(PG.n+1);else if(e.key==='ArrowRight')goPage(PG.n-1);});}
 
+/* الرجوع لنفس مكان الوقوف: بيتحفظ لوحده (السطر/الآية اللي فوق الشاشة، وآخر آية اتداس عليها) */
+const posTop=()=>document.querySelector('header').getBoundingClientRect().bottom;
+let posT=0,posHold=true;
+function posSave(){clearTimeout(posT);posT=0;if(posHold||!$('#mushaf').classList.contains('on')||$('#textCard').style.display==='none')return;const pg=viewMode()==='page';
+  if(pg?!PG.n||!$('#pgLines'):!cur||!$('#mushafText .ayah'))return;const top=posTop(),L=$$(pg?'#pgLines .pgl':'#mushafText .ayah'),i=L.findIndex(x=>x.getBoundingClientRect().bottom>top+4);if(i<0)return;
+  const old=store.get('pos',null)||{},k=pg?PG.n:cur.n;store.set('pos',{pg,k,i,off:window.scrollY<5?null:Math.round(L[i].getBoundingClientRect().top-top),tap:old.pg===pg&&old.k===k?old.tap||null:null});}
+function posRestore(p,mark){p=p||store.get('pos',null);const pg=viewMode()==='page';if(!p||p.pg!==pg||p.k!==(pg?PG.n:cur&&cur.n))return false;const el=$$(pg?'#pgLines .pgl':'#mushafText .ayah')[p.i];
+  if(!el||p.off===null)window.scrollTo(0,0);else window.scrollBy(0,el.getBoundingClientRect().top-posTop()-p.off);
+  if(mark&&p.tap){const t=ayEls(p.tap.s,p.tap.a);t.forEach(x=>x.classList.add('back'));setTimeout(()=>clearCls('back'),6000);}return true;}
+window.addEventListener('scroll',()=>{if(!posT&&!posHold)posT=setTimeout(posSave,400);},{passive:true});
+window.addEventListener('pagehide',posSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)posSave();});
+$('#mushafText').addEventListener('click',e=>{const x=e.target.closest('.pw,.ayah');if(!x||posHold)return;posSave();const p=store.get('pos',null);if(p){p.tap=x.dataset.s?{s:+x.dataset.s,a:+x.dataset.a}:{s:cur.n,a:+x.dataset.k+1};store.set('pos',p);}});
+// أول فتح للتطبيق: نفس الصفحة أو السورة، ونفس المكان فيها
+async function posOpen(){const p=store.get('pos',null),pg=viewMode()==='page';
+  if(pg&&(p&&p.pg?p.k:store.get('lastPage',0)))await goPage(p&&p.pg?p.k:store.get('lastPage',1));else await loadSurah(p&&!pg&&!p.pg?p.k:+$('#surahSel').value||1);
+  try{await document.fonts.ready;}catch(e){}
+  if($('#mushaf').classList.contains('on')&&posRestore(p,true)&&p&&(p.off!==null||p.k>1))toast(`📖 رجعت لمكانك: ${pg?surahName(PG.first.s)+' — صفحة '+arNum(PG.n):surahName(cur.n)}`,3000);posHold=false;}
 // تمرير تلقائي
 // الزرار الجانبي: ⇅ يبدأ، ＋/− السرعة، ودوسة على الصفحة توقّف مؤقتاً ودوسة تانية تكمّل من نفس المكان
 let scrolling=false,scrollHold=false,touching=false,lastT=0,acc=0,dwell=0;
@@ -878,7 +896,7 @@ function nqExpect(from,to){const E=[];let k=from;while(k<to){const ay=S.ayahs[S.
     expectUnits(S.words.slice(ay.start,ay.end).map(w=>phStrip(w.t)),ay.s,ay.a).forEach(u=>{const w=u.w+ay.start;if(w>=k&&w<e)E.push({...u,w});});k=e;}return E;}
 function nqStart(){const s0=S;micStart({start(){if(S===s0)$('#live').textContent='🎙 سامعك…';},busy(b){if(S===s0)$('#live').textContent=b?'… بيراجع قراءتك':'';},drop(){if(S===s0)$('#live').textContent='';},
     seg(H){if(S===s0&&!S.stopped&&!S.busy)nqHeard(H);}}).catch(()=>{if(S===s0){S.listening=false;setStatus('الميكروفون مرفوض: اسمح للموقع باستخدام الميكروفون من الأيقونة اللي جنب الرابط.');}});}
-function nqHeard(H){if(H.length<2)return;const td=S.mode==='tardid';if(td&&S.waitAyah==null)return;
+function nqHeard(H){if(H.length<2)return;if(nqStopWord(H))return sessEnd();const td=S.mode==='tardid';if(td&&S.waitAyah==null)return;
   const ay=S.ayahs[S.words[Math.min(S.i,S.words.length-1)].ay],lo=td?S.ayahs[S.waitAyah].start:S.rStart,hi=td?S.ayahs[S.waitAyah].end:S.rEnd;
   const from=Math.max(lo,Math.min(S.i-12,ay.start)),to=Math.min(hi,S.i+Math.ceil(H.length/2)+6);const E=nqExpect(from,to);if(!E.length)return;
   // يبدأ من مكانه، أو يرجع لورا (إعادة) بجزاء بسيط
@@ -906,7 +924,11 @@ function nqHeard(H){if(H.length<2)return;const td=S.mode==='tardid';if(td&&S.wai
   if(S.i>=S.rEnd)roundDone();}
 $('#againBtn').onclick=()=>{if(S&&!S.stopped&&S.waitRes)S.waitRes('again');};
 
-function startRec(){if(!S||S.stopped)return;S.listening=true;if(S.eng==='nq'){nqStart();return;}
+// القارئ قال «صدق الله العظيم» أو «قف» وقت التسميع: الجلسة تقف
+function sessEnd(){stopSession(false);setStatus('صدق الله العظيم. وقفت التسميع.');}
+const NQ_END=()=>NQ_END.u||(NQ_END.u=expectUnits(['صَدَقَ','ٱللَّهُ','ٱلْعَظِيمُ'],0,0));
+function nqStopWord(H){if(H.length===2&&H[0].c==='ق'&&H[0].v==='i'&&H[1].c==='ف'&&!H[1].v)return true;const U=NQ_END(),n=U.length;if(H.length<n-2||H.length>n+5)return false;return alignSeg(U,H,[{u:0,pen:0}]).cost/n<.22;}
+function startRec(){if(!S||S.stopped)return;if(EAR.on)earStop();S.listening=true;if(S.eng==='nq'){nqStart();return;}
   if(!rec){rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=4;
     rec.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)handleHeard(bestAlt(r));else im+=r[0].transcript;}$('#live').textContent=im?('🎙 '+im):'';if(S&&S.mode==='tardid'&&im)S.lastTalk=Date.now();};
     rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){if(S)S.listening=false;setStatus('الميكروفون مرفوض: اسمح للموقع باستخدام الميكروفون من الأيقونة اللي جنب الرابط.');}
@@ -937,6 +959,7 @@ function tardidJudge(){if(!S||S.stopped||S.waitAyah==null||!S.waitRes)return;if(
 
 function handleHeard(text){
   if(!S||S.busy||S.stopped||S.mode==='listen')return;
+  {const k=words(text).map(w=>norm(w,false)).join(' ');if(QIF.test(k))return sessEnd();const m=SADAQ.exec(k);if(m){const pre=k.slice(0,m.index).trim();if(pre){const s0=S;handleHeard(pre);if(S!==s0||S.stopped)return;}return sessEnd();}}
   if(S.mode==='tardid'){if(S.waitAyah!=null)tardidHeard(text);return;}
   const lim=S.rEnd;
   const ws=words(text);let j=0;
@@ -1299,7 +1322,7 @@ function pJump(d){if(!P.on)return;P.lockA=null;setTimeout(()=>{P.lockA=P.a;},300
     if(x)P.a2.currentTime=x.st+0.01;else if(d>0&&store.get('pCont',false)&&P.s<114)pNextSurah();else if(d<0)P.a2.currentTime=0;}
   else P.a2.currentTime=Math.max(0,P.a2.currentTime+d*10);}
 function pToggle(){if(!P.on)return;if(P.a2.paused){stopAudio();P.a2.play().catch(()=>{});}else P.a2.pause();}
-function pStop(){P.on=false;P.a2.pause();P.a2.removeAttribute('src');try{P.a2.load();}catch(e){}$('#pbar').classList.remove('on');document.body.classList.remove('hasbar');clearCls('playing');}
+function pStop(){P.on=false;if(EAR.on)earStop();P.a2.pause();P.a2.removeAttribute('src');try{P.a2.load();}catch(e){}$('#pbar').classList.remove('on');document.body.classList.remove('hasbar');clearCls('playing');}
 async function pShowPage(){P.follow=true;showTab('mushaf',true);if(viewMode()==='page'){if(!ayEls(P.s,P.a).length)await openAyahPage(P.s,P.a);}else if(!cur||cur.n!==P.s||!$('#mushafText .ayah')){await loadSurah(P.s);}pUpd();}
 function pUpd(noFlip){if(!P.on)return;const R=P.rec||lrec();
   $('#pbTitle').textContent=`${surahName(P.s)} — الآية ${arNum(P.a)}${P.tm?'':' (تقريباً)'} · ${R.name}`;
@@ -1588,7 +1611,7 @@ async function doSearch(q){q=(q||'').trim();if(!q)return;$('#sQ').value=q;const 
 $('#sKind').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;sMode=b.dataset.m;sModeUI();if($('#sQ').value.trim())doSearch($('#sQ').value);});sModeUI();
 $('#sBtn').onclick=()=>doSearch($('#sQ').value);$('#sQ').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch($('#sQ').value);});
 $('#sRes').addEventListener('click',e=>{const r=e.target.closest('.sres');if(!r)return;showTab('mushaf',true);loadSurah(+r.dataset.s,+r.dataset.a);});
-$('#sVoice').onclick=()=>{if(!SR){alert('البحث بالصوت محتاج Chrome.');return;}const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=1;
+$('#sVoice').onclick=()=>{earStop();if(!SR){alert('البحث بالصوت محتاج Chrome.');return;}const r=new SR();r.lang='ar-SA';r.interimResults=false;r.maxAlternatives=1;
   $('#sVoice').textContent='🎙 اتكلم…';r.onresult=e=>doSearch(e.results[0][0].transcript);r.onend=()=>{$('#sVoice').textContent='🎙 بحث بالصوت';};r.onerror=()=>toast('ماسمعتش — جرّب تاني');try{r.start()}catch(e){}};
 
 /* ===== الأذكار ===== */
@@ -1821,19 +1844,31 @@ function parseVoice(text){let t=words(text.replace(/[.,،؟?!]/g,' ')).map(w=>/[
   let best=0,bs=0;const starts=si>=0?[0]:C.map((_,i)=>i);
   for(const i of starts)for(let l=1;l<=4&&i+l<=C.length;l++){const h=C.slice(i,i+l).join(' ');for(const [n,s] of N){let v=n===h?1:Math.max(sim(h,n),n.startsWith('ال')?sim(h,n.slice(2))-.02:0);if(n.replace(/^ال/,'').length<=3&&v<.97)continue;v+=l*.005;if(v>best){best=v;bs=s;}}}
   return {s:best>=(si>=0?.62:.8)?bs:0,a,rec};}
+/* الإيقاف بالصوت وقت التلاوة: «قف» إيقاف مؤقت، و«صدق الله العظيم» إنهاء، و«كمّل» تشغيل */
+const SADAQ=/(^| )صدق الله (العلي )?العظيم( |$)/,QIF=/^(قف|وقف|اوقف|توقف|قفي)( (القراءه|التلاوه|يا شيخ|لو سمحت))?$/;
+function stopWord(t){const k=words(String(t).replace(/[.,،؟?!]/g,' ')).map(w=>norm(w,false)).filter(Boolean).join(' ');if(SADAQ.test(k))return 'end';if(QIF.test(k))return 'pause';const l=k.split(' ').pop();if(/^(قف|اوقف|توقف)$/.test(l))return 'pause';return /^(كمل|اكمل|استمر)$/.test(l)?'go':'';}
+const EAR={on:false,r:null,t:0};
+function earDo(c){if(!P.on)return earStop();if(c==='go'){if(P.a2.paused)pToggle();return;}if(c==='pause'){if(!P.a2.paused){P.a2.pause();toast('⏸ وقفت. قول «كمّل» أو دوس ▶',4000);}return;}if(c==='end'){pStop();toast('صدق الله العظيم');}}
+function earStop(){EAR.on=false;const r=EAR.r;EAR.r=null;$('#pbEar').classList.remove('on');if(r)try{r.abort();}catch(e){}}
+function earStart(){if(!SR){toast('الإيقاف بالصوت محتاج متصفح Chrome أو Edge');return;}if(EAR.r)return;if(!EAR.on)EAR.t=Date.now();EAR.on=true;$('#pbEar').classList.add('on');const r=EAR.r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=3;let last='',bad=false;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)for(const a of e.results[i]){const c=stopWord(a.transcript);if(c&&c+i!==last){last=c+i;earDo(c);return;}}};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){bad=true;toast('اسمح للتطبيق يستخدم الميكروفون علشان توقف بصوتك');}};
+  r.onend=()=>{if(EAR.r!==r)return;EAR.r=null;if(!P.a2.paused)EAR.t=Date.now();if(bad||!EAR.on||!P.on||Date.now()-EAR.t>120000)return earStop();setTimeout(()=>{if(EAR.on&&!EAR.r&&P.on)earStart();},300);};try{r.start();}catch(e){earStop();}}
+$('#pbEar').onclick=()=>{if(EAR.on){earStop();toast('الإيقاف بالصوت اتقفل');}else{earStart();if(EAR.on)toast('🎤 قول «قف» أو «صدق الله العظيم» والتلاوة تقف',4000);}};
 let voxR=null;
 function voxSay(t){$('#voxT').textContent=t;try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 async function voxRun(alts){let c=null;
   for(const t of alts){const k=words(t).map(w=>norm(w,false)).join(' ');if(/اذكار|ادكار/.test(k)){await loadAZ();const i=/مسا/.test(k)?1:/نوم/.test(k)&&!/استيقا|صحيان/.test(k)?2:/صباح/.test(k)?0:-1;
     if(i>=0){$('#vox').classList.remove('on');adhkarInit.done=1;showTab('adhkar');await adhkarInit();$('#azCat').value=i;renderAZ();const j=AZ.cats[i].items.findIndex(x=>x.a);if(j>=0)zPlay(i,j,true);return {azkar:i};}}}
   for(const t of alts)if(parseSmart(t)){$('#vox').classList.remove('on');showTab('search');await doSearch(t);return {search:t};}for(const t of alts){c=parseVoice(t);if(c.cmd||c.s)break;}
+  if(alts.some(t=>stopWord(t)==='end')){if(Z.on)zStop();if(P.on)pStop();RA.pause();$('#vox').classList.remove('on');return {cmd:'stop'};}
   if(c.cmd==='stop'){if(Z.on)zStop();if(P.on)P.a2.pause();RA.pause();$('#vox').classList.remove('on');return c;}
-  if(c.cmd==='go'){if(Z.on){$('#vox').classList.remove('on');ZA.play().catch(()=>{});return c;}if(P.on){$('#vox').classList.remove('on');if(P.a2.paused)pToggle();}else voxSay('مفيش تلاوة شغّالة. قول اسم السورة');return c;}
+  if(c.cmd==='go'){if(Z.on){$('#vox').classList.remove('on');ZA.play().catch(()=>{});return c;}if(P.on){$('#vox').classList.remove('on');if(P.a2.paused)pToggle();earStart();}else voxSay('مفيش تلاوة شغّالة. قول اسم السورة');return c;}
   if(!c.s){voxSay('ماعرفتش السورة. قول: سورة، وبعدها اسمها');$('#voxT').textContent+=` (سمعت: ${alts[0]})`;return c;}
   if(c.rec){store.set('lrec',c.rec);$('#mRec').value=c.rec;if($('#lRec').options.length)$('#lRec').value=c.rec;}
   const n=await ensureLen(c.s);let a=c.a||1;if(n&&a>n){a=1;toast(`${surahName(c.s)} فيها ${arNum(n)} آية بس، هنبدأ من الأول`,4000);}
-  $('#voxT').textContent=`▶ ${surahName(c.s)} — ${lrec().name}${a>1?` — من الآية ${arNum(a)}`:''}`;setTimeout(()=>$('#vox').classList.remove('on'),1500);await pStart(c.s,a,true);return c;}
-function voxListen(){if(!SR){$('#voxT').textContent='الأمر الصوتي محتاج متصفح Chrome أو Edge.';return;}if(voxR){try{voxR.abort();}catch(e){}}
+  $('#voxT').textContent=`▶ ${surahName(c.s)} — ${lrec().name}${a>1?` — من الآية ${arNum(a)}`:''}`;setTimeout(()=>$('#vox').classList.remove('on'),1500);await pStart(c.s,a,true);earStart();return c;}
+function voxListen(){if(!SR){$('#voxT').textContent='الأمر الصوتي محتاج متصفح Chrome أو Edge.';return;}earStop();if(voxR){try{voxR.abort();}catch(e){}}
   stopSession(true);try{speechSynthesis.cancel();}catch(e){}if(P.on)P.a2.pause();ZA.pause();RA.pause();const r=voxR=new SR();r.lang='ar-SA';r.interimResults=true;r.maxAlternatives=5;let got=false;$('#voxT').textContent='اتكلم، سامعك…';$('#voxMic').classList.add('rec');
   r.onresult=e=>{const x=e.results[e.results.length-1];$('#voxT').textContent=x[0].transcript;if(x.isFinal&&!got){got=true;voxRun([...x].map(y=>y.transcript));}};
   r.onerror=e=>{if(voxR!==r)return;got=true;$('#voxT').textContent=e.error==='not-allowed'?'اسمح للتطبيق يستخدم الميكروفون.':'ماسمعتش. دوس على الميكروفون واتكلم.';};
@@ -1843,7 +1878,7 @@ $('#voxX').onclick=()=>{const r=voxR;voxR=null;$('#voxMic').classList.remove('re
 
 /* ===== بدء ===== */
 initSurahs().then(()=>{renderMarks();if($('#cUnit').value==='surah')fillStart($('#cNum'),'surah',+$('#cNum').value||1);renderIndex();document.body.classList.add('onmushaf');
-  if(viewMode()==='page'&&store.get('lastPage',0))goPage(store.get('lastPage',1));else loadSurah(+$('#surahSel').value||1);});
+  posOpen();});
 renderWirdPrompt();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
