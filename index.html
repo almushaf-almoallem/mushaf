@@ -30,6 +30,7 @@ main{max-width:900px;margin:0 auto;padding:12px}
 /* صفحات المصحف */
 .pgwrap{overflow:hidden;touch-action:pan-y}
 .pw.back,.ayah.back{background:#ffe9a8;border-radius:6px}body.dark .pw.back,body.dark .ayah.back{background:#6b5a1e}
+.ns{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:12px;margin-top:6px;border:1px solid var(--line,#ddd6c4);border-radius:12px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}.ns b{flex:1}.ns small{opacity:.7}.ns.on{background:#dff1e6}body.dark .ns.on{background:#1f4a35}
 .pgtop,.pgnav{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut);gap:8px}
 .pgnav{margin-top:8px}.pgnav button{min-width:92px}.pgnav select{padding:6px 8px;font-size:14px}
 .pgl{display:flex;justify-content:space-between;white-space:nowrap;direction:rtl;line-height:1.95}
@@ -401,6 +402,16 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
 
 <!-- الأذكار -->
 <section id="adhkar">
+  <div class="card row" id="azTabs" style="justify-content:center;padding:10px">
+    <button class="b" data-v="main">📿 السبحة والأذكار</button><button class="b alt" data-v="shadi">🎧 أذكار بصوت أبو شادي</button><button class="b alt" data-v="nash">🎙 أناشيد بدون موسيقى</button>
+  </div>
+  <div class="card" id="nsCard" style="display:none">
+    <b id="nsTitle"></b>
+    <div id="nsBox" style="margin-top:8px"></div>
+    <div id="nsList" style="margin-top:8px"></div>
+    <div class="mut" id="nsNote" style="margin-top:10px;font-size:12px"></div>
+  </div>
+  <div id="azMain">
   <div class="card" style="text-align:center">
     <b>📿 السبحة الإلكترونية</b>
     <div class="mut" id="tbDone"></div>
@@ -423,6 +434,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
     <details><summary><b>أسماء الله الحسنى</b></summary>
       <div class="mut" style="margin:6px 0;font-size:12px">حسب رواية الترمذي المشهورة، وتعيين الأسماء التسعة والتسعين فيه خلاف بين العلماء.</div>
       <div class="names" id="names"></div></details>
+  </div>
   </div>
 </section>
 
@@ -601,7 +613,12 @@ const RECITERS=[
   {id:'Minshawy_Murattal_128kbps',name:'محمد صديق المنشاوي'},
   {id:'Husary_128kbps',name:'محمود خليل الحصري'},
   {id:'Mohammad_al_Tablaway_128kbps',name:'محمد محمود الطبلاوي'},
-  {id:'mahmoud_ali_al_banna_32kbps',name:'محمود علي البنا'}];
+  {id:'mahmoud_ali_al_banna_32kbps',name:'محمود علي البنا'},
+  {id:'Ahmed_Neana_128kbps',name:'أحمد نعينع'},
+  {id:'Muhammad_Jibreel_128kbps',name:'محمد جبريل'},
+  {id:'Ali_Hajjaj_AlSuesy_128kbps',name:'علي حجاج السويسي'},
+  {id:'Ghamadi_40kbps',name:'سعد الغامدي'},
+  {id:'khalefa_al_tunaiji_64kbps',name:'خليفة الطنيجي'}];
 const TJ={h:'همزة وصل',l:'لام شمسية',s:'حرف لا يُنطق',n:'مد طبيعي',p:'مد جائز',o:'مد واجب',m:'مد لازم',q:'قلقلة',g:'غنّة',f:'إخفاء',c:'إخفاء شفوي',i:'إقلاب',a:'إدغام بغنّة',u:'إدغام بلا غنّة',w:'إدغام شفوي',d:'إدغام متجانس',b:'إدغام متقارب'};
 
 const $=s=>document.querySelector(s);
@@ -652,7 +669,7 @@ function playAyah(s,a){stopAudio();if(typeof Z!=='undefined'&&Z.on)zStop();if(ty
 function stopAudio(){audio.onended=audio.onerror=null;try{audio.pause()}catch(e){}if(audioDone){const r=audioDone;audioDone=null;r(false);}}
 
 /* ===== التنقل ===== */
-function showTab(id,keepScroll){posSave();const b=document.querySelector(`#nav button[data-s="${id}"]`);
+function showTab(id,keepScroll){posSave();nsStop();if(id==='adhkar')nsView('main');const b=document.querySelector(`#nav button[data-s="${id}"]`);
   $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('main section').forEach(s=>s.classList.toggle('on',s.id===id));
   if(b)b.scrollIntoView({inline:'center',block:'nearest'});$('#panel').classList.remove('on');
   document.body.classList.toggle('onmushaf',id==='mushaf');if(id!=='mushaf')toggleScroll(false);
@@ -1278,6 +1295,7 @@ $('#recExport').onclick=async()=>{const all=await DB.all();if(!all.length){toast
 
 /* ===== الاستماع (تلاوة متّصلة) ===== */
 const MP='https://cdn.mp3quran.net/audio/';
+// no: سور مالهاش تسجيل عند القارئ ده | only: السور المتاحة بس
 const LREC=[
  {id:'basit',name:'عبد الباسط عبد الصمد',srv:MP+'abdulbasit-abdulsamad/r3/',read:53},
  {id:'minshawi',name:'محمد صديق المنشاوي',srv:MP+'muhammad-minshawi/r1/',read:112},
@@ -1289,7 +1307,28 @@ const LREC=[
  {id:'nufais',name:'أحمد النفيس',srv:MP+'ahmad-nufais/r1/',read:259},
  {id:'hsaleh',name:'حسن صالح',srv:MP+'hassan-saleh/r1/',read:299},
  {id:'basit_mj',name:'عبد الباسط عبد الصمد (مجوّد)',srv:MP+'abdulbasit-abdulsamad/r1/',read:51},
- {id:'minshawi_mj',name:'محمد صديق المنشاوي (مجوّد)',srv:MP+'muhammad-minshawi/r2/',read:113}];
+ {id:'minshawi_mj',name:'محمد صديق المنشاوي (مجوّد)',srv:MP+'muhammad-minshawi/r2/',read:113},
+ {id:'husary_mj',name:'محمود خليل الحصري (مجوّد)',srv:MP+'mahmoud-husary/r2/',read:119},
+ {id:'banna_mj',name:'محمود علي البنا (مجوّد)',srv:MP+'mahmoud-banna/r2/',read:122},
+ {id:'ismail',name:'مصطفى إسماعيل',srv:MP+'mustafa-ismail/r1/',read:null},
+ {id:'ismail_mj',name:'مصطفى إسماعيل (مجوّد)',srv:MP+'mustafa-ismail/r2/',read:288},
+ {id:'refaat',name:'محمد رفعت',srv:MP+'muhammad-refaat/r1/',read:null,only:[1,10,11,12,17,18,19,20,48,54,55,56,69,72,73,75,76,77,78,79,81,82,83,85,86,87,88,89,96,98,100]},
+ {id:'sayyad',name:'شعبان الصياد',srv:MP+'shaban-sayyad/r1/',read:null,no:[1,8,14,15,18,23,25,30,31,34,36,37,39,44,48,49,50,51,55,56,57,58,61,62,63,64,65,66,70,71,72,73,74,75,76,83,84,85,86,93,106,107,108,109,110,111,112,113,114]},
+ {id:'hakam',name:'محمود عبد الحكم',srv:MP+'mahmoud-abdulhakam/r1/',read:null},
+ {id:'naina',name:'أحمد نعينع',srv:MP+'ahmad-naina/r1/',read:9},
+ {id:'amer',name:'أحمد عامر',srv:MP+'ahmad-amer/r1/',read:203},
+ {id:'jibreel',name:'محمد جبريل',srv:MP+'muhammad-jibreel/r1/',read:null},
+ {id:'saber',name:'صابر عبد الحكم',srv:MP+'saber-abdulhakam/r1/',read:39},
+ {id:'suesy',name:'علي حجاج السويسي',srv:MP+'ali-souissi/r1/',read:77},
+ {id:'sobhi',name:'إسلام صبحي',srv:MP+'islam-sobhi/r1/',read:null,no:[37,39,40,45,65]},
+ {id:'shadi',name:'د. خالد أبو شادي',srv:'https://archive.org/download/khalid-abu-shadi/',read:null},
+ {id:'ghamdi',name:'سعد الغامدي',srv:MP+'saad-ghamdi/r1/',read:30},
+ {id:'tunaiji',name:'خليفة الطنيجي',srv:MP+'khalifa-tunaiji/r1/',read:24}];
+const hasS=(R,s)=>R.only?R.only.includes(s):!(R.no||[]).includes(s);
+const missTxt=R=>R.only?`متاح للقارئ ده ${arNum(R.only.length)} سورة بس: ${R.only.map(s=>surahName(s).replace('سورة ','')).join('، ')}.`:R.no?`مش متاح للقارئ ده ${arNum(R.no.length)} سورة: ${R.no.map(s=>surahName(s).replace('سورة ','')).join('، ')}.`:'';
+// القايمة مقسومة: مصريين وغيرهم
+const LGULF=['nufais','ghamdi','tunaiji'];
+const lrecOpts=(pre='')=>[['قرّاء مصريون',LREC.filter(r=>!LGULF.includes(r.id))],['قرّاء آخرون',LREC.filter(r=>LGULF.includes(r.id))]].map(([g,L])=>`<optgroup label="${g}">${L.map(r=>`<option value="${r.id}">${pre}${r.name}</option>`).join('')}</optgroup>`).join('');
 const lrec=()=>LREC.find(r=>r.id===store.get('lrec','basit'))||LREC[0];
 const P={a2:new Audio(),s:1,a:1,n:7,on:false,follow:false,tm:null,seekTo:0};
 P.a2.preload='auto';
@@ -1304,7 +1343,7 @@ const fmtT=t=>{t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.
 // تقدير مكان الآية بالنسبة لطول النص لو مفيش توقيت
 function approxStart(a){if(!cur||cur.n!==P.s||!P.a2.duration)return 0;const L=cur.uth.ayahs.map(x=>x.text.length);const tot=L.reduce((x,y)=>x+y,0);let c=0;for(let i=0;i<a-1;i++)c+=L[i];return c/tot*P.a2.duration;}
 function approxAyah(t){if(!cur||cur.n!==P.s||!P.a2.duration)return 0;const L=cur.uth.ayahs.map(x=>x.text.length);const tot=L.reduce((x,y)=>x+y,0);let c=0;const target=t/P.a2.duration*tot;for(let i=0;i<L.length;i++){c+=L[i];if(c>=target)return i+1;}return L.length;}
-async function pStart(s,a,follow){if(Z.on)zStop();stopSession(true);stopAudio();try{RA.pause();}catch(e){}P.lockA=a||1;const R=lrec();
+async function pStart(s,a,follow){if(!hasS(lrec(),s)){toast(`${surahName(s)} مش متاحة بصوت ${lrec().name} — اختار قارئ تاني`,5000);return;}if(Z.on)zStop();stopSession(true);stopAudio();try{RA.pause();}catch(e){}P.lockA=a||1;const R=lrec();
   P.s=s;P.a=a||1;P.follow=follow;P.on=true;P.rec=R;P.n=await ensureLen(s);P.tm=null;
   document.body.classList.add('hasbar');$('#pbar').classList.add('on');
   if(follow)await pShowPage();
@@ -1320,7 +1359,7 @@ P.a2.addEventListener('timeupdate',()=>{if(!P.on)return;const t=P.a2.currentTime
 P.a2.addEventListener('ended',()=>{if(!P.on)return;if(store.get('pRpt','')==='surah'){P.a2.currentTime=0;P.a2.play();return;}if(store.get('pCont',false)&&P.s<114){pNextSurah();}else{pStop();toast('انتهت السورة ✔');}});
 P.a2.addEventListener('error',()=>{if(P.on&&P.a2.getAttribute('src')){toast('تعذّر تشغيل السورة دي بصوت القارئ ده — جرّب قارئ تاني أو تأكد من الإنترنت',5000);P.a2.pause();pUpd();}});
 P.a2.addEventListener('play',()=>pUpd());P.a2.addEventListener('pause',()=>pUpd());
-async function pNextSurah(){const f=P.follow&&$('#mushaf').classList.contains('on');await pStart(P.s+1,1,f);}
+async function pNextSurah(){const f=P.follow&&$('#mushaf').classList.contains('on');let n=P.s+1;while(n<=114&&!hasS(lrec(),n))n++;if(n>114){pStop();toast('انتهت السور المتاحة للقارئ ده ✔');return;}await pStart(n,1,f);}
 function pJump(d){if(!P.on)return;P.lockA=null;setTimeout(()=>{P.lockA=P.a;},300);if(P.tm){const i=P.tm.findIndex(x=>x.a===P.a);const x=P.tm[i+d];
     if(x)P.a2.currentTime=x.st+0.01;else if(d>0&&store.get('pCont',false)&&P.s<114)pNextSurah();else if(d<0)P.a2.currentTime=0;}
   else P.a2.currentTime=Math.max(0,P.a2.currentTime+d*10);}
@@ -1341,9 +1380,9 @@ if('mediaSession' in navigator){try{const ms=navigator.mediaSession;ms.setAction
 $('#pbPrev').onclick=()=>pJump(-1);$('#pbPlay').onclick=pToggle;$('#pbNext').onclick=()=>pJump(1);$('#pbStop').onclick=pStop;$('#pbPage').onclick=pShowPage;
 $('#pSeek').addEventListener('input',()=>{P.seeking=true;if(P.a2.duration)$('#pT1').textContent=fmtT($('#pSeek').value/1000*P.a2.duration);});
 $('#pSeek').addEventListener('change',()=>{P.seeking=false;if(P.a2.duration)P.a2.currentTime=$('#pSeek').value/1000*P.a2.duration;});
-function lNote(){const R=lrec();$('#lNote').textContent=R.read?'':'مع القارئ ده، البدء من آية معيّنة ومتابعة الآية على الصفحة بيبقوا تقريبيين.';}
+function lNote(){const R=lrec();$('#lNote').textContent=[R.read?'':'مع القارئ ده، البدء من آية معيّنة ومتابعة الآية على الصفحة بيبقوا تقريبيين.',missTxt(R)].filter(Boolean).join(' ');}
 async function listenInit(){
-  if(!$('#lRec').options.length)$('#lRec').innerHTML=LREC.map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+  if(!$('#lRec').options.length)$('#lRec').innerHTML=lrecOpts();
   $('#lRec').value=lrec().id;$('#pCont').checked=store.get('pCont',false);lNote();
   if($('#lSurah').options.length<114){
     $('#lSurah').innerHTML=Array.from({length:114},(_,i)=>`<option value="${i+1}">${i+1}. ${surahName(i+1).replace('سورة ','')}</option>`).join('');
@@ -1358,7 +1397,7 @@ $('#lRpt').value=store.get('pRpt','');$('#lRpt').onchange=e=>{store.set('pRpt',e
 $('#pbRpt').onclick=()=>{const c=store.get('pRpt',''),n=RPT[(RPT.indexOf(c)+1)%3];if(n==='ayah'&&!P.tm){toast('تكرار الآية متاح مع القرّاء اللي ليهم توقيت آيات');store.set('pRpt','surah');}else store.set('pRpt',n);P.lockA=P.a;$('#lRpt').value=store.get('pRpt','');toast(RPTL[store.get('pRpt','')]);pUpd();};
 $('#lWith').onclick=()=>pStart(+$('#lSurah').value,+$('#lFrom').value||1,true);
 $('#lOnly').onclick=()=>pStart(+$('#lSurah').value,+$('#lFrom').value||1,false);
-$('#mRec').innerHTML=LREC.map(r=>`<option value="${r.id}">🎙 ${r.name}</option>`).join('');$('#mRec').value=lrec().id;
+$('#mRec').innerHTML=lrecOpts('🎙 ');$('#mRec').value=lrec().id;
 $('#mRec').onchange=e=>{store.set('lrec',e.target.value);if($('#lRec').options.length)$('#lRec').value=e.target.value;lNote();if(P.on)pStart(P.s,P.a,P.follow);};
 $('#playSurahBtn').onclick=()=>pStart(+$('#surahSel').value||1,viewMode()==='page'&&PG.first&&PG.first.s===+$('#surahSel').value?PG.first.a:1,true);
 
@@ -1683,7 +1722,23 @@ $('#tbGoal').onchange=e=>{const G=store.get('tbGoals',{});G[tbSel().id]=+e.targe
 $('#tbReset').onclick=()=>{const st=store.get(tbKey(),{});delete st[tbSel().id];store.set(tbKey(),st);renderTasbih();};
 
 /* ===== الإذاعة ===== */
-const RA=new Audio();let radios=null;
+/* أناشيد بدون موسيقى + أذكار د. خالد أبو شادي (nasheeds.json): فيديوهات يوتيوب من قنوات أصحابها، بتشتغل جوه التطبيق */
+const NS={L:null,cur:''};
+function nsStop(){if(!NS.cur)return;NS.cur='';$('#nsBox').innerHTML='';$$('#nsList .on').forEach(x=>x.classList.remove('on'));}
+function nsView(v){nsStop();$$('#azTabs button').forEach(b=>b.classList.toggle('alt',b.dataset.v!==v));$('#azMain').style.display=v==='main'?'':'none';$('#nsCard').style.display=v==='main'?'none':'';if(v!=='main')nsShow(v);}
+async function nsShow(v){const sh=v==='shadi';$('#nsTitle').textContent=sh?'🎧 الأذكار بصوت د. خالد أبو شادي':'🎙 أناشيد بدون موسيقى';
+  $('#nsNote').textContent=sh?'أذكار المساء من قناة MAS على يوتيوب. أذكار الصباح رافعها مستخدم على SoundCloud، وبتفتح في صفحة تانية. محتاجة إنترنت.':'كل نشيد متاخد من قناة يوتيوب كاتبة عليه «بدون موسيقى» أو «بدون إيقاع» أو Vocals Only. ممكن تسمع أصوات بشرية أو مؤثرات شبه الإيقاع. محتاجة إنترنت، وممكن يوتيوب يعرض إعلانات.';
+  if(!NS.L)try{$('#nsList').innerHTML='<div class="mut">جاري التحميل…</div>';NS.L=await (await fetch('nasheeds.json')).json();}catch(e){$('#nsList').innerHTML='<div class="mut">تعذّر تحميل القايمة — تأكد من الإنترنت.</div>';return;}
+  const row=x=>x.url?`<a class="ns" href="${x.url}" target="_blank" rel="noopener"><span>↗</span><b>${x.t}</b><small>${x.m} — يفتح على SoundCloud</small></a>`:`<button class="ns" data-yt="${x.yt}"><span>▶</span><b>${x.t}</b><small>${x.m}</small></button>`;
+  $('#nsList').innerHTML=sh?NS.L.filter(x=>x.cat==='shadi').map(row).join(''):[['big','أناشيد ومدائح'],['kids','للأطفال']].map(([c,h])=>`<div class="mut" style="margin:10px 0 4px;font-weight:700">${h}</div>`+NS.L.filter(x=>x.cat===c).map(row).join('')).join('');}
+$('#azTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.v!=='main'&&Z.on)zStop();nsView(b.dataset.v);}});
+$('#nsList').addEventListener('click',e=>{const b=e.target.closest('[data-yt]');if(!b)return;if(NS.cur===b.dataset.yt)return nsStop();
+  if(Z.on)zStop();stopSession(true);stopAudio();RA.pause();P.a2.pause();nsStop();NS.cur=b.dataset.yt;b.classList.add('on');
+  $('#nsBox').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${NS.cur}?autoplay=1&rel=0&playsinline=1&hl=ar" title="${b.querySelector('b').textContent}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px"></iframe>`;
+  $('#nsTitle').scrollIntoView({block:'center',behavior:'smooth'});});
+[P.a2,audio,ZA].forEach(x=>x.addEventListener('play',nsStop));
+
+const RA=new Audio();let radios=null;RA.addEventListener('play',nsStop);
 async function radioInit(){if(radios)return renderRadios();$('#raList').innerHTML='<div class="mut">جاري التحميل…</div>';
   try{const r=await fetch('https://mp3quran.net/api/v3/radios?language=ar');const j=await r.json();radios=(j.radios||[]).map(x=>({n:x.name,u:x.url}));
     radios.unshift({n:'إذاعة القرآن الكريم من القاهرة (مصر)',u:'https://stream.radiojar.com/8s5u5tpdtwzuv'});
@@ -1823,7 +1878,8 @@ function quizInit(){qzStats();if(!QZ)quizNew(true);}
 /* ===== الأمر الصوتي (لكبار السن واللي مابيقروش) ===== */
 // "سورة الكهف بصوت المنشاوي من الآية عشرة" -> {s,a,rec}
 const VREC=[['minshawi',/(محمد )?(صديق )?(ال)?منشاوي/],['husary',/(محمود )?(خليل )?(ال)?حصري/],['tablawi',/(محمد )?(محمود )?(ال)?طبلاوي/],['basit',/عبد ?(ال)?باسط( عبد ?الصمد)?/],
-  ['kasib',/(احمد )?(ال)?كاسب/],['kamel',/عبد ?الله كامل/],['nufais',/(احمد )?(ال)?نفيس/],['hsaleh',/حسن صالح/],['banna',/(محمود )?(علي )?البنا/]];
+  ['kasib',/(احمد )?(ال)?كاسب/],['kamel',/عبد ?الله كامل/],['nufais',/(احمد )?(ال)?نفيس/],['hsaleh',/حسن صالح/],['banna',/(محمود )?(علي )?البنا/],
+  ['ismail',/مصطفي اسماعيل/],['refaat',/(محمد )?رفعت/],['sayyad',/(شعبان )?(ال)?صياد/],['hakam',/محمود عبد ?الحكم/],['saber',/صابر( عبد ?الحكم)?/],['naina',/(احمد )?نعينع/],['amer',/احمد عامر/],['jibreel',/(محمد )?جبريل/],['suesy',/(علي )?(حجاج )?(ال)?سويسي/],['sobhi',/(اسلام )?صبحي/],['shadi',/(دكتور )?(خالد )?ابو ?شادي/],['ghamdi',/(سعد )?(ال)?غامدي/],['tunaiji',/(خليفه )?(ال)?طنيجي/]];
 const VALIAS={'براءه':9,'تبارك':67,'ياسين':36,'عم':78,'الدهر':76,'تبت':111,'الشرح':94,'الانشراح':94,'الم نشرح':94,'قاف':50,'صاد':38,'نون':68,'بني اسراييل':17,'قل هو الله احد':112,'قل هو الله':112,'الحمد':1,'الزلزال':99,'ايلاف':106};
 const VNUM=(()=>{const o={},add=(v,...w)=>w.forEach(x=>o[norm(x)]=v);
   const U=[['واحد','واحدة','الأولى','أولى','الأول'],['اثنين','اتنين','اثنان','الثانية','التانية'],['ثلاثة','تلاتة','ثلاث','تلات','الثالثة','التالتة'],['أربعة','أربع','الرابعة'],['خمسة','خمس','الخامسة'],['ستة','ست','السادسة'],['سبعة','سبع','السابعة'],['ثمانية','تمانية','ثماني','ثمان','تمن','الثامنة'],['تسعة','تسع','التاسعة'],['عشرة','عشر','العاشرة']];
