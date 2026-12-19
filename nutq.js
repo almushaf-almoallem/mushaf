@@ -158,7 +158,7 @@ function judge(E,H,starts){const A=alignSeg(E,H,starts),W={};const get=w=>W[w]=W
   const out={};Object.keys(W).map(Number).sort((a,b)=>a-b).forEach(w=>{const g=W[w];let v='ok',is=g.iss.find(x=>x.sure)||g.iss[0]||null;
     if(!g.hit)v='skipped';else if(g.n>=2&&(g.sub+g.miss)/g.n>=.6)v='wrong';else if(is&&is.sure&&g.add<=2)v='err';else if(is||g.miss>0&&g.n>2||g.add>2)v='review';out[w]={v,is};});
   return {words:out,rel:A.cost/Math.max(1,H.length),from:A.from,end:A.end};}
-function issueText(is){if(!is)return '';const {e,h}=is;if(is.k==='del')return `الحرف «${e.c}» ماتسمعش`;if(is.k==='suk')return `«${e.c}${VC[e.v]}» اتسكّنت، ولازم ${VN[e.v]}`;return is.k==='letter'?`الحرف «${e.c}» طلع قريب من «${h.c}»`:`«${e.c}${VC[e.v]}» لازم ${VN[e.v]}، واتسمعت ${VN[h.v]}`;}
+function issueText(is){if(!is)return '';const {e,h}=is;if(is.k==='del')return `الحرف «${e.c}» لم يُسمع`;if(is.k==='suk')return `«${e.c}${VC[e.v]}» نُطق ساكنًا، والصواب: ${VN[e.v]}`;return is.k==='letter'?`الحرف «${e.c}» نُطق قريبًا من «${h.c}»`:`«${e.c}${VC[e.v]}» الصواب فيه: ${VN[e.v]}، والمسموع: ${VN[h.v]}`;}
 const phStrip=w=>w.replace(/[\u06D6-\u06DB\u06DD\u06DE\u06E9\uFEFF]/g,'');
 
 /* ===== التحقق الدقيق: كل حرف وحركة، "اللي المفروض" ضد "الغلط المحتمل" على الصوت نفسه ===== */
