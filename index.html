@@ -44,6 +44,7 @@ body.dark .pw.sel{fill:#2d3a2f}body.dark .pw.playing{fill:#21452f}body.dark .pw.
 .ns{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:12px;margin-top:6px;border:1px solid var(--line,#ddd6c4);border-radius:12px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}.ns b{flex:1}.ns small{opacity:.7}.ns.on{background:#dff1e6}body.dark .ns.on{background:#1f4a35}
 .stg{border-top:1px solid var(--line);padding:10px 0}.stg summary{cursor:pointer}
 .hd{border-top:1px solid var(--line);padding:12px 0}.hdt{font-family:'Amiri',serif;font-size:21px;line-height:2;text-align:justify}.hq{color:var(--g);font-weight:700}body.dark .hq{color:#7fd3a5}.hd mark{background:#ffe58a;color:#1d1d1d;border-radius:4px}.hdf{margin-top:6px;align-items:center}
+#rmBar{display:none;position:fixed;left:10px;right:10px;bottom:calc(var(--pbh,0px) + 12px);z-index:40;max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--g2);border-radius:14px;padding:12px;box-shadow:0 6px 24px #0005}#rmBar.on{display:block}#rmTxt{font-weight:700;margin-bottom:8px}
 /* التحكم الجانبي في التمرير */
 #spd{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:22;display:none;flex-direction:column;align-items:center;gap:6px;background:#0f5132e6;border-radius:24px;padding:6px;color:#fff;box-shadow:0 3px 10px #0004}
 body.onmushaf #spd{display:flex}
@@ -306,6 +307,16 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
         <button class="b alt" id="wSave">حفظ</button>
       </div>
     </details>
+  </div>
+  <div class="card">
+    <label style="font-weight:700"><input type="checkbox" id="rmOn"> ⏰ ذكّرني بوردي كل يوم</label>
+    <div id="rmBox" style="display:none">
+      <div class="row" style="margin-top:8px"><label>الموعد: <input type="time" id="rmT" value="20:00"></label><span id="rmInfo" class="mut"></span></div>
+      <div style="margin-top:10px;font-weight:700;color:var(--g)">ليصلك التذكير والتطبيق مغلق</div>
+      <div class="mut" style="margin:4px 0 8px">أضِف الموعد مرة واحدة إلى تقويم هاتفك، فينبّهك كل يوم. وإذا غيّرت الموعد لاحقًا فاحذف القديم من التقويم وأضِف الجديد.</div>
+      <div class="row"><button class="b" id="rmG">📅 تقويم Google</button><button class="b alt" id="rmI">📅 تقويم iPhone أو الكمبيوتر</button></div>
+      <div class="mut" style="margin-top:6px">في تقويم Google اضغط «حفظ»، وتأكد أن الإشعار مضبوط على «وقت الحدث».</div>
+    </div>
   </div>
   <div class="card">
     <b>مراجعة جزء آخر</b>
@@ -629,6 +640,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
   <button class="b alt" id="voxX">إغلاق</button></div>
 <div id="zbar"><div id="zT"></div><button id="zPrev" title="السابق">⏮</button><button id="zPause" title="إيقاف مؤقت">⏸</button><button id="zNext" title="التالي">⏭</button><button id="zStop" title="إغلاق">⏹</button></div>
 <div id="spd"><button id="spdBtn" title="تمرير تلقائي">⇅</button><button class="x" id="spdUp" title="أسرع">＋</button><div class="x" id="spdBar"><i></i></div><span class="x" id="spdN"></span><button class="x" id="spdDn" title="أبطأ">−</button><button class="x" id="spdOff" title="إنهاء التمرير">✕</button></div>
+<div id="rmBar"><div id="rmTxt"></div><div class="row"><button class="b" id="rmGo">📖 افتح وردي</button><button class="b alt" id="rmOk">✔ أتممته</button><button class="b alt" id="rmLater">لاحقًا</button></div></div>
 <div id="toast"></div>
 <footer>حلقتي — مساعد في المراجعة، ولا يُغني عن التلقّي من شيخ.</footer>
 
@@ -784,14 +796,14 @@ function pgFill(d){d._on=true;const p=+d.dataset.p,L=PD.d.p[p-1],v=pgBoxV(p),b=d
   pgImg(p).then(u=>{if(!d._on)return;const i=new Image();i.alt='صفحة '+p;i.style.cssText=`width:${345/v.w*100}%;height:${550/v.h*100}%;left:${(v.X-v.x)/v.w*100}%;top:${(v.Y-v.y)/v.h*100}%`;i.onload=()=>{const w=b.querySelector('.pgwait');if(w)w.remove();};i.src=u;b.append(i);})
     .catch(()=>{const w=b.querySelector('.pgwait');if(w)w.innerHTML='تعذّر تحميل الصفحة — تأكد من الإنترنت<br><button class="b alt" data-retry="1">إعادة المحاولة</button>';});}
 // الصفحة اللي فوق الشاشة دلوقتي
-function pgTrack(){if(!PG.el||!$('#pgs')||!$('#mushaf').classList.contains('on')||$('#textCard').style.display==='none')return;const w=$('#pgs').offsetWidth;if(PG.w&&w!==PG.w&&PG.n){PG.w=w;const e=PG.el[PG.n-1].getBoundingClientRect();return pgJump(window.scrollY+e.top-posTop()+PG.fr*e.height);} /* العرض اتغيّر (لفّ الموبايل مثلاً): ثبّت المكان */ PG.w=w;
+function pgTrack(){if(!PG.el||!$('#pgs')||!$('#mushaf').classList.contains('on')||$('#textCard').style.display==='none')return;const w=$('#pgs').offsetWidth;if(PG.w&&w!==PG.w&&PG.n){PG.w=w;asStop();const e=PG.el[PG.n-1].getBoundingClientRect();return pgJump(window.scrollY+e.top-posTop()+PG.fr*e.height);} /* العرض اتغيّر (لفّ الموبايل مثلاً): ثبّت المكان */ PG.w=w;
   const y=posTop()+30;let a=0,b=PG.el.length-1;while(a<b){const m=(a+b+1)>>1;if(PG.el[m].getBoundingClientRect().top<=y)a=m;else b=m-1;}
   const r=PG.el[a].getBoundingClientRect();PG.fr=(posTop()-r.top)/r.height;pgSet(a+1);}
 function pgSet(p){if(PG.n===p)return;const L=PD.d.p[p-1],f=L[0],l=L[L.length-1];PG.n=p;PG.first={s:f[0],a:f[1]};PG.last={s:l[0],a:l[1]};store.set('lastPage',p);store.set('lastSurah',f[0]);$('#surahSel').value=f[0];$('#pgSel').value=p;}
-function pgJump(y){hdHold();window.scrollTo(0,Math.max(0,y));HDS.ly=HDS.an=window.scrollY;pgTrack();}
+function pgJump(y){hdHold();window.scrollTo(0,Math.max(0,y));HDS.ly=HDS.an=window.scrollY;pgTrack();if(scrolling)asGo();}
 async function pgOpen(){const t=++PG.tok;closeIdx();if(!PD.d&&!$('#pgs'))$('#mushafText').innerHTML='<div class="mut" style="font-family:Cairo">جارٍ تحميل المصحف…</div>';await pdLoad();if(t!==PG.tok)return false;pgBuild();return true;}
-async function showPage(p,fr){p=Math.min(604,Math.max(1,p));if(!await pgOpen())return;const e=PG.el[p-1],r=e.getBoundingClientRect();if(!r.height){pgSet(p);store.set('pos',{pg:true,v:2,k:p,fr:fr||0});return;}pgJump(window.scrollY+r.top-posTop()-(fr?0:4)+(fr||0)*r.height);pgSet(p);}
-async function openAyahPage(s,a,sel){try{if(!await pgOpen())return;const p=pgOf[s+':'+a]||1,d=PG.el[p-1];
+async function showPage(p,fr){p=Math.min(604,Math.max(1,p));if(!await pgOpen())return;asStop();const e=PG.el[p-1],r=e.getBoundingClientRect();if(!r.height){pgSet(p);store.set('pos',{pg:true,v:2,k:p,fr:fr||0});return;}pgJump(window.scrollY+r.top-posTop()-(fr?0:4)+(fr||0)*r.height);pgSet(p);}
+async function openAyahPage(s,a,sel){try{if(!await pgOpen())return;asStop();const p=pgOf[s+':'+a]||1,d=PG.el[p-1];
     if(!d._on)pgFill(d);const el=ayEls(s,a)[0],r=el&&el.getBoundingClientRect(),first=PD.d.p[p-1][0];
     if(!r||!r.height||(first[0]===s&&first[1]===a))await showPage(p);else pgJump(window.scrollY+r.top-posTop()-(a===1?d.offsetWidth*.215:d.offsetWidth*.1));
     pgSet(p);$('#surahSel').value=s;clearCls('sel');if(sel)ayEls(s,a).forEach(x=>x.classList.add('sel'));}
@@ -837,28 +849,33 @@ async function posOpen(){const p=store.get('pos',null),pg=viewMode()==='page';if
   const y=window.scrollY;try{await document.fonts.ready;}catch(e){}if(p&&Math.abs(window.scrollY-y)<3&&$('#mushaf').classList.contains('on'))posRestore(p);}
 // تمرير تلقائي
 // الزرار الجانبي: ⇅ يبدأ، ＋/− السرعة، ودوسة على الصفحة توقّف مؤقتاً ودوسة تانية تكمّل من نفس المكان
-let scrolling=false,scrollHold=false,touching=false,lastT=0,acc=0,dwell=0;
+// الحركة على كارت الشاشة (Web Animations) مش بـ scrollBy: حركة متصلة بأجزاء البكسل، ومابتتأثرش بتحميل الصفحات. كل ٧٠٠ بكسل بتتثبّت في مكان التمرير الحقيقي.
+let scrolling=false,scrollHold=false,touching=false;
 const spd=()=>store.get('scrollSpeed',25);
-function step(t){if(!scrolling)return;const dt=lastT?Math.min(.2,(t-lastT)/1000):0;lastT=t;
-  if(!scrollHold&&!touching&&$('#mushaf').classList.contains('on')){
-    const pg=viewMode()==='page';
-    acc+=spd()*dt;if(acc>=1){const px=Math.floor(acc),y=window.scrollY;acc-=px;window.scrollBy(0,px);
-      if(Math.abs(window.scrollY-y)>.2)dwell=0;else{dwell+=px/spd(); // وصلنا للآخر
-        if(pg?dwell>1:cur&&cur.n>=114){toggleScroll(false);toast('وصلت إلى آخر المصحف',2500);return;}
-        if(!pg&&cur&&dwell>=Math.min(12,window.innerHeight*.6/spd())){dwell=0;loadSurah(cur.n+1);}}}}
-  requestAnimationFrame(step);}
+const AS={an:[],v:0,r:0,D:0,t0:0,tm:0,tk:0,ls:0};
+const asPos=()=>AS.an.length?Math.min(AS.D,AS.r+Math.max(0,document.timeline.currentTime-AS.t0)/1000*AS.v):0;
+function asStop(){clearTimeout(AS.tm);if(!AS.an.length)return;const y=window.scrollY+asPos();AS.an.forEach(a=>a.cancel());AS.an=[];window.scrollTo(0,y);AS.r=Math.max(-1,Math.min(1,y-window.scrollY));}
+function asGo(){asStop();if(!scrolling||scrollHold||touching||!PG.el||!$('#pgs')||!$('#mushaf').classList.contains('on'))return;
+  const max=document.documentElement.scrollHeight-window.innerHeight-window.scrollY;if(max<=1.5){toggleScroll(false);toast('وصلت إلى آخر المصحف',2500);return;}
+  pgTrack();if(AS.an.length)return;const lim=window.innerHeight+2000,els=PG.el.slice(Math.max(0,PG.n-3),PG.n+7).filter(e=>{const r=e.getBoundingClientRect();return r.bottom>-1200&&r.top<lim;});if(PG.n>597)els.push(document.querySelector('footer'));
+  AS.v=spd();AS.D=Math.min(900,max);AS.t0=document.timeline.currentTime;
+  AS.an=els.map(e=>{const a=e.animate([{transform:`translate3d(0,${-AS.r}px,0)`},{transform:`translate3d(0,${-AS.D}px,0)`}],{duration:(AS.D-AS.r)/AS.v*1000,fill:'both'});a.startTime=AS.t0;return a;});
+  AS.tm=setTimeout(()=>requestAnimationFrame(asGo),Math.min(700,AS.D)/AS.v*1000+20);}
+// بعد ما المستخدم يحرّك الصفحة بإيده: نستنى لحد ما تقف وبعدين نكمّل
+function asLater(){clearTimeout(AS.tm);AS.tm=setTimeout(()=>Date.now()-AS.ls<160?asLater():requestAnimationFrame(asGo),170);}
+window.addEventListener('scroll',()=>AS.ls=Date.now(),{passive:true});
 function spdUI(){$('#spd').classList.toggle('on',scrolling);$('#spdBtn').textContent=!scrolling?'⇅':scrollHold?'▶':'⏸';$('#spdBar i').style.height=spd()+'%';$('#spdN').textContent=arNum(Math.round(spd()/5));}
-function holdScroll(h){scrollHold=h;lastT=0;spdUI();toast(h?'⏸ متوقف — اضغط على الصفحة مرة أخرى للمتابعة من المكان نفسه':'▶ متابعة',1300);}
-function toggleScroll(on){if(scrolling===on)return;scrolling=on;scrollHold=false;lastT=0;acc=0;dwell=0;spdUI();wakeSet();
-  document.documentElement.classList.toggle('auto',on);if(on)requestAnimationFrame(step);}
+function holdScroll(h){scrollHold=h;h?asStop():asGo();spdUI();toast(h?'⏸ متوقف — اضغط على الصفحة مرة أخرى للمتابعة من المكان نفسه':'▶ متابعة',1300);}
+function toggleScroll(on){if(scrolling===on)return;scrolling=on;scrollHold=false;AS.r=0;spdUI();wakeSet();clearInterval(AS.tk);
+  document.documentElement.classList.toggle('auto',on);if(on){hdMin(true);AS.tk=setInterval(posSave,1500);asGo();}else asStop();}
 // الشاشة ماتطفيش وقت التمرير
 let wakeL=null;
 async function wakeSet(){try{if(scrolling&&!document.hidden){if(!wakeL||wakeL.released)wakeL=await navigator.wakeLock.request('screen');if(!scrolling)wakeL.release();}else if(wakeL)await wakeL.release();}catch(e){}}
 document.addEventListener('visibilitychange',wakeSet);
-function setSpd(d){store.set('scrollSpeed',Math.min(100,Math.max(5,spd()+d)));spdUI();}
+function setSpd(d){store.set('scrollSpeed',Math.min(100,Math.max(5,spd()+d)));spdUI();asGo();}
 $('#spdBtn').onclick=()=>scrolling?holdScroll(!scrollHold):(toggleScroll(true),toast('اضغط على الصفحة لإيقاف التمرير',1800));
 $('#spdUp').onclick=()=>setSpd(5);$('#spdDn').onclick=()=>setSpd(-5);$('#spdOff').onclick=()=>toggleScroll(false);spdUI();
-$('#mushafText').addEventListener('touchstart',()=>touching=true,{passive:true});['touchend','touchcancel'].forEach(n=>$('#mushafText').addEventListener(n,()=>touching=false));
+$('#mushafText').addEventListener('touchstart',()=>{touching=true;asStop();},{passive:true});['touchend','touchcancel'].forEach(n=>$('#mushafText').addEventListener(n,()=>{touching=false;if(scrolling)asLater();}));
 
 /* ===== الورد ===== */
 const sn=n=>n.replace(/^سُورَةُ\s*/,'سورة ');
@@ -883,7 +900,8 @@ function renderWirdPrompt(){const w=getWird();
     $('#yesNew').onclick=()=>{store.set('wird',{...nw,doneDate:null});renderWirdPrompt();openWird();};
     $('#noNew').onclick=()=>{store.set('wird',{...w,doneDate:null});renderWirdPrompt();openWird();};
   }else if(w.doneDate===today())p.innerHTML=`<div class="prompt">✔ أتممت ورد اليوم (${lbl}). يمكنك مراجعة أي جزء آخر.</div>`;
-  else p.innerHTML=`<div class="prompt">وردك اليوم: <b>${lbl}</b></div>`;}
+  else{p.innerHTML=`<div class="prompt">وردك اليوم: <b>${lbl}</b><div class="row" style="margin-top:8px"><button class="b alt" id="wDone">✔ أتممت وردي</button></div></div>`;$('#wDone').onclick=wirdDone;}}
+function wirdDone(){store.set('wird',{...getWird(),doneDate:today()});$('#rmBar').classList.remove('on');renderWirdPrompt();toast('تقبّل الله، تم تسجيل ورد اليوم');}
 $('#wSize').onchange=()=>{const u=$('#wSize').value.split(':')[0],cur=getWird();let pos=+$('#wStart').value||1;
   if(u!==cur.unit&&$('#wStart').options.length!==MAX[u])pos=u==='page'?Math.round((pos-1)*2.5)+1:Math.floor((pos-1)/2.5)+1;
   if($('#wStart').options.length!==MAX[u])fillStart($('#wStart'),u,pos);};
@@ -965,7 +983,7 @@ $('#goBtn').onclick=()=>startMode(selMode());
 
 /* ===== المصحّح الدقيق (nutq.js) ===== */
 const nqReady=()=>store.get('nq',false)&&typeof PH!=='undefined'&&!!PH.sess;
-const NQ_TXT='يتتبّع الحروف والحركات نفسها، لا الكلمات فقط، ويعمل على جهازك من دون إنترنت بعد التحميل، ولا يخرج صوتك من الجهاز.';
+const NQ_TXT='يتتبّع الحروف والحركات نفسها، لا الكلمات فقط، ويعمل على جهازك من دون إنترنت بعد التحميل، ولا يخرج صوتك من الجهاز. ولا يفحص أحكام التجويد (المد والغنّة والقلقلة والإظهار).';
 function nqUI(msg){$('#nqOn').checked=store.get('nq',false);const on=store.get('nq',false);
   $('#nqInfo').innerHTML=msg||(nqReady()?'✔ يعمل. '+NQ_TXT+'<br>⚠ نموذج ذكاء اصطناعي وقد يخطئ: للمساعدة فقط، وليس بديلًا عن شيخ مُتقِن. وما لا يتأكد منه يميّزه بالبرتقالي.'
     :on?'جارٍ التجهيز…':NQ_TXT+' يحتاج إلى تحميل ٧٣ ميجابايت مرة واحدة.<br>⚠ من دونه يصحّح التطبيق الكلمات فقط، لا التشكيل.');}
@@ -2097,9 +2115,37 @@ function voxListen(){if(!SR){$('#voxT').textContent='يحتاج الأمر ال�
 $('#voxBtn').onclick=()=>{$('#vox').classList.add('on');voxListen();};$('#voxMic').onclick=voxListen;
 $('#voxX').onclick=()=>{const r=voxR;voxR=null;$('#voxMic').classList.remove('rec');$('#vox').classList.remove('on');if(r)try{r.abort();}catch(e){}};
 
+/* ===== تذكير الورد =====
+   الموقع مايقدرش يبعت إشعار وهو مقفول من غير سيرفر، فالتذكير المضمون هو موعد يومي في تقويم الموبايل.
+   وجوه التطبيق: شريط + إشعار لو التطبيق مفتوح، وشريط أول ما يتفتح بعد الموعد والورد لسه ماخلصش. */
+const RM=()=>store.get('remind',null)||{on:false,t:'20:00'},RMT='📖 موعد وردك من القرآن';
+const rmLink=()=>new URL('./?wird=1',location.href).href;
+// أول موعد جاي: بتوقيت الجهاز نفسه من غير منطقة زمنية
+function rmNext(t){const [h,m]=t.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d;}
+const rmStamp=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;
+function rmGoogle(t){const a=rmNext(t),b=new Date(+a+9e5);return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(RMT)+'&dates='+rmStamp(a)+'/'+rmStamp(b)+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+'&details='+encodeURIComponent('افتح وردك: '+rmLink());}
+function rmICS(t){const a=rmNext(t),z=new Date().toISOString().replace(/[-:]|\.\d+/g,'');return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//halaqati//wird//AR','BEGIN:VEVENT','UID:wird-'+z+'@halaqati','DTSTAMP:'+z,'DTSTART:'+rmStamp(a),'DURATION:PT15M','RRULE:FREQ=DAILY','SUMMARY:'+RMT,'DESCRIPTION:'+rmLink(),'URL:'+rmLink(),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+RMT,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');}
+const rmTime=t=>{const [h,m]=t.split(':').map(Number);return `${arNum(h%12||12)}:${arNum(String(m).padStart(2,'0'))} ${h<12?'صباحًا':'مساءً'}`;};
+function rmUI(){const r=RM();$('#rmOn').checked=r.on;$('#rmBox').style.display=r.on?'block':'none';$('#rmT').value=r.t;$('#rmInfo').textContent=rmTime(r.t);}
+function rmSave(x){store.set('remind',{...RM(),...x});const r=RM(),d=rmNext(r.t);store.set('rmSnooze',0);store.set('rmSeen',d.getDate()===new Date().getDate()?null:today());rmUI();} // الموعد فات النهارده؟ يبدأ من بكرة
+$('#rmOn').onchange=e=>{const on=e.target.checked;rmSave({on});if(on&&'Notification' in window&&Notification.permission==='default')try{Notification.requestPermission();}catch(x){}};
+$('#rmT').onchange=e=>{if(e.target.value)rmSave({t:e.target.value});};
+$('#rmG').onclick=()=>window.open(rmGoogle(RM().t),'_blank','noopener');
+$('#rmI').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rmICS(RM().t)],{type:'text/calendar;charset=utf-8'}));a.download='wird.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('افتح الملف ثم اضغط «إضافة»',4000);};
+// حان الموعد؟ (الورد لسه ماخلصش، وماظهرش النهارده)
+function rmDue(now){const r=RM();if(!r.on||getWird().doneDate===today())return false;const [h,m]=r.t.split(':').map(Number),mn=now.getHours()*60+now.getMinutes(),sn=store.get('rmSnooze',0);if(sn>+now)return false;return mn>=h*60+m&&(store.get('rmSeen',null)!==today()||sn>0);}
+function rmTick(){if(!rmDue(new Date()))return;const w=getWird(),p=w.doneDate?nextPos(w):w.pos,l=rangeLabel(w.unit,p,w.size);store.set('rmSeen',today());store.set('rmSnooze',0);
+  $('#rmTxt').textContent=`حان موعد وردك: ${l}`;$('#rmBar').classList.add('on');
+  if('Notification' in window&&Notification.permission==='granted'&&document.hidden&&navigator.serviceWorker)navigator.serviceWorker.ready.then(g=>g.showNotification(RMT,{body:l,icon:'icon-192.png',tag:'wird',lang:'ar',dir:'rtl',data:rmLink()})).catch(()=>{});}
+function rmOpen(){$('#rmBar').classList.remove('on');const w=getWird();if(w.doneDate&&w.doneDate!==today())store.set('wird',{...w,pos:nextPos(w),doneDate:null});showTab('wird');if(!S)openWird();}
+$('#rmGo').onclick=rmOpen;$('#rmOk').onclick=()=>{const w=getWird();if(w.doneDate&&w.doneDate!==today())store.set('wird',{...w,pos:nextPos(w)});wirdDone();};
+$('#rmLater').onclick=()=>{store.set('rmSnooze',Date.now()+6e5);$('#rmBar').classList.remove('on');toast('سنذكّرك بعد عشر دقائق إن بقي التطبيق مفتوحًا');};
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='wird')rmOpen();});
+rmUI();setInterval(rmTick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rmTick();});
+
 /* ===== بدء ===== */
 initSurahs().then(()=>{renderMarks();if($('#cUnit').value==='surah')fillStart($('#cNum'),'surah',+$('#cNum').value||1);renderIndex();document.body.classList.add('onmushaf');
-  posOpen();});
+  posOpen();if(new URLSearchParams(location.search).has('wird')){history.replaceState(null,'',location.pathname);rmOpen();}else rmTick();});
 renderWirdPrompt();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
