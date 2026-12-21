@@ -221,3 +221,31 @@ function refine(R,E,H,rows){if(!GB||!rows||R.end-R.from<2)return R;try{const t0=
   for(const k in R.words){const r=R.words[k],w=+k;if(!W[w]||r.v==='skipped'||r.v==='wrong'||E2.some(e=>e.w===w&&e.muq))continue;const p=gbPred(W[w]);r.p=p;const was=r.v;r.v=p>=GBT.red||(was==='err'&&p>=GBT.red2)?'err':p>=GBT.org?'review':'ok';
     if(r.v==='ok'){r.is=null;continue;}let m=r.is?0:-1e9,is=r.is;for(const u of C.out)if(u.w===w){const e=E2[u.u];for(const [s,x] of [[u.h,{k:'haraka',e,h:{v:u.hv}}],[u.l,{k:'letter',e,h:{c:u.lc}}],[u.d-2,{k:'del',e}],[u.gap<8&&u.s!==undefined?u.s-2:-99,{k:'suk',e}]])if(s>m){m=s;is=x;}}r.is=is;}
   }catch(e){}return R;}
+
+/* ===== أحكام التجويد بالزمن: مد وغنّة وقلقلة (ملاحظات فقط، لا توقف القراءة) =====
+   أماكن الأحكام من tajweed.json (مرجع مشروع tilawa، رخصة MIT). النموذج يعطينا متى بدأ كل حرف (٤٠ مللي للإطار)،
+   فنقيس طول المد والغنّة مقسومًا على سرعة القارئ نفسه. الحدود من تلاوات المشايخ، والاختبار على متعلّمين (qdat_bench). */
+let TJR=null;const TJV={'\u064E':'a','\u0650':'i','\u064F':'u'},TJT={g:2.7,k:2.75,m3:4.1,m4:5.5,q:.5,z:2.8};
+async function tjLoad(){if(!TJR)TJR=(await (await fetch('tajweed.json')).json()).a;return TJR;}
+// رموز النموذج -> [صوت، بداية، نهاية]؛ حرف المد يطيل الحركة السابقة
+function tjToks(tk){const o=[];for(const {k,t} of tk){let b='';for(const c of k){if('ڇؙ۪ۜـ'.includes(c))continue;const v=TJV[c];if(v){o.push([v,b?t+1:t,t+1]);b='';}
+      else if('اۥۦ'.includes(c)){const l=o[o.length-1];if(l&&'aiuAIU'.includes(l[0])){l[0]=l[0].toUpperCase();l[2]=t;}}
+      else{const s=c==='ٲ'?'ء':c==='۾'?'م':c;if(s!==b){o.push([s,t,t]);b=s;}}}}return o;}
+// مرجع آيات متتابعة: [{c صوت، k حكم، w رقم الكلمة}]
+function tjRef(list){const R=[];for(const {s,a,w0,n} of list){const r=TJR&&TJR[s]&&TJR[s][a];if(!r||r[2]!==n)return null;const rule={};let p=0;if(r[1])r[1].split(' ').forEach(x=>{p+=parseInt(x.slice(0,-1),36);rule[p]=x.slice(-1);});
+    let w=w0;[...r[0]].forEach((c,i)=>{if(c==='|'){w++;return;}R.push({c,k:rule[i]||'',w});});}return R;}
+function tjAlign(R,h){const n=R.length,m=h.length,V='aiuAIU',N='نںم',D=[],B=[];const sub=(r,x)=>r===x?0:V.includes(r)&&V.includes(x)?(r.toLowerCase()===x.toLowerCase()?.3:.7):N.includes(r)&&N.includes(x)?.3:V.includes(r)!==V.includes(x)?1.6:.9;
+  for(let i=0;i<=n;i++){D.push(new Float32Array(m+1));B.push(new Uint8Array(m+1));B[i][0]=3;for(let j=1;j<=m;j++){let b=D[i][j-1]+1,k=2;if(i){const d=D[i-1][j]+1,s=D[i-1][j-1]+sub(R[i-1].c,h[j-1][0]);if(d<b){b=d;k=1;}if(s<=b){b=s;k=0;}}D[i][j]=b;B[i][j]=k;}}
+  let e=0;for(let i=1;i<=n;i++)if(D[i][m]<D[e][m])e=i;const at=Array(n).fill(-1);let i=e,j=m;while(j>0&&i>=0){const k=B[i][j];if(k===3)break;if(k===0)at[--i]=--j;else if(k===1)i--;else j--;}return {at,cost:D[e][m]/Math.max(1,m)};}
+// قياس كل موضع حكم. لو المحاذاة غير واضحة أو وقف القارئ بين الكلمتين فلا قياس
+function tjMeasure(R,h,q){const O=[];if(h.length<8)return O;const {at,cost}=tjAlign(R,h);if(cost>.3)return O;const T=(h[h.length-1][1]-h[0][1])/h.length;if(!(T>1.5))return O;
+  R.forEach((r,i)=>{let j=at[i];if(!r.k||r.k==='1')return;const last=i===R.length-1;if(r.k==='Q'&&j<0&&last&&at[i-1]>=0&&at[i-1]>=h.length-2)j=at[i-1]+(h.length-1-at[i-1]);if(j<0)return;const nx=h[j+1],pv=h[j-1],okN=nx&&at[i+1]===j+1,okP=pv&&at[i-1]===j-1;
+    if('347'.includes(r.k)){if(okN)O.push({k:'m'+r.k,w:r.w,i,r:(nx[1]-h[j][1])/T});return;}
+    if(r.k==='q'||r.k==='Q'){/* الحرف الأخير الخافت بلا قلقلة يُسمع أحيانًا حرفًا آخر */if(r.k==='q'&&(!okN||h[j][0]!==r.c))return;const a=h[j][1],b=nx?Math.min(nx[1],a+6):a+6;let m=0;for(let t=Math.max(0,a-2);t<=b&&t<q.length;t++)m=Math.max(m,q[t]);O.push({k:r.k,w:r.w,i,r:m,c:r.c});return;}
+    if(!okN||!okP||!'aiuAIU'.includes(pv[0])||!'نںم'.includes(h[j][0]))return;const x=(nx[1]-pv[1])/T;if(R[i+1].w!==r.w&&x>9)return;
+    O.push({k:r.k,w:r.w,i,r:x,h:h[j][0],long:pv[0]<='Z',c:r.c});});return O;}
+const tjBad=z=>z.k==='m3'||z.k==='m7'?z.r<TJT.m3:z.k==='m4'?z.r<TJT.m4:z.k==='g'?z.r<TJT.g:z.k==='k'?z.r<TJT.k:z.k==='z'?false/* الإظهار لم يُختبر على أخطاء حقيقية */:z.r<TJT.q;
+const tjText=f=>f.k==='m3'||f.k==='m7'?'المد المتصل يبدو قصيرًا، والمطلوب ٤ أو ٥ حركات':f.k==='m4'?'المد اللازم يبدو قصيرًا، والمطلوب ٦ حركات':f.k==='g'?'غنّة الحرف المشدّد تبدو ناقصة، ومقدارها حركتان'
+  :f.k==='k'?'الغنّة تبدو ناقصة (إخفاء أو إدغام أو إقلاب)، ومقدارها حركتان':f.k==='z'?'النون تبدو فيها غنّة زائدة، والصواب إظهارها':`لم تظهر قلقلة «${f.c}» الساكنة`;
+function tjCheck(list,rows,t0){const R=tjRef(list);if(!R)return null;const qi=PH.tok.map((k,i)=>k&&k.includes('ڇ')?i:-1).filter(i=>i>=0),q=rows.map(r=>{let s=0;for(const i of qi)s+=Math.exp(r[i]);return s;});
+  return tjMeasure(R,tjToks(phGreedy(rows).filter(x=>x.t>=t0)),q).map(z=>({...z,bad:tjBad(z)}));}
