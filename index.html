@@ -187,7 +187,7 @@ body.dark .dchips button.full{background:#1f3a2a}body.dark .dchips button.part{b
 .aysep{color:var(--g);font-size:.7em}
 .ay.playing{background:#e6f4ea;border-radius:8px}
 #errBar{display:none;background:#b02a37;color:#fff;border-radius:12px;padding:12px;margin:10px 0}
-#errBar.on{display:block}
+#errBar.on{display:block;position:sticky;top:calc(var(--hh,90px) + 6px);z-index:6;max-height:46vh;overflow:auto;box-shadow:0 6px 18px #0004}
 #errBar .corr{font-family:'Amiri Quran',serif;font-size:26px;line-height:2;background:#fff;color:#1d1d1d;border-radius:8px;padding:4px 10px;margin:8px 0}
 #status{font-weight:700;color:var(--g);min-height:24px}
 #live{color:var(--mut);font-size:14px;min-height:20px}
@@ -232,7 +232,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
   <button class="hdbtn" id="darkBtn" title="الوضع الليلي">🌙</button><button class="hdbtn" id="focusBtn" title="وضع التركيز" style="left:54px">⛶</button><button class="hdbtn" id="voxBtn" title="شغّل بصوتك" style="left:98px">🎤</button>
   <nav id="nav">
     <div class="n1"><button data-s="mushaf" class="on">المصحف</button><button data-s="listen">الاستماع</button><button data-s="wird">الترديد والتسميع</button><button data-s="adhkar">الأذكار</button><button data-s="hadith">الأحاديث</button></div>
-    <div class="n2"><button data-s="plan">خطتي</button><button data-s="stories">القصص</button><button data-s="quiz">اختبر نفسك</button><button data-s="radio">الإذاعة</button><button data-s="search">البحث</button><button data-s="cal">التقويم</button><button data-s="qibla">القبلة</button><button data-s="times">المواقيت</button><button data-s="rec">التسجيلات</button><button data-s="settings">الإعدادات</button></div>
+    <div class="n2"><button data-s="plan">خطتي</button><button data-s="stories">القصص</button><button data-s="quiz">اختبر نفسك</button><button data-s="radio">الإذاعة</button><button data-s="search">البحث</button><button data-s="cal">التقويم</button><button data-s="qibla">القبلة</button><button data-s="times">المواقيت</button><button data-s="settings">الإعدادات</button></div>
   </nav>
 </header>
 <main>
@@ -348,12 +348,14 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
         <label>والمقطع كله <select id="repAll"></select></label>
       </div>
       <div class="row" style="margin-top:6px">
+        <label>🔊 عند الخطأ أسمِعني <select id="fixSel"><option value="word">الكلمة الصحيحة فقط</option><option value="ayah">الآية كاملة</option></select></label>
         <label>👁 عرض النص <select id="hideSel"><option value="full">كامل</option><option value="first">أول حرف من كل كلمة</option><option value="all">مخفي (يظهر أثناء القراءة)</option></select></label>
       </div>
       <button class="b big" id="goBtn">▶ ابدأ</button>
       <div class="repbox" id="nqBox">
         <label style="font-weight:700"><input type="checkbox" id="nqOn"> 🎯 المصحّح الدقيق: حروف وتشكيل (تجريبي)</label>
         <div class="mut" id="nqInfo" style="margin-top:4px"></div>
+        <label id="nqSL" style="display:none;margin-top:4px">🔎 التدقيق في الحروف والحركات <select id="nqS"><option value="n">عادي: يوقفك عند الخطأ الواضح</option><option value="h">دقيق: يكشف أكثر، وقد يوقفك أحيانًا وأنت مصيب</option><option value="x">شديد: يوقفك عند أي شك</option></select></label>
         <label id="tjLbl" style="display:none;margin-top:4px"><input type="checkbox" id="tjOn"> 📏 ملاحظات التجويد: المد والغنّة والقلقلة</label>
         <div class="prog" id="nqProg" style="display:none"><i style="width:0"></i></div>
       </div>
@@ -613,7 +615,9 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
     <p><button class="b alt" id="dlAll">⬇ تحميل المصحف كاملًا للقراءة من دون إنترنت</button></p>
     <p><button class="b alt" id="resetWird">إعادة الورد من أول القرآن</button></p>
   </div>
+  <div class="card" id="statCard" style="display:none"><b>📊 عدد المستخدمين</b><div id="statBox" class="mut" style="margin-top:8px">جارٍ التحميل…</div></div>
   <div class="card mut">
+    يَعُدّ التطبيق الأجهزة التي تستخدمه عدًّا مجملًا فقط: لا يُرسل اسمك ولا وِردك ولا تسجيلات صوتك.<br>
     التطبيق مساعد في المراجعة، ولا يُغني عن التلقّي من شيخ مُجاز.<br>
     صفحات المصحف من مصحف المدينة (مجمع الملك فهد، طبعة ١٤٤١هـ، رواية حفص عن عاصم) عبر quran.ws، ونصوص الورد والبحث عبر alquran.cloud، والتلاوات من everyayah.com، والمواقيت من aladhan.com.<br>
     التسميع يحتاج متصفح Chrome أو Edge واتصال بالإنترنت.
@@ -655,6 +659,7 @@ const RECITERS=[
   {id:'Abdul_Basit_Murattal_192kbps',name:'عبد الباسط عبد الصمد'},
   {id:'Minshawy_Murattal_128kbps',name:'محمد صديق المنشاوي'},
   {id:'Husary_128kbps',name:'محمود خليل الحصري'},
+  {id:'Alafasy_128kbps',name:'مشاري راشد العفاسي'},
   {id:'Mohammad_al_Tablaway_128kbps',name:'محمد محمود الطبلاوي'},
   {id:'mahmoud_ali_al_banna_32kbps',name:'محمود علي البنا'},
   {id:'Ahmed_Neana_128kbps',name:'أحمد نعينع'},
@@ -709,6 +714,10 @@ const ayahUrl=(s,a)=>`https://everyayah.com/data/${reciter()}/${pad(s)}${pad(a)}
 function playAyah(s,a){stopAudio();if(typeof Z!=='undefined'&&Z.on)zStop();if(typeof P!=='undefined'&&P.on&&!P.a2.paused){P.a2.pause();}return new Promise(res=>{audioDone=res;audio.src=ayahUrl(s,a);
   audio.onended=()=>{audioDone=null;res(true)};audio.onerror=()=>{audioDone=null;toast('تعذّر تشغيل الصوت، تأكد من الإنترنت');res(false)};
   audio.playbackRate=+store.get('pRate',1);audio.play().catch(()=>{audioDone=null;res(false)});});}
+const WBWX=new Set(['37:130']); // قورن عدّ الكلمات في ٦٢٣٦ آية: هذه وحدها مختلفة
+// الكلمة وحدها (تسجيلات كلمة بكلمة من quran.com). إن اختلف عدّ الكلمات أو تعذّر الصوت فالآية كاملة
+function playWord(ay,k){if(WBWX.has(ay.s+':'+ay.a))return playAyah(ay.s,ay.a);stopAudio();const p=n=>String(n).padStart(3,'0');return new Promise(res=>{audioDone=res;audio.src=`https://audio.qurancdn.com/wbw/${p(ay.s)}_${p(ay.a)}_${p(k+1)}.mp3`;
+  const bad=()=>{audioDone=null;playAyah(ay.s,ay.a).then(res);};audio.onended=()=>{audioDone=null;res(true);};audio.onerror=bad;audio.playbackRate=1;audio.play().catch(()=>{if(audioDone===res&&!audio.error){audioDone=null;res(false);}});});}
 function stopAudio(){audio.onended=audio.onerror=null;try{audio.pause()}catch(e){}if(audioDone){const r=audioDone;audioDone=null;r(false);}}
 
 /* ===== التنقل ===== */
@@ -934,7 +943,10 @@ function updStats(){if(!S)return;S.ok=$$('#sessText .w.ok').length;S.rev=$$('#se
 function mark(i,cls){const el=document.getElementById('w'+i);if(!el)return;el.classList.remove('ok','review','err','skipped','cur');if(cls)el.classList.add(cls);if(cls==='err')el.classList.add('wasErr');updStats();}
 function clearMarks(from,to){for(let x=from;x<to;x++){const el=document.getElementById('w'+x);if(el)el.classList.remove('ok','review','err','skipped','cur');}}
 function setCur(){$$('.w.cur').forEach(x=>x.classList.remove('cur'));if(!S||S.i>=S.words.length)return;const el=document.getElementById('w'+S.i);
-  if(el){el.classList.add('cur');const r=el.getBoundingClientRect();if(r.top<120||r.bottom>innerHeight-60)el.scrollIntoView({block:'center',behavior:'smooth'});}}
+  if(el){el.classList.add('cur');wSee(el);}}
+// يُبقي الكلمة ظاهرة تحت القائمة ورسالة الخطأ
+function wSee(el){const b=$('#errBar'),on=b.classList.contains('on'),r=el.getBoundingClientRect(),t=on?document.querySelector('header').offsetHeight+b.offsetHeight+14:120;
+  if(r.top>=t&&r.bottom<=innerHeight-60)return;if(on)window.scrollBy({top:r.top-t-30,behavior:'smooth'});else el.scrollIntoView({block:'center',behavior:'smooth'});}
 function hiAyah(k){$$('.ay.playing').forEach(x=>x.classList.remove('playing'));const el=$('#ay'+k);if(el){el.classList.add('playing');el.scrollIntoView({block:'center',behavior:'smooth'});}}
 
 async function openSource(src){
@@ -975,7 +987,7 @@ function startMode(mode){if(Z.on)zStop();
      i:S.ayahs[kF].start,busy:false,listening:false,resync:false,stopped:false,waitAyah:null,waitRes:null,skipNext:false};
   clearMarks(0,S.words.length);$$('#sessText .w').forEach(x=>x.classList.remove('wasErr'));$$('.ay.playing').forEach(x=>x.classList.remove('playing'));
   $$('#sessText .ay').forEach((el,k)=>el.style.opacity=(k<kF||k>kT)?'.35':'');
-  S.taj=new Map();tjShow();updStats();hideErr();setRep();setupShow(false);
+  S.taj=new Map();S.dbt=new Set();tjShow(); // dbt: كلمات أوقفنا القارئ عندها بالشك مرة، فلا نوقفه عندها مرة ثانية إلا لخطأ واضحupdStats();hideErr();setRep();setupShow(false);
   $('#againBtn').style.display=mode==='tardid'?'':'none';
   $('#skipBtn').style.display=mode==='tasmee'?'':'none';$('#nextBtn').style.display=(mode==='tasmee'||mode==='compare')?'none':'';$('#cmpBox').style.display=mode==='compare'?'':'none';
   if(mode==='tasmee'){setStatus('🎙 ابدأ القراءة من الآية المحددة… (الاستعاذة والبسملة مسموحة)');setCur();startRec();}
@@ -983,12 +995,18 @@ function startMode(mode){if(Z.on)zStop();
 const selMode=()=>store.get('mode','tardid');
 const modeUI=()=>$$('#modes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===selMode()));
 $$('#modes [data-mode]').forEach(b=>b.onclick=()=>{store.set('mode',b.dataset.mode);modeUI();});modeUI();
-$('#goBtn').onclick=()=>startMode(selMode());
+// أول مرة: التصحيح العادي كلمات فقط، فنعرض المصحّح الدقيق لأنه وحده يكشف الحروف والحركات
+$('#goBtn').onclick=()=>{const m=selMode();if((m==='tasmee'||m==='tardid')&&!nqReady()&&store.get('nq',null)===null&&S){
+    if(confirm('هل تريد أن يكشف التطبيق أخطاء الحروف والحركات أيضًا؟\n\nيحتاج ذلك إلى تحميل المصحّح الدقيق مرة واحدة (٧٣ ميجابايت، والأفضل عبر الواي فاي).\n\n«إلغاء» يعني تصحيح الكلمات فقط، ويمكنك تفعيله لاحقًا.')){store.set('nq',true);nqUI();nqLoad().then(ok=>toast(ok?'اكتمل تجهيز المصحّح الدقيق. اضغط «ابدأ».':'تعذّر التحميل',4000));$('#nqBox').scrollIntoView({block:'center',behavior:'smooth'});return;}store.set('nq',false);}
+  if((m==='tasmee'||m==='tardid')&&store.get('nq',false)&&!nqReady()){toast('المصحّح الدقيق ما زال يُجهَّز، انتظر قليلًا ثم اضغط «ابدأ»',4000);nqLoad();return;}
+  startMode(m);};
+$('#fixSel').value=store.get('fixSnd','word');$('#fixSel').onchange=e=>store.set('fixSnd',e.target.value);
+$('#nqS').onchange=e=>store.set('nqS',e.target.value);
 
 /* ===== المصحّح الدقيق (nutq.js) ===== */
 const nqReady=()=>store.get('nq',false)&&typeof PH!=='undefined'&&!!PH.sess;
 const NQ_TXT='يتتبّع الحروف والحركات نفسها، لا الكلمات فقط، ويعمل على جهازك من دون إنترنت بعد التحميل، ولا يخرج صوتك من الجهاز. ويعطي ملاحظات تقريبية على المد المتصل واللازم والغنّة والقلقلة، ولا يفحص بقية أحكام التجويد.';
-function nqUI(msg){$('#nqOn').checked=store.get('nq',false);const on=store.get('nq',false);$('#tjOn').checked=store.get('tj',true);$('#tjLbl').style.display=on?'block':'none';
+function nqUI(msg){$('#nqOn').checked=store.get('nq',false);const on=store.get('nq',false);$('#tjOn').checked=store.get('tj',true);$('#tjLbl').style.display=$('#nqSL').style.display=on?'block':'none';$('#nqS').value=store.get('nqS','h');
   $('#nqInfo').innerHTML=msg||(nqReady()?'✔ يعمل. '+NQ_TXT+'<br>⚠ نموذج ذكاء اصطناعي وقد يخطئ: للمساعدة فقط، وليس بديلًا عن شيخ مُتقِن. وما لا يتأكد منه يميّزه بالبرتقالي.'
     :on?'جارٍ التجهيز…':NQ_TXT+' يحتاج إلى تحميل ٧٣ ميجابايت مرة واحدة.<br>⚠ من دونه يصحّح التطبيق الكلمات فقط، لا التشكيل.');}
 async function nqLoad(){const pr=$('#nqProg'),bar=pr.querySelector('i');
@@ -1006,9 +1024,17 @@ function tjShow(){const M=S&&S.taj?[...S.taj.values()].filter(f=>f.bad).sort((x,
 // النطق المتوقّع لمقطع من كلمات الورد [from,to)
 function nqExpect(from,to){const E=[];let k=from;while(k<to){const ay=S.ayahs[S.words[k].ay],e=Math.min(to,ay.end);
     expectUnits(S.words.slice(ay.start,ay.end).map(w=>phStrip(w.t)),ay.s,ay.a).forEach(u=>{const w=u.w+ay.start;if(w>=k&&w<e)E.push({...u,w});});k=e;}return E;}
-function nqStart(){const s0=S;micStart({start(){if(S===s0)$('#live').textContent='🎙 أستمع إليك…';},busy(b){if(S===s0)$('#live').textContent=b?'… تجري مراجعة قراءتك':'';},drop(){if(S===s0)$('#live').textContent='';},
+// حد الإيقاف: احتمال الخطأ الذي يقف عنده التطبيق. الأرقام من القياس على متعلّمين ومشايخ
+const NQ_THR={n:.6,h:.4,x:.3},nqThr=()=>NQ_THR[store.get("nqS","h")]||.4;
+// أثناء القراءة نفسها: يوقف القارئ بعد الخطأ بكلمة أو كلمتين، ولا ينتظر السكوت
+function nqPart(seg){const td=S.mode==='tardid';if(td&&(S.waitAyah==null||!S.waitRes))return;
+  if(!seg.live){seg.w0=S.i;seg.live=new NqLive({seen:w=>S.dbt.has(w),voiced:(a,b)=>segVoiced(seg,a,b),w:S.i,lo:td?S.ayahs[S.waitAyah].start:S.rStart,hi:td?S.ayahs[S.waitAyah].end:S.rEnd,exp:nqExpect,thr:nqThr(),head:w=>{const y=S.ayahs[S.words[Math.min(w,S.words.length-1)].ay];return w===y.start?{fat:y.s===1&&y.a===1}:null;}});}
+  const r=seg.live.tick(seg.rows);r.marks.forEach(m=>{mark(m.w,m.v==='ok'?'ok':'review');if(m.v!=='ok'&&m.is){const el=document.getElementById('w'+m.w);if(el)el.title=issueText(m.is);}if(m.w>=S.i)S.i=m.w+1;});if(r.marks.length)setCur();
+  if(r.stop){const {w,type,is}=r.stop;S.i=w;if(td)tardidErr(w,type,null,issueText(is));else reportErr(w,type,null,issueText(is));}}
+function nqStart(){const s0=S;micStart({part(g){if(S===s0&&!S.stopped&&!S.busy&&S.listening)nqPart(g);},start(){if(S===s0)$('#live').textContent='🎙 أستمع إليك…';},busy(b){if(S===s0)$('#live').textContent=b?'… تجري مراجعة قراءتك':'';},drop(){if(S===s0)$('#live').textContent='';},
     seg(H){if(S===s0&&!S.stopped&&!S.busy)nqHeard(H);}}).catch(()=>{if(S===s0){S.listening=false;setStatus('الميكروفون مرفوض: اسمح للموقع باستخدام الميكروفون من الأيقونة المجاورة للرابط.');}});}
-function nqHeard(H){const rows=H.rows;if(H.length<2)return;if(nqStopWord(H))return sessEnd();const td=S.mode==='tardid';if(td&&S.waitAyah==null)return;
+function nqHeard(H){const rows=H.rows,H0=H,sg=H.seg,lv=sg&&sg.live;if(H.length<2)return;if(nqStopWord(H))return sessEnd();
+  if(lv&&lv.t0>=0){H=H.filter(h=>h.t>=lv.t0);if(H.length<2)return;if(H.length>5&&nqStopWord(H.slice(-Math.min(H.length,NQ_END().length))))return sessEnd();}const td=S.mode==='tardid';if(td&&S.waitAyah==null)return;
   const ay=S.ayahs[S.words[Math.min(S.i,S.words.length-1)].ay],lo=td?S.ayahs[S.waitAyah].start:S.rStart,hi=td?S.ayahs[S.waitAyah].end:S.rEnd;
   const from=Math.max(lo,Math.min(S.i-12,ay.start)),to=Math.min(hi,S.i+Math.ceil(H.length/2)+6);const E=nqExpect(from,to);if(!E.length)return;
   // يبدأ من مكانه، أو يرجع لورا (إعادة) بجزاء بسيط
@@ -1021,19 +1047,23 @@ function nqHeard(H){const rows=H.rows;if(H.length<2)return;if(nqStopWord(H))retu
     const F=nqExpect(S.i,Math.min(hi,S.i+60)),a=alignSeg(F,H,F.map((u,i)=>({u:i,pen:0})).filter(x=>x.u&&F[x.u-1].w!==F[x.u].w&&F[x.u].w>S.i));
     if(a.cost/H.length<.25)return reportErr(S.i,'skip');}
   if(R.rel<=.5)refine(R,E,H,rows);
+  if(R.rel>.5&&!td&&H.length>=8&&lv){let f=S.i;while(f<hi-1&&R.words[f]&&['ok','review'].includes(R.words[f].v))f++;S.i=f;return reportErr(f,'far');}
   if(R.rel>.5){$('#live').textContent='لم يكن الصوت واضحًا — أعد قراءة هذه الكلمة بصوت واضح';return;}
   const ks=Object.keys(R.words).map(Number).sort((a,b)=>a-b);if(!ks.length)return;
   // كلمة ناقصة في آخر المقطع = لسه ماتقرتش
   while(ks.length&&R.words[ks[ks.length-1]].v==='skipped')ks.pop();
-  if(ks.length)try{tjNote(ks,H,rows);}catch(e){}
+  if(ks.length)try{const l=ks[ks.length-1],a=lv&&lv.t0>=0?Math.min(sg.w0,ks[0]):ks[0];tjNote(a===ks[0]?ks:Array.from({length:l-a+1},(_,i)=>a+i),H0,rows);}catch(e){}
   if(ks.length&&E[R.end]&&E[R.end].w===ks[ks.length-1]&&E[R.end-1]&&E[R.end-1].w===E[R.end].w&&E.slice(R.end).filter(u=>u.w===E[R.end].w&&!u.opt).length>1)ks.pop();
   let bad=null;
+  const thr=nqThr();
   for(const w of ks){const r=R.words[w];if(w<S.i&&r.v!=='ok')continue;
+    if(r.v!=='ok'&&sg&&(r.v==='skipped'||r.v==='wrong'||(r.is&&r.is.k==='del'))&&dropGap(R.P,E,H,w,(a,b)=>segVoiced(sg,a,b),lv?lv.pt:-1)){mark(w,'review');if(w>=S.i)S.i=w+1;continue;}
+    if(r.v==='review'&&(r.p||0)>=thr&&!S.dbt.has(w)){if(td){mark(w,'err');bad=bad||{w,r};if(w>=S.i)S.i=w+1;continue;}S.i=w;return reportErr(w,'doubt',null,issueText(r.is));}
     if(r.v==='ok'||r.v==='review'){mark(w,r.v);if(r.v==='review'&&r.is){const el=document.getElementById('w'+w);if(el)el.title=issueText(r.is);}if(w>=S.i)S.i=w+1;continue;}
     if(td){mark(w,'err');bad=bad||{w,r};if(w>=S.i)S.i=w+1;continue;}
     S.i=w;return reportErr(w,r.v==='skipped'?'skip':'wrong',null,r.v==='err'?issueText(r.is):'');}
   setCur();
-  if(td){S.bad=S.bad||bad;if(S.i>=hi&&S.waitRes)S.bad?tardidErr(S.bad.w,S.bad.r.v==='skipped'?'skip':'wrong',null,S.bad.r.v==='err'?issueText(S.bad.r.is):''):S.waitRes('done');
+  if(td){S.bad=S.bad||bad;if(S.i>=hi&&S.waitRes)S.bad?tardidErr(S.bad.w,S.bad.r.v==='skipped'?'skip':S.bad.r.v==='review'?'doubt':'wrong',null,S.bad.r.v==='wrong'?'':issueText(S.bad.r.is)):S.waitRes('done');
     else if(S.bad)setStatus('🎙 أكمل الآية إلى آخرها…');return;}
   if(S.i>=S.rEnd)roundDone();}
 $('#againBtn').onclick=()=>{if(S&&!S.stopped&&S.waitRes)S.waitRes('again');};
@@ -1044,7 +1074,7 @@ const NQ_END=()=>NQ_END.u||(NQ_END.u=expectUnits(['صَدَقَ','ٱللَّهُ
 function nqStopWord(H){if(H.length===2&&H[0].c==='ق'&&H[0].v==='i'&&H[1].c==='ف'&&!H[1].v)return true;const U=NQ_END(),n=U.length;if(H.length<n-2||H.length>n+5)return false;return alignSeg(U,H,[{u:0,pen:0}]).cost/n<.22;}
 function startRec(){if(!S||S.stopped)return;if(EAR.on)earStop();S.listening=true;if(S.eng==='nq'){nqStart();return;}
   if(!rec){rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=4;
-    rec.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)handleHeard(bestAlt(r));else im+=r[0].transcript;}$('#live').textContent=im?('🎙 '+im):'';if(S&&S.mode==='tardid'&&im)S.lastTalk=Date.now();};
+    rec.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)handleHeard(bestAlt(r));else im+=r[0].transcript;}$('#live').textContent=im?('🎙 '+im):'';if(im)srPeek(im);if(S&&S.mode==='tardid'&&im)S.lastTalk=Date.now();};
     rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){if(S)S.listening=false;setStatus('الميكروفون مرفوض: اسمح للموقع باستخدام الميكروفون من الأيقونة المجاورة للرابط.');}
       else if(e.error==='network')setStatus('يحتاج التعرّف على الصوت إلى الإنترنت.');};
     rec.onend=()=>{if(S&&S.listening&&!S.stopped)setTimeout(()=>{try{rec.start()}catch(e){}},200);};}
@@ -1061,6 +1091,12 @@ function matchAyah(ws,ex){const n=ex.length,m=ws.length,D=Array.from({length:n+1
     else if(j>1&&wsim(ws[j-2]+ws[j-1],ex[i-1])>=.8&&Math.abs(v-D[i-1][j-2]-1)<1e-4){hit[i-1]=1;i--;j-=2;}
     else if(s>=.55&&Math.abs(v-D[i-1][j-1]-s)<1e-4){hit[i-1]=s;i--;j--;}else if(Math.abs(v-D[i-1][j])<1e-6)i--;else j--;}
   let last=-1;hit.forEach((h,k)=>{if(h)last=k;});return {hit,last};}
+// التعرّف العادي: نراجع الكلام وهو يُقال (قبل أن ينتهي المقطع). نوقف القارئ إذا فاتت كلمة وبعدها كلمتان صحيحتان، في قراءتين متتاليتين
+function srPeek(im){if(!S||S.stopped||S.busy||S.mode!=='tasmee'||S.i>=S.rEnd)return;let ws=words(im);const st=S.i===S.ayahs[S.words[S.i].ay].start;if(st)while(ws.length&&IGN.has(norm(ws[0],false))&&wsim(ws[0],S.words[S.i])<.75)ws.shift();
+  if(ws.length<3||SADAQ.test(ws.map(w=>norm(w,false)).join(' ')))return;const ex=S.words.slice(S.i,Math.min(S.rEnd,S.i+ws.length+6)),{hit,last}=matchAyah(ws,ex);let k=hit.findIndex(h=>!h);const n=hit.filter(h=>h).length;
+  const back=()=>{const p=S.words.slice(Math.max(S.rStart,S.i-15),S.i),m=matchAyah(ws,p).hit.filter(h=>h).length;return m>=2&&m>n;};
+  let e=null;if(k>=0&&k<last&&hit.slice(k+1).filter(h=>h).length>=2)e=k;else if(!n&&ws.length>=5)e=0;if(e===null||back()){S.pk=null;return;}
+  const key=S.i+e;if(S.pk!==key){S.pk=key;return;}S.pk=null;for(let q=0;q<e;q++)mark(S.i+q,hit[q]>=.75?'ok':'review');S.i=key;reportErr(key,hit.length>e+1&&hit[e+1]&&ws.length<last+1?'skip':n?'wrong':'far');}
 // الترديد بالتعرّف العادي: بيسمع الآية كلها الأول، وبعدها يحكم
 function tardidHeard(text){const ay=S.ayahs[S.waitAyah],ex=S.words.slice(ay.start,ay.end);S.heard.push(...words(text));S.lastTalk=Date.now();
   const {hit,last}=matchAyah(S.heard,ex);hit.forEach((h,k)=>{if(h)mark(ay.start+k,h>=.75?'ok':'review');});S.i=Math.min(ay.end-1,ay.start+last+1);setCur();
@@ -1097,15 +1133,18 @@ function handleHeard(text){
   setCur();}
 function advanced(){setCur();if(S.i>=S.rEnd)roundDone();}
 function showErr(i,type,heard,tail,why){const w=S.words[i],ay=S.ayahs[w.ay];
-  $('#errMsg').innerHTML=(type==='skip'?'<b>تخطّيت كلمة.</b>':'<b>هذه الكلمة تحتاج إلى تصحيح.</b>'+(heard?` <span style="opacity:.85">(المسموع: ${esc(heard)})</span>`:''))+` الصواب: «${esc(w.t)}»${why?` <b>— ${esc(why)}</b>`:''} — ${tail}`;
-  $('#errCorr').textContent=S.words.slice(ay.start,ay.end).map(x=>x.t).join(' ');$('#errBar').classList.add('on');}
+  $('#errMsg').innerHTML=(type==='skip'?'<b>تخطّيت كلمة.</b>':type==='doubt'?'<b>قف، راجع هذه الكلمة: قد يكون فيها خطأ.</b>':type==='far'?'<b>قف، ما قرأته لا يطابق هذا الموضع.</b>':'<b>هذه الكلمة تحتاج إلى تصحيح.</b>'+(heard?` <span style="opacity:.85">(المسموع: ${esc(heard)})</span>`:''))+` الصواب: «${esc(w.t)}»${why?` <b>— ${esc(why)}</b>`:''} — ${tail}`;
+  $('#errCorr').textContent=S.words.slice(ay.start,ay.end).map(x=>x.t).join(' ');$('#errBar').classList.add('on');const el=document.getElementById('w'+i);if(el)wSee(el);}
 async function reportErr(i,type,heard,why){
-  const s0=S;S.busy=true;stopRec();mark(i,'err');const ay=S.ayahs[S.words[i].ay];
-  showErr(i,type,heard,'استمع للآية:',why);setStatus('🔊 استمع للقراءة الصحيحة…');
-  await playAyah(ay.s,ay.a);
+  const s0=S;S.busy=true;if(type==='doubt')S.dbt.add(i);stopRec();mark(i,'err');const ay=S.ayahs[S.words[i].ay];
+  errBeep();showErr(i,type,heard,type==='doubt'?'إن كنت قرأتها صحيحة فاضغط «تخطّي الكلمة».':'أعد من هذه الكلمة.',why);setStatus('🔊 استمع للقراءة الصحيحة…');
+  await sleep(350);if(S!==s0||S.stopped||!S.busy)return;
+  await (store.get('fixSnd','word')==='word'?playWord(ay,i-ay.start):playAyah(ay.s,ay.a));
   if(S!==s0||S.stopped||!S.busy)return;
   S.busy=false;S.resync=true;setStatus('🎙 أكمل من الكلمة المعلّمة، أو أعد الآية من أولها.');setCur();startRec();}
-function tardidErr(i,type,heard,why){S.busy=true;stopRec();mark(i,'err');
+// تنبيه قصير فور الخطأ: نغمة واهتزاز
+let BEEP=null;function errBeep(){try{if(navigator.vibrate)navigator.vibrate([120,60,120]);BEEP=BEEP||new (window.AudioContext||window.webkitAudioContext)();BEEP.resume();const o=BEEP.createOscillator(),g=BEEP.createGain(),t=BEEP.currentTime;o.frequency.value=440;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(BEEP.destination);o.start(t);o.stop(t+.3);}catch(e){}}
+function tardidErr(i,type,heard,why){S.busy=true;if(type==='doubt')S.dbt.add(i);errBeep();stopRec();mark(i,'err');
   showErr(i,type,heard,'سيعيد الشيخ الآية، ثم ردّدها مرة أخرى.',why);if(S.waitRes)S.waitRes('err');}
 function hideErr(){$('#errBar').classList.remove('on');}
 $('#replayBtn').onclick=async()=>{if(!S||S.stopped||!S.words.length)return;if(S.mode==='tardid'){if(S.waitRes)S.waitRes('again');return;}const s0=S;const ay=S.ayahs[S.words[Math.min(S.i,S.words.length-1)].ay];
@@ -1417,12 +1456,13 @@ const LREC=[
  {id:'suesy',name:'علي حجاج السويسي',srv:MP+'ali-souissi/r1/',read:77},
  {id:'sobhi',name:'إسلام صبحي',srv:MP+'islam-sobhi/r1/',read:null,no:[37,39,40,45,65]},
  {id:'shadi',name:'د. خالد أبو شادي',srv:'https://archive.org/download/khalid-abu-shadi/',read:null},
+ {id:'afasy',name:'مشاري راشد العفاسي',srv:MP+'mishary-alafasy/r1/',read:123},
  {id:'ghamdi',name:'سعد الغامدي',srv:MP+'saad-ghamdi/r1/',read:30},
  {id:'tunaiji',name:'خليفة الطنيجي',srv:MP+'khalifa-tunaiji/r1/',read:24}];
 const hasS=(R,s)=>R.only?R.only.includes(s):!(R.no||[]).includes(s);
 const missTxt=R=>R.only?`المتاح لهذا القارئ ${arNum(R.only.length)} سورة فقط: ${R.only.map(s=>surahName(s).replace('سورة ','')).join('، ')}.`:R.no?`غير متاح لهذا القارئ ${arNum(R.no.length)} سورة: ${R.no.map(s=>surahName(s).replace('سورة ','')).join('، ')}.`:'';
 // القايمة مقسومة: مصريين وغيرهم
-const LGULF=['nufais','ghamdi','tunaiji'];
+const LGULF=['afasy','nufais','ghamdi','tunaiji'];
 const lrecOpts=(pre='')=>[['قرّاء مصريون',LREC.filter(r=>!LGULF.includes(r.id))],['قرّاء آخرون',LREC.filter(r=>LGULF.includes(r.id))]].map(([g,L])=>`<optgroup label="${g}">${L.map(r=>`<option value="${r.id}">${pre}${r.name}</option>`).join('')}</optgroup>`).join('');
 const lrec=()=>LREC.find(r=>r.id===store.get('lrec','basit'))||LREC[0];
 const P={a2:new Audio(),s:1,a:1,n:7,on:false,follow:false,tm:null,seekTo:0};
@@ -1832,7 +1872,7 @@ async function nsShow(v){const sh=v==='shadi';$('#nsTitle').textContent=sh?'🎧
   $('#nsNote').textContent=sh?'أذكار المساء من قناة MAS على يوتيوب. أذكار الصباح رفعها أحد المستخدمين على SoundCloud، وتُفتح في صفحة أخرى. يلزم الاتصال بالإنترنت.':'كل نشيد مأخوذ من قناة على يوتيوب كُتب عليه «بدون موسيقى» أو «بدون إيقاع» أو Vocals Only. قد تسمع أصواتًا بشرية أو مؤثرات تشبه الإيقاع. يلزم الاتصال بالإنترنت، وقد يعرض يوتيوب إعلانات.';
   if(!NS.L)try{$('#nsList').innerHTML='<div class="mut">جارٍ التحميل…</div>';NS.L=await (await fetch('nasheeds.json')).json();}catch(e){$('#nsList').innerHTML='<div class="mut">تعذّر تحميل القائمة — تأكد من الإنترنت.</div>';return;}
   const row=x=>x.url?`<a class="ns" href="${x.url}" target="_blank" rel="noopener"><span>↗</span><b>${x.t}</b><small>${x.m} — يفتح على SoundCloud</small></a>`:`<button class="ns" data-yt="${x.yt}"><span>▶</span><b>${x.t}</b><small>${x.m}</small></button>`;
-  $('#nsList').innerHTML=sh?NS.L.filter(x=>x.cat==='shadi').map(row).join(''):[['big','أناشيد ومدائح'],['abbas','محمد عباس'],['kids','للأطفال']].map(([c,h])=>`<div class="mut" style="margin:10px 0 4px;font-weight:700">${h}</div>`+NS.L.filter(x=>x.cat===c).map(row).join('')).join('');}
+  $('#nsList').innerHTML=sh?NS.L.filter(x=>x.cat==='shadi').map(row).join(''):[['afasy','مشاري راشد العفاسي'],['big','أناشيد ومدائح'],['ibt','ابتهالات'],['abbas','محمد عباس'],['kids','للأطفال']].map(([c,h])=>`<div class="mut" style="margin:10px 0 4px;font-weight:700">${h}</div>`+NS.L.filter(x=>x.cat===c).map(row).join('')).join('');}
 $('#azTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(b.dataset.v!=='main'&&Z.on)zStop();nsView(b.dataset.v);}});
 $('#nsList').addEventListener('click',e=>{const b=e.target.closest('[data-yt]');if(!b)return;if(NS.cur===b.dataset.yt)return nsStop();ytPlay('#nsBox',b);});
 [P.a2,audio,ZA].forEach(x=>x.addEventListener('play',nsStop));
@@ -2155,9 +2195,22 @@ $('#rmLater').onclick=()=>{store.set('rmSnooze',Date.now()+6e5);$('#rmBar').clas
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='wird')rmOpen();});
 rmUI();setInterval(rmTick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rmTick();});
 
+/* ===== عدّاد الاستخدام =====
+   أرقام مجمّعة فقط في خدمة عدّ مجانية (abacus): لا اسم ولا صوت ولا وِرد. صفحة الأرقام: ?stats=1 */
+const CNT='https://abacus.jasoncameron.dev/',CNS='halaqati-app',cnDay=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+async function cnHit(key,flag,val){if(store.get(flag,null)===val)return;try{const r=await fetch(`${CNT}hit/${CNS}/${key}`,{referrerPolicy:'no-referrer',credentials:'omit'});if(r.ok)store.set(flag,val);}catch(e){}}
+const cnLive=()=>location.hostname==='almushaf-almoallem.github.io'&&!store.get('cnOff',false);
+const cnInst=()=>{if(cnLive())cnHit('installs','cnI',1);};
+async function cnRun(){if(!cnLive())return;const d=cnDay(new Date());await cnHit('users','cnU',1);await cnHit('day-'+d,'cnD',d);await cnHit('month-'+d.slice(0,6),'cnM',d.slice(0,6));if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)cnInst();}
+addEventListener('appinstalled',cnInst);setTimeout(cnRun,4000);
+async function cnShow(){showTab('settings');$('#statCard').style.display='';const get=async k=>{const r=await fetch(`${CNT}get/${CNS}/${k}`);if(r.status===404)return 0;if(!r.ok)throw 0;return (await r.json()).value;};
+  try{const now=new Date(),days=Array.from({length:14},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-i)),[u,ins,mo,...ds]=await Promise.all(['users','installs','month-'+cnDay(now).slice(0,6),...days.map(d=>'day-'+cnDay(d))].map(get)),mx=Math.max(1,...ds);
+    $('#statBox').innerHTML=`<p>فتحوا التطبيق (أجهزة): <b>${arNum(u)}</b></p><p>ثبّتوه على الشاشة: <b>${arNum(ins)}</b></p><p>استخدموه هذا الشهر: <b>${arNum(mo)}</b></p><p>استخدموه اليوم: <b>${arNum(ds[0])}</b></p><b>آخر ١٤ يومًا</b>`+days.map((d,i)=>`<div class="row" style="gap:8px;margin-top:4px"><span style="width:92px">${d.toLocaleDateString('ar-EG-u-ca-gregory',{weekday:'short',day:'numeric',month:'numeric'})}</span><i style="height:12px;border-radius:6px;background:var(--g);width:${Math.round(ds[i]/mx*50)}%"></i><b>${arNum(ds[i])}</b></div>`).join('')+'<p style="font-size:12px">العدد للأجهزة لا للأشخاص، ومن يمسح بيانات المتصفح يُحسب مرة أخرى.</p>';}
+  catch(e){$('#statBox').textContent='تعذّر تحميل الأرقام الآن. حاول مرة أخرى بعد قليل.';}}
+
 /* ===== بدء ===== */
 initSurahs().then(()=>{renderMarks();if($('#cUnit').value==='surah')fillStart($('#cNum'),'surah',+$('#cNum').value||1);renderIndex();document.body.classList.add('onmushaf');
-  posOpen();if(new URLSearchParams(location.search).has('wird')){history.replaceState(null,'',location.pathname);rmOpen();}else rmTick();});
+  posOpen();if(new URLSearchParams(location.search).has('wird')){history.replaceState(null,'',location.pathname);rmOpen();}else rmTick();const q=new URLSearchParams(location.search);if(q.has('stats'))cnShow();else if(q.has('rec'))showTab('rec');});
 renderWirdPrompt();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

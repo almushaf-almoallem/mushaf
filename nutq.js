@@ -43,8 +43,8 @@ class PhSeg{constructor(){this.n=0;this.x=new Float32Array(16000*20);this.fr=[];
     const C=PH.io.chunkFrames,H=PH.io.chunkShift;while(this.fd+C<=this.fr.length||(end&&this.fd<this.fr.length)){const at=this.fd;this.fd+=H;this.q=this.q.then(()=>this.run(at));}}
   async run(at){const io=PH.io,C=io.chunkFrames,M=io.featureDim,b=new Float32Array(C*M).fill(Math.log(1.1920929e-7));for(let i=0;i<C&&at+i<this.fr.length;i++)b.set(this.fr[at+i],i*M);
     const r=await PH.sess.run({[io.featureInput]:new ort.Tensor('float32',b,[1,C,M]),...this.st});const o=r[io.logProbOutput],V=io.vocabSize;
-    for(let i=0;i<o.dims[1];i++)this.rows.push(o.data.slice(i*V,(i+1)*V));const ns={};for(const s of io.states)ns[s.input]=r[s.output];this.st=ns;}
-  async end(){this.push(new Float32Array(8000));this.pump(true);await this.q;const H=heardUnits(phGreedy(this.rows));H.rows=this.rows;return H;}}
+    for(let i=0;i<o.dims[1];i++)this.rows.push(o.data.slice(i*V,(i+1)*V));const ns={};for(const s of io.states)ns[s.input]=r[s.output];this.st=ns;if(this.onrows&&!this.fin)try{this.onrows(this);}catch(e){}}
+  async end(){this.fin=true;this.push(new Float32Array(8000));this.pump(true);await this.q;const H=heardUnits(phGreedy(this.rows));H.rows=this.rows;H.seg=this;return H;}}
 function phGreedy(rows){let p=-1,out=[];rows.forEach((r,t)=>{let b=0;for(let i=1;i<r.length;i++)if(r[i]>r[b])b=i;if(b!==p&&b!==PH.io.blankId)out.push({k:PH.tok[b],t,p:Math.exp(r[b])});p=b;});return out;}
 /* الميكروفون وتقطيع الكلام بالسكوت */
 const MIC={on:false,ctx:null,st:null,node:null,cb:null,seg:null,id:0};
@@ -63,7 +63,7 @@ function micVad(cb,sr,alive){let noise=.004,pre=[],seg=null,quiet=0,voiced=0,ch=
     for(let i=0;i<N;i++){const s=i*k,e=Math.min(a.length,s+k);let v=0,c=0;for(let j=Math.floor(s);j<e;j++){v+=a[j];c++;}y[i]=v/c;}carry=a.slice(Math.floor(N*k));
     let e=0;for(const v of y)e+=v*v;e=Math.sqrt(e/(y.length||1));const dt=y.length/16000;const loud=e>Math.max(.006,noise*3);cb.level&&cb.level(Math.min(1,e*8));
     if(!loud&&!seg)noise=noise*.95+e*.05;
-    if(!seg){pre.push(y);while(pre.length>3)pre.shift();if(loud){seg=new PhSeg();pre.forEach(p=>seg.push(p));pre=[];quiet=0;voiced=dt;cb.start&&cb.start();}return;}
+    if(!seg){pre.push(y);while(pre.length>3)pre.shift();if(loud){seg=new PhSeg();if(cb.part)seg.onrows=g=>{if(alive())cb.part(g);};pre.forEach(p=>seg.push(p));pre=[];quiet=0;voiced=dt;cb.start&&cb.start();}return;}
     seg.push(y);if(loud){quiet=0;voiced+=dt;}else quiet+=dt;
     if(quiet>=.9||seg.n>16000*45){const s=seg,vd=voiced;seg=null;if(vd>=.25){cb.busy&&cb.busy(true);const pr=s.end();ch=ch.then(()=>pr).then(H=>{if(alive()){cb.busy&&cb.busy(false);cb.seg(H);}}).catch(()=>{if(alive())cb.busy&&cb.busy(false);});}else cb.drop&&cb.drop();}};}
 function micStop(){MIC.id++;MIC.on=false;try{MIC.node&&(MIC.node.onaudioprocess=null,MIC.node.disconnect());}catch(e){}try{MIC.st&&MIC.st.getTracks().forEach(t=>t.stop());}catch(e){}try{MIC.ctx&&MIC.ctx.close();}catch(e){}MIC.node=MIC.st=MIC.ctx=null;}
@@ -157,7 +157,7 @@ function judge(E,H,starts){const A=alignSeg(E,H,starts),W={};const get=w=>W[w]=W
     else if(vc>.1)g.iss.push({k:'haraka',e,h,sure:h.p>=TH.haraka});}
   const out={};Object.keys(W).map(Number).sort((a,b)=>a-b).forEach(w=>{const g=W[w];let v='ok',is=g.iss.find(x=>x.sure)||g.iss[0]||null;
     if(!g.hit)v='skipped';else if(g.n>=2&&(g.sub+g.miss)/g.n>=.6)v='wrong';else if(is&&is.sure&&g.add<=2)v='err';else if(is||g.miss>0&&g.n>2||g.add>2)v='review';out[w]={v,is};});
-  return {words:out,rel:A.cost/Math.max(1,H.length),from:A.from,end:A.end};}
+  return {words:out,rel:A.cost/Math.max(1,H.length),from:A.from,end:A.end,P:A.P};}
 function issueText(is){if(!is)return '';const {e,h}=is;if(is.k==='del')return `الحرف «${e.c}» لم يُسمع`;if(is.k==='suk')return `«${e.c}${VC[e.v]}» نُطق ساكنًا، والصواب: ${VN[e.v]}`;return is.k==='letter'?`الحرف «${e.c}» نُطق قريبًا من «${h.c}»`:`«${e.c}${VC[e.v]}» الصواب فيه: ${VN[e.v]}، والمسموع: ${VN[h.v]}`;}
 const phStrip=w=>w.replace(/[\u06D6-\u06DB\u06DD\u06DE\u06E9\uFEFF]/g,'');
 
@@ -221,6 +221,48 @@ function refine(R,E,H,rows){if(!GB||!rows||R.end-R.from<2)return R;try{const t0=
   for(const k in R.words){const r=R.words[k],w=+k;if(!W[w]||r.v==='skipped'||r.v==='wrong'||E2.some(e=>e.w===w&&e.muq))continue;const p=gbPred(W[w]);r.p=p;const was=r.v;r.v=p>=GBT.red||(was==='err'&&p>=GBT.red2)?'err':p>=GBT.org?'review':'ok';
     if(r.v==='ok'){r.is=null;continue;}let m=r.is?0:-1e9,is=r.is;for(const u of C.out)if(u.w===w){const e=E2[u.u];for(const [s,x] of [[u.h,{k:'haraka',e,h:{v:u.hv}}],[u.l,{k:'letter',e,h:{c:u.lc}}],[u.d-2,{k:'del',e}],[u.gap<8&&u.s!==undefined?u.s-2:-99,{k:'suk',e}]])if(s>m){m=s;is=x;}}r.is=is;}
   }catch(e){}return R;}
+
+/* ===== المتابعة أثناء القراءة: يحكم على الكلمة بعد كلمة أو كلمتين منها، ولا ينتظر السكوت =====
+   النافذة صغيرة: كل كلمة تُحسم (صحيحة) نبدأ بعدها، فلا نرجع إلى أول المقطع مرة أخرى.
+   o: {w الكلمة الحالية، lo، hi، exp(from,to)، head(w)، thr حد الإيقاف} */
+const goodP=(E,H,[i,j,ins])=>!ins&&j>=0&&cCost(E[i],H[j])<=.3;
+const LIVE={look:3,commit:5,rel:.45,min:6,far:10,n:2,af1:.2,af2:.35};
+function liveHead(H,fat){for(const ws of fat?[LIVE.A]:[LIVE.A,LIVE.B]){const X=expectUnits(ws,0,0);if(H.length<X.length+3){if(H.length&&alignSeg(X,H,[{u:0,pen:0}]).cost/H.length<.38)return null;}
+    const a=alignSeg(X,H.slice(0,X.length),[{u:0,pen:0}]);if(a.cost/X.length<.3)H=H.slice(Math.min(H.length,a.P.filter(p=>p[1]>=0).length));}return H;}
+LIVE.A=['أَعُوذُ','بِٱللَّهِ','مِنَ','ٱلشَّيْطَٰنِ','ٱلرَّجِيمِ'];LIVE.B=['بِسْمِ','ٱللَّهِ','ٱلرَّحْمَٰنِ','ٱلرَّحِيمِ'];
+// ثواني الصوت المسموع بين إطارين في مقطع الميكروفون (للتفريق بين كلمة تُركت وكلمة لم يلتقطها النموذج)
+function segVoiced(g,a,b){const x=g.x,F=320;let pk=0,c=0;const s=Math.max(3200,Math.round(a*640)),e=Math.min(g.n,Math.round(b*640)),en=i=>{let v=0;for(let k=i;k<i+F;k++)v+=x[k]*x[k];return Math.sqrt(v/F);};
+  for(let i=Math.max(3200,s-32000);i+F<=e;i+=F)pk=Math.max(pk,en(i));let z=0,af=-1;
+  for(let i=s;i+F<=e;i+=F)if(en(i)>pk*.12){c++;if(z>=10)af=0;z=0;if(af>=0)af++;}else z++;return {v:c*.02,after:af*.02};} // after: الصوت بعد آخر وقفة
+// هل النقص في الكلمة w مكانه صوت مسموع بلا حروف؟ إذن النموذج لم يلتقطه، ولا نتّهم القارئ
+function dropGap(P,E,H,w,vo,pt=-1){if(!vo)return false;const k0=P.findIndex(p=>!p[2]&&p[0]>=0&&E[p[0]].w===w&&!E[p[0]].opt&&!goodP(E,H,p));if(k0<0)return false;let a=-1,b=-1,m=0;for(let k=k0-1;k>=0;k--)if(goodP(E,H,P[k])){a=P[k][1];break;}
+  for(let k=k0;k<P.length;k++){if(goodP(E,H,P[k])){b=P[k][1];break;}if(!P[k][2]&&!E[P[k][0]].opt)m++;}if(b<0||(a<0&&pt<0))return false;
+  for(let q=Math.max(a,0);q<b;q++)if(H[q+1].t-H[q].t>=15&&vo((H[q].t2||H[q].t)+3,H[q+1].t-1).v>=.45)return true;const n=H[b],to=n.t2-n.t>=15?n.t2:n.t;const A=H[a],fr=a<0?pt:A.t2-A.t>=15?A.t:A.t2||A.t;return vo(fr,to).after>=(m>1?LIVE.af2:LIVE.af1);}
+class NqLive{constructor(o){Object.assign(this,{t0:-1,cand:null,off:0,head1:true,thr:.45},o);}
+  tick(rows){const out={marks:[],stop:null};let H=heardUnits(phGreedy(rows));H.pop();H=H.filter(h=>h.t>=this.t0);if(H.length<LIVE.min)return out;
+    const hd=this.head1&&this.head&&this.head(this.w);if(hd){H=liveHead(H,hd.fat);if(!H||H.length<LIVE.min)return out;}
+    const E=this.exp(Math.max(this.lo,this.w-12),Math.min(this.hi,this.w+Math.ceil(H.length/2)+6));if(!E.length)return out;
+    const st=[];E.forEach((u,i)=>{if((i===0||E[i-1].w!==u.w)&&u.w<=this.w)st.push({u:i,pen:u.w===this.w?0:.6});});const R=judge(E,H,st);
+    // نهاية النص، أو «صدق الله العظيم»
+    if(H.length>=4&&alignSeg(NQ_ENDU(),H.slice(-Math.min(H.length,8)),[{u:0,pen:0}]).cost/Math.min(H.length,8)<.25)return out;
+    const flag=(w,type,is)=>{const key=type==='far'?'far':w;if(this.cand&&this.cand.w===key)this.cand.n++;else this.cand={w:key,n:1};if(this.cand.n>=LIVE.n)out.stop={w,type,is};return out;};
+    if(R.rel>LIVE.rel){if(H.length<10)return out;if(this.voiced)for(let q=0;q+1<H.length;q++)if(H[q+1].t-H[q].t>=45&&this.voiced((H[q].t2||H[q].t)+3,H[q+1].t-1).v>=1.8)return out;if(this.back(E,H,-1,this.w))return out;
+      const F=this.exp(this.w,Math.min(this.hi,this.w+60)),a=alignSeg(F,H,F.map((u,i)=>({u:i,pen:0})).filter(x=>x.u&&F[x.u-1].w!==F[x.u].w&&F[x.u].w>this.w));
+      if(a.cost/H.length<.28)return flag(this.w,'skip',null);if(H.length<LIVE.far)return out;let f=this.w;while(f<this.hi-1&&R.words[f]&&['ok','review'].includes(R.words[f].v))f++;return flag(f,'far',null);}
+    const last={},first={},good=[];let g=0;for(let k=R.P.length-1;k>=0;k--){const p=R.P[k];if(p[2]||p[0]<0)continue;const w=E[p[0]].w;if(!(w in last))last[w]=g;if(p[1]>=0)first[w]=p[1];if(goodP(E,H,p))g++;}
+    const ks=Object.keys(R.words).map(Number).sort((a,b)=>a-b).filter(w=>w>=this.w&&last[w]>=LIVE.look);if(!ks.length)return out;
+    refine(R,E,H,rows);
+    for(const w of ks){const r=R.words[w],bad=['err','wrong','skipped'].includes(r.v)||((r.p||0)>=this.thr&&!(this.seen&&this.seen(w)));
+      if(bad&&(r.v==='skipped'||r.v==='wrong'||(r.is&&r.is.k==='del'))&&dropGap(R.P,E,H,w,this.voiced,this.pt)){r.v='review';out.marks.push({w,v:'review',is:null});}
+      else if(bad){let lj=-1;for(const p of R.P)if(!p[2]&&p[0]>=0&&E[p[0]].w===w)lj=Math.max(lj,p[1]);if(this.back(E,H,lj,w))return out;
+        return flag(w,r.v==='skipped'?'skip':r.v==='review'?'doubt':'wrong',r.v==='wrong'?null:r.is);}
+      if(last[w]<LIVE.commit)break;const nx=first[w+1];if(nx===undefined)continue; // الكلمة التالية لم تُسمع: نفحصها قبل أن نتقدّم
+      out.marks.push({w,v:r.v,is:r.is});this.w=w+1;this.t0=H[nx].t;{const z=H[nx-1];if(z)this.pt=z.t2-z.t>=15?z.t:z.t2||z.t;}this.head1=false;this.cand=null;}
+    return out;}
+  // رجع القارئ وأعاد من عند الكلمة أو قبلها (تصحيح لنفسه): نتابعه من مكان الإعادة
+  back(E,H,lj,w){const n=8;if(H.length-lj-1<n)return false;const h=H.slice(-n),st=[];E.forEach((u,i)=>{if((i===0||E[i-1].w!==u.w)&&u.w<=w)st.push({u:i,pen:0});});if(lj<0&&H.length<=n+2)return false;
+    const a=alignSeg(E,h,st);if(a.cost/n>=.2)return false;this.t0=h[0].t;this.w=Math.min(this.w,E[a.from]?E[a.from].w:this.w);this.cand=null;this.head1=false;return true;}}
+const NQ_ENDU=()=>NQ_ENDU.u||(NQ_ENDU.u=expectUnits(['صَدَقَ','ٱللَّهُ','ٱلْعَظِيمُ'],0,0));
 
 /* ===== أحكام التجويد بالزمن: مد وغنّة وقلقلة (ملاحظات فقط، لا توقف القراءة) =====
    أماكن الأحكام من tajweed.json (مرجع مشروع tilawa، رخصة MIT). النموذج يعطينا متى بدأ كل حرف (٤٠ مللي للإطار)،
