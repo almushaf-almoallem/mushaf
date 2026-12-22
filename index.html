@@ -27,10 +27,11 @@ main{max-width:900px;margin:0 auto;padding:12px}
   select,input,button.b{font-size:14px!important;padding:6px 9px!important}.hdbtn{top:4px!important;height:28px!important;width:32px!important;font-size:15px!important}#focusBtn{left:46px!important}#voxBtn{left:82px!important}}
 .mbar{display:flex;gap:6px;align-items:center}.mbar select{flex:1;min-width:0}
 .ib{flex:0 0 auto;width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--g);font-size:18px;cursor:pointer;padding:0}
-.ib.on{background:var(--g2);color:#fff;border-color:var(--g2)}
+.ib.on{background:var(--g2);color:#fff;border-color:var(--g2)}.ib.recb{width:auto;padding:0 10px;font:700 14px Cairo,sans-serif}
+.recg{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;margin-top:8px}.recg button{font:600 13px/1.4 Cairo,sans-serif;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer}.recg button.on{background:var(--g2);color:#fff;border-color:var(--g2)}
 #mMore{display:none;position:absolute;z-index:18;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 8px 24px #0004}#mMore.on{display:block}
 /* الشريط ثابت تحت الهيدر، والحلقة اللي حواليه بتغطّي النص اللي بيعدّي من وراه */
-#mBarCard{transition:top .2s;position:sticky;top:calc(var(--hh,84px) + 4px);z-index:19;padding:6px!important;box-shadow:0 -6px 0 2px var(--bg)}#mMore{max-height:60vh;overflow:auto}
+#mBarCard{transition:top .2s;position:sticky;top:calc(var(--hh,84px) + 4px);z-index:19;padding:6px!important;box-shadow:0 -6px 0 2px var(--bg)}#mMore{max-height:60vh;overflow:auto}body:has(#mMore.on) #spd{display:none}
 html.auto{overflow-anchor:none}html.auto #textCard{min-height:100vh}@media(max-width:640px){body.onmushaf #textCard{padding:2px 0!important;border:0;background:none;box-shadow:none}}
 /* صفحات المصحف */
 #pgs{font:400 13px/1.5 Cairo,sans-serif;color:var(--mut)}.pg{max-width:640px;margin:0 auto 12px;padding:2px 4px;border:1px solid #c9b77f;outline:1px solid #c9b77f;outline-offset:-4px;border-radius:4px;background:var(--card)}
@@ -197,6 +198,9 @@ body.dark .dchips button.full{background:#1f3a2a}body.dark .dchips button.part{b
 .wpick.bad{background:#f8c9cd;color:#8a0f1b}
 .errrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:6px}
 .errrow .q{font-family:'Amiri Quran',serif;font-size:22px;color:#8a0f1b}
+.zkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:8px}.zkg label,.zkl{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:14px}
+.zkg input,.zkg select,.zkl select{width:100%;min-width:0;font-size:16px}.zkr{text-align:center;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:12px}.zkr.ok{background:var(--g);color:#fff}.zkr b{display:block;font-size:26px}
+.zkt{width:100%;margin-bottom:10px}.zkt td:last-child{text-align:left;white-space:nowrap}.zkn{padding-inline-start:20px;line-height:1.9;font-size:15px}
 .prog{height:10px;background:#eee;border-radius:6px;overflow:hidden;margin:4px 0 10px}
 .prog i{display:block;height:100%;background:var(--g2)}
 .clip{border-bottom:1px solid var(--line);padding:8px 0}
@@ -232,7 +236,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
   <button class="hdbtn" id="darkBtn" title="الوضع الليلي">🌙</button><button class="hdbtn" id="focusBtn" title="وضع التركيز" style="left:54px">⛶</button><button class="hdbtn" id="voxBtn" title="شغّل بصوتك" style="left:98px">🎤</button>
   <nav id="nav">
     <div class="n1"><button data-s="mushaf" class="on">المصحف</button><button data-s="listen">الاستماع</button><button data-s="wird">الترديد والتسميع</button><button data-s="adhkar">الأذكار</button><button data-s="hadith">الأحاديث</button></div>
-    <div class="n2"><button data-s="plan">خطتي</button><button data-s="stories">القصص</button><button data-s="quiz">اختبر نفسك</button><button data-s="radio">الإذاعة</button><button data-s="search">البحث</button><button data-s="cal">التقويم</button><button data-s="qibla">القبلة</button><button data-s="times">المواقيت</button><button data-s="settings">الإعدادات</button></div>
+    <div class="n2"><button data-s="plan">خطتي</button><button data-s="stories">القصص</button><button data-s="quiz">اختبر نفسك</button><button data-s="radio">الإذاعة</button><button data-s="search">البحث</button><button data-s="cal">التقويم</button><button data-s="qibla">القبلة</button><button data-s="times">المواقيت</button><button data-s="zakat">الزكاة</button><button data-s="settings">الإعدادات</button></div>
   </nav>
 </header>
 <main>
@@ -245,14 +249,14 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
       <select id="surahSel" aria-label="السورة"><option>جارٍ تحميل السور…</option></select>
       <select id="pgSel" aria-label="رقم الصفحة"></select>
       <button class="ib" id="playSurahBtn" title="استمع للسورة">▶</button>
-      <button class="ib" id="moreBtn" title="خيارات">⚙</button>
+      <button class="ib recb" id="moreBtn" title="اختر القارئ">القرّاء</button>
       <button id="showBtn" style="display:none"></button>
     </div>
     <div class="marks" id="marksRow"></div>
     <div id="mMore">
-      <div class="row">
-        <label>القارئ <select id="mRec" aria-label="القارئ" title="القارئ"></select></label></div>
-      <div class="mut" style="margin-top:6px">التمرير التلقائي وسرعته: من الزر ⇅ الموجود على جانب الشاشة.</div>
+      <b>اختر القارئ</b><select id="mRec" style="display:none" aria-hidden="true" tabindex="-1"></select>
+      <div class="recg" id="recG"></div>
+      <div class="mut" style="margin-top:8px">التمرير التلقائي وسرعته: من الزر ⇅ الموجود على جانب الشاشة.</div>
       <div class="mut" style="margin-top:4px">اضغط على أي آية لعرض التفسير والاستماع والعلامات.</div>
     </div>
   </div>
@@ -566,6 +570,60 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
   <div class="card"><div id="hijri" class="mut"></div><table id="timesTbl"></table><div id="nextP" style="margin-top:10px;font-weight:700;color:var(--g)"></div></div>
 </section>
 
+<!-- حاسبة الزكاة -->
+<section id="zakat">
+  <div class="card">
+    <h2 style="margin:0 0 6px;font-size:19px">🧮 حاسبة زكاة المال</h2>
+    <div class="mut">اكتب ما تملكه يوم وجوب الزكاة، أي بعد مرور سنة على بلوغ مالك النصاب. ما لا تملكه اتركه فارغًا. وما تكتبه يبقى على جهازك فقط.</div>
+    <div class="zkg" style="margin-top:10px">
+      <label>العملة<select id="zkCur"></select></label>
+      <label>الحول<select id="zkYear"><option value="h">سنة هجرية (٢٫٥٪)</option><option value="g">سنة ميلادية (٢٫٥٧٧٪)</option></select></label>
+      <label>سعر جرام الذهب عيار ٢٤<input id="zkPg" inputmode="decimal" autocomplete="off"></label>
+      <label>سعر جرام الفضة الخالصة<input id="zkPs" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <div class="mut" id="zkPInfo" style="margin-top:6px"></div>
+    <button class="b alt" id="zkUpd" style="margin-top:6px">↻ حدّث الأسعار</button>
+  </div>
+  <div class="card"><b>💵 النقود والتجارة</b>
+    <div class="zkg">
+      <label>النقود: في اليد وفي البنك<input data-zk="cash" inputmode="decimal" autocomplete="off"></label>
+      <label>بضاعة للبيع بسعر اليوم<input data-zk="goods" inputmode="decimal" autocomplete="off"></label>
+      <label>أسهم وصناديق للمتاجرة<input data-zk="stocks" inputmode="decimal" autocomplete="off"></label>
+      <label>عقار معروض للبيع بقصد الربح<input data-zk="estate" inputmode="decimal" autocomplete="off"></label>
+      <label>ديون لك ترجو سدادها<input data-zk="owed" inputmode="decimal" autocomplete="off"></label>
+      <label>ديون عليك تريد خصمها<input data-zk="debt" inputmode="decimal" autocomplete="off"></label>
+    </div>
+  </div>
+  <div class="card"><b>🪙 الذهب والفضة بالجرام</b>
+    <div class="mut">المدّخر أو المعدّ للتجارة. أما حلي الزينة المستعمل ففيه خلاف، وبيانه في الأسفل.</div>
+    <div class="zkg">
+      <label>ذهب عيار ٢٤<input data-zk="g24" inputmode="decimal" autocomplete="off"></label>
+      <label>ذهب عيار ٢٢<input data-zk="g22" inputmode="decimal" autocomplete="off"></label>
+      <label>ذهب عيار ٢١<input data-zk="g21" inputmode="decimal" autocomplete="off"></label>
+      <label>ذهب عيار ١٨<input data-zk="g18" inputmode="decimal" autocomplete="off"></label>
+      <label>فضة خالصة<input data-zk="silver" inputmode="decimal" autocomplete="off"></label>
+    </div>
+  </div>
+  <div class="card"><label class="zkl">النصاب المعتمد للنقود
+      <select id="zkNis"><option value="min">الأقل: ذهب أو فضة (هيئة الزكاة السعودية)</option><option value="g21">٨٥ جرام ذهب عيار ٢١ (دار الإفتاء المصرية)</option><option value="g24">٨٥ جرام ذهب خالص عيار ٢٤</option></select></label>
+    <div id="zkOut" aria-live="polite"></div>
+    <button class="b alt" id="zkClr">↺ مسح الأرقام</button>
+  </div>
+  <div class="card"><details><summary><b>📖 ما الذي يُزكّى؟ ومن أين هذه الأحكام؟</b></summary>
+    <ul class="zkn">
+      <li><b>النصاب:</b> ٨٥ جرامًا من الذهب الخالص، أو ٥٩٥ جرامًا من الفضة الخالصة، والمقدار ربع العشر (٢٫٥٪). والدليل السعودي يأخذ للنقود بالأقل منهما مراعاةً لحق الفقراء، ودار الإفتاء المصرية تأخذ بـ٨٥ جرامًا من الذهب عيار ٢١.</li>
+      <li><b>حلي الزينة المستعمل:</b> لا زكاة فيه في الدليل السعودي ودار الإفتاء المصرية. ويرى آخرون وجوبها، ومنهم الحنفية والشيخ ابن باز. فإن أخذت بهذا القول فأضف وزنه في خانات الذهب.</li>
+      <li><b>العقار:</b> لا زكاة في بيت السكن. والعقار المؤجَّر لا زكاة في قيمته، ويُضاف المتبقي من أجرته إلى النقود. والمعدّ للبيع بقصد الربح يُزكّى بقيمته يوم الوجوب.</li>
+      <li><b>الأسهم للاستثمار الطويل:</b> تُزكّى بحسب أموال الشركة الزكوية، لا بسعر السوق، وقد تُخرجها الشركة عنك. فلا تضعها هنا.</li>
+      <li><b>الديون:</b> في خصم ما عليك، وفي زكاة ما لك عند الناس، تفصيل وخلاف بين العلماء. فاسأل قبل أن تعتمد هاتين الخانتين.</li>
+      <li><b>السنة الميلادية:</b> أطول من الهجرية بنحو ١١ يومًا، فزيدت النسبة إلى ٢٫٥٧٧٪ وفق معايير «أيوفي». والأصل هو الحساب بالسنة الهجرية.</li>
+      <li><b>لا تشمل الحاسبة:</b> زكاة الفطر، والزروع والثمار، والأنعام، وزكاة الشركات.</li>
+    </ul>
+    <div class="mut">المصادر: <a href="https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Simplified-Zakat-Individual.pdf" target="_blank" rel="noopener">الدليل المبسط لزكاة الأفراد، هيئة الزكاة والضريبة والجمارك</a>، ودار الإفتاء المصرية: <a href="https://www.dar-alifta.org/ar/fatwa/details/21692/" target="_blank" rel="noopener">فتوى النصاب</a> و<a href="https://www.dar-alifta.org/ar/Fatwa/Details/20631/" target="_blank" rel="noopener">فتوى الحلي</a>، و<a href="https://nzf.org.uk/knowledge/can-a-solar-year-be-used-for-zakat-calculation/" target="_blank" rel="noopener">السنة الميلادية (NZF)</a>. وأسعار المعادن من gold-api.com، وأسعار العملات من <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange Rate API</a>.</div>
+  </details>
+  <div class="mut" style="margin-top:8px">⚠ الحاسبة للمساعدة في الحساب فقط، وليست فتوى. وعند الشك اسأل أهل العلم.</div></div>
+</section>
+
 <!-- التسجيلات -->
 <section id="rec">
   <div class="card">
@@ -665,6 +723,7 @@ const RECITERS=[
   {id:'Ahmed_Neana_128kbps',name:'أحمد نعينع'},
   {id:'Muhammad_Jibreel_128kbps',name:'محمد جبريل'},
   {id:'Ali_Hajjaj_AlSuesy_128kbps',name:'علي حجاج السويسي'},
+  {id:'Fares_Abbad_64kbps',name:'فارس عباد'},
   {id:'Ghamadi_40kbps',name:'سعد الغامدي'},
   {id:'khalefa_al_tunaiji_64kbps',name:'خليفة الطنيجي'}];
 const TJ={h:'همزة وصل',l:'لام شمسية',s:'حرف لا يُنطق',n:'مد طبيعي',p:'مد جائز',o:'مد واجب',m:'مد لازم',q:'قلقلة',g:'غنّة',f:'إخفاء',c:'إخفاء شفوي',i:'إقلاب',a:'إدغام بغنّة',u:'إدغام بلا غنّة',w:'إدغام شفوي',d:'إدغام متجانس',b:'إدغام متقارب'};
@@ -725,7 +784,7 @@ function showTab(id,keepScroll){posSave();nsStop();if(id==='adhkar')nsView('main
   $$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('main section').forEach(s=>s.classList.toggle('on',s.id===id));
   $('#panel').classList.remove('on');
   document.body.classList.toggle('onmushaf',id==='mushaf');hdHold();hdMin(false);if(id!=='mushaf')toggleScroll(false);
-  if(id==='wird'){renderWirdPrompt();if(!S&&!SRC)openWird();}if(id==='times')autoTimes();if(id==='rec')recInit();
+  if(id==='wird'){renderWirdPrompt();if(!S&&!SRC)openWird();}if(id==='times')autoTimes();if(id==='zakat')zkInit();if(id==='rec')recInit();
   if(id==='listen')listenInit();if(id==='adhkar')adhkarInit();if(id==='radio')radioInit();if(id==='stories')stInit();if(id==='hadith')hdInit();if(id==='quiz')quizInit();if(id==='search')setTimeout(()=>$('#sQ').focus(),100);if(id==='plan')planRender();if(id==='cal')calRender();if(!keepScroll&&!(id==='mushaf'&&posRestore()))window.scrollTo(0,0);}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.s);});
 
@@ -763,7 +822,10 @@ async function loadSurah(n,ayah){
 $('#showBtn').onclick=()=>loadSurah(+$('#surahSel').value);
 $('#surahSel').onchange=()=>loadSurah(+$('#surahSel').value);
 const moreOff=()=>{$('#mMore').classList.remove('on');$('#moreBtn').classList.remove('on');};
-$('#moreBtn').onclick=()=>{$('#mMore').classList.toggle('on');$('#moreBtn').classList.toggle('on');};
+// قائمة القرّاء: ضغطة تختار القارئ وتغلق القائمة
+const recDraw=()=>{const c=lrec().id;$('#recG').innerHTML=LREC.map(r=>`<button data-r="${r.id}"${r.id===c?' class="on"':''}>${r.id===c?'✔ ':''}${r.name}</button>`).join('');};
+$('#moreBtn').onclick=()=>{recDraw();$('#mMore').classList.toggle('on');$('#moreBtn').classList.toggle('on');const b=$('#recG .on');if(b&&$('#mMore').classList.contains('on'))$('#mMore').scrollTop=Math.max(0,b.offsetTop-90);};
+$('#recG').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const m=$('#mRec');m.value=b.dataset.r;m.onchange({target:m});moreOff();if(!P.on)toast(`القارئ: ${lrec().name} — اضغط ▶ للاستماع إلى السورة`,4000);};
 document.addEventListener('click',e=>{if($('#mMore').classList.contains('on')&&!e.target.closest('#mMore,#moreBtn'))moreOff();});
 // عناصر الآية في العرضين (صفحات أو متّصل)
 const ayEls=(s,a)=>viewMode()==='page'?$$(`#mushafText .pw[data-s="${s}"][data-a="${a}"]`):(cur&&cur.n===s?$$(`#mushafText .ayah[data-k="${a-1}"]`):[]);
@@ -1438,7 +1500,7 @@ const LREC=[
  {id:'banna',name:'محمود علي البنا',srv:MP+'mahmoud-banna/r1/',read:null},
  {id:'kasib',name:'أحمد كاسب',srv:'https://archive.org/download/Ahmad-Kaseb/',read:null},
  {id:'kamel',name:'عبد الله كامل',srv:MP+'abdullah-kamel/r1/',read:null},
- {id:'nufais',name:'أحمد النفيس',srv:MP+'ahmad-nufais/r1/',read:259},
+ {id:'nufais',name:'أحمد النفيس',srv:'https://archive.org/download/coranpro-ahmad-alnufais/',read:'nufais'}, // التسجيل الأحدث، وتوقيته في nufais.json
  {id:'hsaleh',name:'حسن صالح',srv:MP+'hassan-saleh/r1/',read:299},
  {id:'basit_mj',name:'عبد الباسط عبد الصمد (مجوّد)',srv:MP+'abdulbasit-abdulsamad/r1/',read:51},
  {id:'minshawi_mj',name:'محمد صديق المنشاوي (مجوّد)',srv:MP+'muhammad-minshawi/r2/',read:113},
@@ -1457,13 +1519,12 @@ const LREC=[
  {id:'sobhi',name:'إسلام صبحي',srv:MP+'islam-sobhi/r1/',read:null,no:[37,39,40,45,65]},
  {id:'shadi',name:'د. خالد أبو شادي',srv:'https://archive.org/download/khalid-abu-shadi/',read:null},
  {id:'afasy',name:'مشاري راشد العفاسي',srv:MP+'mishary-alafasy/r1/',read:123},
+ {id:'fares',name:'فارس عباد',srv:MP+'fares-abbad/r1/',read:81},
  {id:'ghamdi',name:'سعد الغامدي',srv:MP+'saad-ghamdi/r1/',read:30},
  {id:'tunaiji',name:'خليفة الطنيجي',srv:MP+'khalifa-tunaiji/r1/',read:24}];
 const hasS=(R,s)=>R.only?R.only.includes(s):!(R.no||[]).includes(s);
 const missTxt=R=>R.only?`المتاح لهذا القارئ ${arNum(R.only.length)} سورة فقط: ${R.only.map(s=>surahName(s).replace('سورة ','')).join('، ')}.`:R.no?`غير متاح لهذا القارئ ${arNum(R.no.length)} سورة: ${R.no.map(s=>surahName(s).replace('سورة ','')).join('، ')}.`:'';
-// القايمة مقسومة: مصريين وغيرهم
-const LGULF=['afasy','nufais','ghamdi','tunaiji'];
-const lrecOpts=(pre='')=>[['قرّاء مصريون',LREC.filter(r=>!LGULF.includes(r.id))],['قرّاء آخرون',LREC.filter(r=>LGULF.includes(r.id))]].map(([g,L])=>`<optgroup label="${g}">${L.map(r=>`<option value="${r.id}">${pre}${r.name}</option>`).join('')}</optgroup>`).join('');
+const lrecOpts=(pre="")=>LREC.map(r=>`<option value="${r.id}">${pre}${r.name}</option>`).join("");
 const lrec=()=>LREC.find(r=>r.id===store.get('lrec','basit'))||LREC[0];
 const P={a2:new Audio(),s:1,a:1,n:7,on:false,follow:false,tm:null,seekTo:0};
 P.a2.preload='auto';
@@ -1471,7 +1532,8 @@ const surahLen=s=>{const x=surahList[s-1];return x&&x.numberOfAyahs?x.numberOfAy
 async function ensureLen(s){if(surahLen(s))return surahLen(s);try{const d=await cached(`${API}/surah/${s}/quran-uthmani`);return d.ayahs.length;}catch(e){return 0;}}
 const tmCache={};
 async function getTiming(s,read){if(!read)return null;const k=s+'_'+read;if(tmCache[k]!==undefined)return tmCache[k];
-  try{const r=await fetch(`https://mp3quran.net/api/v3/ayat_timing?surah=${s}&read=${read}`);const j=await r.json();
+  if(read==='nufais'){try{const x=(await (await fetch('nufais.json')).json())[s];tmCache[k]=x?x.slice(0,-1).map((v,i)=>({a:i+1,st:v/1000,en:x[i+1]/1000})):null;}catch(e){tmCache[k]=null;}return tmCache[k];}
+  try{const r=await fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${s}&read=${read}`);const j=await r.json();
     tmCache[k]=Array.isArray(j)&&j.length?j.filter(x=>x.ayah>0).map(x=>({a:x.ayah,st:x.start_time/1000,en:x.end_time/1000})):null;}catch(e){tmCache[k]=null;}
   return tmCache[k];}
 const fmtT=t=>{t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`;};
@@ -1968,7 +2030,7 @@ $('#hdList').addEventListener('click',e=>{const b=e.target.closest('[data-x]');i
 
 const RA=new Audio();let radios=null;RA.addEventListener('play',nsStop);
 async function radioInit(){if(radios)return renderRadios();$('#raList').innerHTML='<div class="mut">جارٍ التحميل…</div>';
-  try{const r=await fetch('https://mp3quran.net/api/v3/radios?language=ar');const j=await r.json();radios=(j.radios||[]).map(x=>({n:x.name,u:x.url}));
+  try{const r=await fetch('https://www.mp3quran.net/api/v3/radios?language=ar');const j=await r.json();radios=(j.radios||[]).map(x=>({n:x.name,u:x.url}));
     radios.unshift({n:'إذاعة القرآن الكريم من القاهرة (مصر)',u:'https://stream.radiojar.com/8s5u5tpdtwzuv'});
     const pri=[/القاهرة/,/إذاعة القرآن الكريم/,/العامة/,/تلاوات خاشعة/];const rank=x=>{const i=pri.findIndex(r=>r.test(x.n));return i<0?99:i;};radios.sort((a,b)=>rank(a)-rank(b));renderRadios();}
   catch(e){$('#raList').innerHTML='<div class="mut">تعذّر تحميل قائمة الإذاعات — تأكد من الإنترنت.</div>';}}
@@ -2110,7 +2172,7 @@ function quizInit(){qzStats();if(!QZ)quizNew(true);}
 // "سورة الكهف بصوت المنشاوي من الآية عشرة" -> {s,a,rec}
 const VREC=[['minshawi',/(محمد )?(صديق )?(ال)?منشاوي/],['husary',/(محمود )?(خليل )?(ال)?حصري/],['tablawi',/(محمد )?(محمود )?(ال)?طبلاوي/],['basit',/عبد ?(ال)?باسط( عبد ?الصمد)?/],
   ['kasib',/(احمد )?(ال)?كاسب/],['kamel',/عبد ?الله كامل/],['nufais',/(احمد )?(ال)?نفيس/],['hsaleh',/حسن صالح/],['banna',/(محمود )?(علي )?البنا/],
-  ['ismail',/مصطفي اسماعيل/],['refaat',/(محمد )?رفعت/],['sayyad',/(شعبان )?(ال)?صياد/],['hakam',/محمود عبد ?الحكم/],['saber',/صابر( عبد ?الحكم)?/],['naina',/(احمد )?نعينع/],['amer',/احمد عامر/],['jibreel',/(محمد )?جبريل/],['suesy',/(علي )?(حجاج )?(ال)?سويسي/],['sobhi',/(اسلام )?صبحي/],['shadi',/(دكتور )?(خالد )?ابو ?شادي/],['ghamdi',/(سعد )?(ال)?غامدي/],['tunaiji',/(خليفه )?(ال)?طنيجي/]];
+  ['ismail',/مصطفي اسماعيل/],['refaat',/(محمد )?رفعت/],['sayyad',/(شعبان )?(ال)?صياد/],['hakam',/محمود عبد ?الحكم/],['saber',/صابر( عبد ?الحكم)?/],['naina',/(احمد )?نعينع/],['amer',/احمد عامر/],['jibreel',/(محمد )?جبريل/],['suesy',/(علي )?(حجاج )?(ال)?سويسي/],['sobhi',/(اسلام )?صبحي/],['shadi',/(دكتور )?(خالد )?ابو ?شادي/],['afasy',/(مشاري )?(راشد )?(ال)?عفاسي|مشاري( راشد)?/],['fares',/فارس( عباد)?/],['ghamdi',/(سعد )?(ال)?غامدي/],['tunaiji',/(خليفه )?(ال)?طنيجي/]];
 const VALIAS={'براءه':9,'تبارك':67,'ياسين':36,'عم':78,'الدهر':76,'تبت':111,'الشرح':94,'الانشراح':94,'الم نشرح':94,'قاف':50,'صاد':38,'نون':68,'بني اسراييل':17,'قل هو الله احد':112,'قل هو الله':112,'الحمد':1,'الزلزال':99,'ايلاف':106};
 const VNUM=(()=>{const o={},add=(v,...w)=>w.forEach(x=>o[norm(x)]=v);
   const U=[['واحد','واحدة','الأولى','أولى','الأول'],['اثنين','اتنين','اثنان','الثانية','التانية'],['ثلاثة','تلاتة','ثلاث','تلات','الثالثة','التالتة'],['أربعة','أربع','الرابعة'],['خمسة','خمس','الخامسة'],['ستة','ست','السادسة'],['سبعة','سبع','السابعة'],['ثمانية','تمانية','ثماني','ثمان','تمن','الثامنة'],['تسعة','تسع','التاسعة'],['عشرة','عشر','العاشرة']];
@@ -2209,6 +2271,45 @@ async function cnShow(){showTab('settings');$('#statCard').style.display='';cons
   try{const now=new Date(),days=Array.from({length:14},(_,i)=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-i)),[u,ins,mo,...ds]=await Promise.all(['users','installs','month-'+cnDay(now).slice(0,6),...days.map(d=>'day-'+cnDay(d))].map(get)),mx=Math.max(1,...ds);
     $('#statBox').innerHTML=`<p>فتحوا التطبيق (أجهزة): <b>${arNum(u)}</b></p><p>ثبّتوه على الشاشة: <b>${arNum(ins)}</b></p><p>استخدموه هذا الشهر: <b>${arNum(mo)}</b></p><p>استخدموه اليوم: <b>${arNum(ds[0])}</b></p><b>آخر ١٤ يومًا</b>`+days.map((d,i)=>`<div class="row" style="gap:8px;margin-top:4px"><span style="width:92px">${d.toLocaleDateString('ar-EG-u-ca-gregory',{weekday:'short',day:'numeric',month:'numeric'})}</span><i style="height:12px;border-radius:6px;background:var(--g);width:${Math.round(ds[i]/mx*50)}%"></i><b>${arNum(ds[i])}</b></div>`).join('')+'<p style="font-size:12px">العدد للأجهزة لا للأشخاص، ومن يمسح بيانات المتصفح يُحسب مرة أخرى.</p>';}
   catch(e){$('#statBox').textContent='تعذّر تحميل الأرقام الآن. حاول مرة أخرى بعد قليل.';}}
+
+/* ===== حاسبة الزكاة ===== */
+const ZKC=[['SAR','ريال سعودي'],['EGP','جنيه مصري'],['AED','درهم إماراتي'],['KWD','دينار كويتي'],['QAR','ريال قطري'],['BHD','دينار بحريني'],['OMR','ريال عماني'],['JOD','دينار أردني'],['IQD','دينار عراقي'],['SYP','ليرة سورية'],['LBP','ليرة لبنانية'],['YER','ريال يمني'],['LYD','دينار ليبي'],['TND','دينار تونسي'],['DZD','دينار جزائري'],['MAD','درهم مغربي'],['SDG','جنيه سوداني'],['TRY','ليرة تركية'],['USD','دولار أمريكي'],['EUR','يورو'],['GBP','جنيه إسترليني']];
+const ZKCO={EG:'EGP',AE:'AED',KW:'KWD',QA:'QAR',BH:'BHD',OM:'OMR',JO:'JOD',IQ:'IQD',SY:'SYP',LB:'LBP',YE:'YER',LY:'LYD',TN:'TND',DZ:'DZD',MA:'MAD',SD:'SDG',TR:'TRY',US:'USD',GB:'GBP'};
+let ZK=null;
+// يقبل الأرقام العربية والإنجليزية والفواصل
+const zkNum=v=>{const x=parseFloat(String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').replace(/[,٬،\s]/g,''));return x>0&&isFinite(x)?x:0;};
+const zkF=n=>n.toLocaleString('ar-EG',{maximumFractionDigits:2}).replace(/٬/g,'\u00a0');
+/* الحساب وحده، بلا واجهة: v القيم، pg سعر جرام الذهب الخالص، ps الفضة */
+function zkCalc(v,pg,ps,nis,year){const n=k=>zkNum(v[k]);
+  const pure=n('g24')+n('g22')*22/24+n('g21')*21/24+n('g18')*18/24,gold=pure*pg,silver=n('silver')*ps,money=n('cash')+n('goods')+n('stocks')+n('estate')+n('owed'),debt=n('debt');
+  const net=Math.max(0,gold+silver+money-debt),ng=85*pg,n21=85*pg*21/24,ns=595*ps;let nisab=nis==='g21'?n21:nis==='g24'?ng:Math.min(ng,ns),by=nis==='g21'?'g21':nis==='g24'||ng<=ns?'g24':'ag';
+  // ذهب وحده أو فضة وحدها: لكل منهما نصابه
+  if(!money&&!silver&&gold&&nis!=='g21'){nisab=ng;by='g24';}else if(!money&&!gold&&silver){nisab=ns;by='ag';}
+  const rate=year==='g'?.02577:.025,need=[];if((gold||nisab===0)&&!pg)need.push('الذهب');if((silver||by==='ag'||nis==='min')&&!ps)need.push('الفضة');if(!pg&&!need.includes('الذهب')&&by!=='ag')need.push('الذهب');
+  return {pure,gold,silver,money,debt,net,nisab,by,rate,ok:net>0&&net>=nisab,due:net*rate,need,ng,ns};}
+function zkDraw(){if(!ZK)return;const cur=(ZKC.find(c=>c[0]===ZK.cur)||ZKC[0])[1],r=zkCalc(ZK.v,zkNum(ZK.pg),zkNum(ZK.ps),ZK.nis,ZK.year),o=$('#zkOut');
+  const any=r.money||r.pure||zkNum(ZK.v.silver);if(!any){o.innerHTML='<div class="zkr">اكتب ما تملكه، وستظهر الزكاة هنا.</div>';return;}
+  if(r.need.length){o.innerHTML=`<div class="zkr">اكتب سعر جرام ${r.need.join(' وسعر جرام ')} أولًا.</div>`;return;}
+  const row=(t,x)=>x?`<tr><td>${t}</td><td>${zkF(x)}</td></tr>`:'',nt={g21:'٨٥ جرام ذهب عيار ٢١',g24:'٨٥ جرام ذهب خالص',ag:'٥٩٥ جرام فضة'}[r.by];
+  o.innerHTML=`<div class="zkr ${r.ok?'ok':''}">${r.ok?`الزكاة الواجبة<b>${zkF(r.due)} ${cur}</b>`:'مالك أقل من النصاب، فلا زكاة فيه بهذا الحساب.'}</div>
+   <table class="zkt">${row('النقود والتجارة',r.money)}${row('الذهب',r.gold)}${row('الفضة',r.silver)}${r.debt?`<tr><td>الديون المخصومة</td><td>− ${zkF(r.debt)}</td></tr>`:''}<tr><td><b>المجموع</b></td><td><b>${zkF(r.net)}</b></td></tr><tr><td>النصاب (${nt})</td><td>${zkF(r.nisab)}</td></tr>${r.ok?`<tr><td>النسبة</td><td>${zkF(r.rate*100)}٪</td></tr>`:''}</table>
+   ${!r.ok&&r.money&&r.net>=r.ns?'<div class="mut">تنبيه: مالك بلغ نصاب الفضة. ومن أهل العلم من يوجب الزكاة في النقود ببلوغه.</div>':''}`;}
+function zkSave(){store.set('zk',ZK);zkDraw();}
+async function zkPrice(force){const inf=$('#zkPInfo'),cur=ZK.cur;const show=p=>{ZK.pg=String(+(p.g*p.r[cur]).toFixed(3));ZK.ps=String(+(p.s*p.r[cur]).toFixed(3));$('#zkPg').value=ZK.pg;$('#zkPs').value=ZK.ps;
+    inf.textContent=`سعر عالمي تقريبي بتاريخ ${arNum(new Date(p.t).toLocaleDateString('en-GB'))}. وقد يختلف عن سعر بلدك، فعدّله إن عرفت السعر المحلي.`;zkSave();};
+  const c=store.get('zkP',null);if(!force&&c&&Date.now()-c.t<432e5&&c.r[cur])return show(c);
+  inf.textContent='جارٍ جلب الأسعار…';
+  try{const j=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json();});const [g,s,e]=await Promise.all([j('https://api.gold-api.com/price/XAU'),j('https://api.gold-api.com/price/XAG'),j('https://open.er-api.com/v6/latest/USD')]);
+    if(!(g.price>0&&s.price>0&&e.rates))throw 0;const r={};ZKC.forEach(([k])=>{if(e.rates[k]>0)r[k]=e.rates[k];});const p={t:Date.now(),g:g.price/31.1034768,s:s.price/31.1034768,r};store.set('zkP',p);if(cur!==ZK.cur)return zkPrice();if(!r[cur])throw 0;show(p);}
+  catch(x){inf.textContent='تعذّر جلب الأسعار. اكتب سعر جرام الذهب والفضة بعملتك.';zkDraw();}}
+function zkInit(){if(ZK)return zkDraw();const co=(store.get('city',null)||{}).co;ZK=Object.assign({cur:ZKCO[co]||'SAR',year:'h',nis:co==='EG'?'g21':'min',pg:'',ps:'',man:false,v:{}},store.get('zk',{}));
+  $('#zkCur').innerHTML=ZKC.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('#zkCur').value=ZK.cur;$('#zkYear').value=ZK.year;$('#zkNis').value=ZK.nis;$('#zkPg').value=ZK.pg;$('#zkPs').value=ZK.ps;
+  $$('[data-zk]').forEach(i=>{i.value=ZK.v[i.dataset.zk]||'';i.oninput=()=>{ZK.v[i.dataset.zk]=i.value;zkSave();};});
+  $('#zkCur').onchange=e=>{ZK.cur=e.target.value;ZK.man=false;ZK.pg=ZK.ps=$('#zkPg').value=$('#zkPs').value='';zkSave();zkPrice();};
+  $('#zkYear').onchange=e=>{ZK.year=e.target.value;zkSave();};$('#zkNis').onchange=e=>{ZK.nis=e.target.value;zkSave();};
+  $('#zkPg').oninput=e=>{ZK.pg=e.target.value;ZK.man=true;zkSave();};$('#zkPs').oninput=e=>{ZK.ps=e.target.value;ZK.man=true;zkSave();};
+  $('#zkUpd').onclick=()=>{ZK.man=false;zkPrice(true);};$('#zkClr').onclick=()=>{ZK.v={};$$('[data-zk]').forEach(i=>i.value='');zkSave();};
+  zkDraw();if(ZK.man)$('#zkPInfo').textContent='الأسعار التي كتبتها أنت. اضغط «حدّث الأسعار» لجلب السعر العالمي.';else zkPrice();}
 
 /* ===== بدء ===== */
 initSurahs().then(()=>{renderMarks();if($('#cUnit').value==='surah')fillStart($('#cNum'),'surah',+$('#cNum').value||1);renderIndex();document.body.classList.add('onmushaf');

@@ -1,5 +1,5 @@
-const C='mm-v18', DATA='mm-data-v1', MODEL='mm-model-v1', PAGES='mm-pages-v1';
-const SHELL=['./','./index.html','./manifest.json','./adhkar.json','./pages.json','./quizdata.json','./qbank.json','./nutq.js','./nutq-gb.json','./tajweed.json','./nasheeds.json','./stories.json','./icon-192.png','./icon-512.png'];
+const C='mm-v19', DATA='mm-data-v1', MODEL='mm-model-v1', PAGES='mm-pages-v1';
+const SHELL=['./','./index.html','./manifest.json','./adhkar.json','./pages.json','./quizdata.json','./qbank.json','./nutq.js','./nutq-gb.json','./tajweed.json','./nasheeds.json','./nufais.json','./stories.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==DATA&&k!==MODEL&&k!==PAGES).map(k=>caches.delete(k)))));self.clients.claim();
   // الخطوط والصفحات القديمة (كان فيها كلمات غلط) تتمسح من جهاز المستخدم
