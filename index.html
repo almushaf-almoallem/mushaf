@@ -1565,6 +1565,8 @@ function skErr(x){const W=x.t.split(' '),w=W[x.w];if(x.k==='C')return null;if(x.
   const [a,b]=x.x.split('>'),p=w.indexOf(a),said=w.slice(0,p)+b+w.slice(p+a.length);
   return {w,said,type:x.k==='L'?'letter':'tashkeel',html:hl(said,p,p+b.length),hint:x.k==='L'?`انطق «${a}» كأنها «${b==='أ'?'همزة':b}».`:`انطق «${a[0]}» ب${HAR[b[1]]} بدل ال${HAR[a[1]]}.`};}
 async function skOpen(){document.body.classList.add('shkm');showTab('shk');const s=store.get('spk',null);if(s){$('#skT').value=s.type;$('#skD').value=s.dia;$('#skN').value=s.name;}
+  // ?sheikh=man | woman | child: رابط لكل فئة، فلا يختار القارئ النوع بنفسه
+  const v=new URLSearchParams(location.search).get('sheikh');if(Object.hasOwn(SPK,v)){SK.v=v;$('#skT').value=v;$('#skT').parentElement.style.display='none';$('#skIntro b').textContent='🎙 تسجيلات لتعليم المصحّح: '+{man:'رابط الرجال',woman:'رابط النساء',child:'رابط الأطفال'}[v];}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
   try{SK.L=await (await fetch('sheikh.json')).json();}catch(e){$('#skIntro').insertAdjacentHTML('beforeend','<div style="color:#b02a37">تعذّر تحميل القائمة. تأكد من الإنترنت ثم أعد فتح الرابط.</div>');}}
 const skMine=c=>c.sk&&c.speaker.name===SK.spk.name&&c.speaker.type===SK.spk.type;
@@ -1596,7 +1598,7 @@ $('#skNext').onclick=async()=>{if(!SK.blob||SK.busy)return;SK.busy=true;const x=
   skGoto(skAfter(SK.i));};
 $('#skSkip').onclick=()=>{SK.skip.add(SK.L[SK.i].id);skGoto(skAfter(SK.i));};
 $('#skBack').onclick=()=>{if(SK.i)skGoto(SK.i-1);};
-$('#skSend').onclick=()=>recZip('halaqati-recordings');
+$('#skSend').onclick=()=>recZip('halaqati-recordings'+(SK.v?'-'+SK.v:''));
 
 /* ===== الاستماع (تلاوة متّصلة) ===== */
 const MP='https://cdn.mp3quran.net/audio/';
