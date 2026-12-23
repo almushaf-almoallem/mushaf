@@ -33,6 +33,8 @@ async function phLoad(onp){if(PH.sess)return;if(PH.loading)return PH.loading;
     td.decode(await phGet('tokens.txt')).split('\n').forEach(l=>{const m=/^(\S+)\s+(\d+)$/.exec(l.trim());if(m)PH.tok[+m[2]]=m[1];});
     const buf=await phGet('model.int8.onnx',onp);PH.io=io;PH.sess=await ort.InferenceSession.create(new Uint8Array(buf),{executionProviders:['wasm'],graphOptimizationLevel:'all'});})()
     .finally(()=>{PH.loading=null;});}
+// النظرة المبكرة تتوقّف وحدها على الأجهزة البطيئة (ms متوسط زمن التشغيل الواحد)
+const PEEK={on:true,ms:60,max:110,step:16};
 // مقطع كلام واحد: بيتغذّى بالصوت وهو بيتسجّل، والنتيجة بتطلع أول ما القارئ يسكت
 class PhSeg{constructor(){this.n=0;this.x=new Float32Array(16000*20);this.fr=[];this.fd=0;this.rows=[];this.q=Promise.resolve();this.st={};
     for(const s of PH.io.states){const n=s.shape.reduce((a,b)=>a*b,1);this.st[s.input]=new ort.Tensor(s.dtype,s.dtype==='int64'?new BigInt64Array(n):new Float32Array(n),s.shape);}
@@ -40,10 +42,16 @@ class PhSeg{constructor(){this.n=0;this.x=new Float32Array(16000*20);this.fr=[];
   push(y){if(this.n+y.length>this.x.length){const z=new Float32Array((this.n+y.length)*2);z.set(this.x.subarray(0,this.n));this.x=z;}this.x.set(y,this.n);this.n+=y.length;this.pump(false);}
   pump(end){const T=end?Math.floor((this.n+80)/160):Math.max(0,Math.floor((this.n-280)/160)+1);
     if(T>this.fr.length){const a=this.fr.length,off=Math.max(0,a-3),f=fbank(this.x.subarray(off*160,this.n),1);for(let t=a;t<T;t++)this.fr.push(f.d.slice((t-off)*FB.M,(t-off+1)*FB.M));}
-    const C=PH.io.chunkFrames,H=PH.io.chunkShift;while(this.fd+C<=this.fr.length||(end&&this.fd<this.fr.length)){const at=this.fd;this.fd+=H;this.q=this.q.then(()=>this.run(at));}}
-  async run(at){const io=PH.io,C=io.chunkFrames,M=io.featureDim,b=new Float32Array(C*M).fill(Math.log(1.1920929e-7));for(let i=0;i<C&&at+i<this.fr.length;i++)b.set(this.fr[at+i],i*M);
-    const r=await PH.sess.run({[io.featureInput]:new ort.Tensor('float32',b,[1,C,M]),...this.st});const o=r[io.logProbOutput],V=io.vocabSize;
-    for(let i=0;i<o.dims[1];i++)this.rows.push(o.data.slice(i*V,(i+1)*V));const ns={};for(const s of io.states)ns[s.input]=r[s.output];this.st=ns;if(this.onrows&&!this.fin)try{this.onrows(this);}catch(e){}}
+    const C=PH.io.chunkFrames,H=PH.io.chunkShift;while(this.fd+C<=this.fr.length||(end&&this.fd<this.fr.length)){const at=this.fd;this.fd+=H;this.q=this.q.then(()=>this.run(at));}
+    if(!end&&this.onrows&&!this.pb&&PEEK.on&&PEEK.ms<PEEK.max){const k=Math.floor((this.fr.length-this.fd-13)/PEEK.step);if(k>0&&(this.pf!==this.fd||k>this.pk)){this.pf=this.fd;this.pk=k;this.pb=true;const at=this.fd;this.q=this.q.then(()=>this.peek(at)).finally(()=>{this.pb=false;});}}}
+  // نظرة مبكرة: نشغّل النموذج على جزء من المقطع قبل أن يكتمل، من غير أن نغيّر ذاكرته، فنكشف الخطأ أسرع
+  async peek(at){if(this.fin||at!==this.fd)return;const n=this.fr.length-at,m=Math.floor((n-13)/4);if(m<1)return;const L=this.rows.length,{o,V}=await this.infer(at,true);if(this.fin||this.rows.length!==L)return;
+    const R=this.rows.slice();for(let i=0;i<m&&i<o.dims[1];i++)R.push(o.data.slice(i*V,(i+1)*V));try{this.onrows(this,R);}catch(e){}}
+  async infer(at,copy){const io=PH.io,C=io.chunkFrames,M=io.featureDim,b=new Float32Array(C*M).fill(Math.log(1.1920929e-7));for(let i=0;i<C&&at+i<this.fr.length;i++)b.set(this.fr[at+i],i*M);
+    let st=this.st;if(copy){st={};for(const k in this.st){const q=this.st[k];st[k]=new ort.Tensor(q.type,q.data.slice(),q.dims);}} // التشغيل ينقل الذاكرة إلى الخيط الآخر، فالنظرة المبكرة تأخذ نسخة
+    const z=performance.now(),r=await PH.sess.run({[io.featureInput]:new ort.Tensor('float32',b,[1,C,M]),...st});PEEK.ms=PEEK.ms*.7+(performance.now()-z)*.3;return {r,o:r[io.logProbOutput],V:io.vocabSize};}
+  async run(at){const io=PH.io,{r,o,V}=await this.infer(at);
+    for(let i=0;i<o.dims[1];i++)this.rows.push(o.data.slice(i*V,(i+1)*V));const ns={};for(const s of io.states)ns[s.input]=r[s.output];this.st=ns;if(this.onrows&&!this.fin)try{this.onrows(this,this.rows);}catch(e){}}
   async end(){this.fin=true;this.push(new Float32Array(8000));this.pump(true);await this.q;const H=heardUnits(phGreedy(this.rows));H.rows=this.rows;H.seg=this;return H;}}
 function phGreedy(rows){let p=-1,out=[];rows.forEach((r,t)=>{let b=0;for(let i=1;i<r.length;i++)if(r[i]>r[b])b=i;if(b!==p&&b!==PH.io.blankId)out.push({k:PH.tok[b],t,p:Math.exp(r[b])});p=b;});return out;}
 /* الميكروفون وتقطيع الكلام بالسكوت */
@@ -63,7 +71,7 @@ function micVad(cb,sr,alive){let noise=.004,pre=[],seg=null,quiet=0,voiced=0,ch=
     for(let i=0;i<N;i++){const s=i*k,e=Math.min(a.length,s+k);let v=0,c=0;for(let j=Math.floor(s);j<e;j++){v+=a[j];c++;}y[i]=v/c;}carry=a.slice(Math.floor(N*k));
     let e=0;for(const v of y)e+=v*v;e=Math.sqrt(e/(y.length||1));const dt=y.length/16000;const loud=e>Math.max(.006,noise*3);cb.level&&cb.level(Math.min(1,e*8));
     if(!loud&&!seg)noise=noise*.95+e*.05;
-    if(!seg){pre.push(y);while(pre.length>3)pre.shift();if(loud){seg=new PhSeg();if(cb.part)seg.onrows=g=>{if(alive())cb.part(g);};pre.forEach(p=>seg.push(p));pre=[];quiet=0;voiced=dt;cb.start&&cb.start();}return;}
+    if(!seg){pre.push(y);while(pre.length>3)pre.shift();if(loud){seg=new PhSeg();if(cb.part)seg.onrows=(g,R)=>{if(alive())cb.part(g,R);};pre.forEach(p=>seg.push(p));pre=[];quiet=0;voiced=dt;cb.start&&cb.start();}return;}
     seg.push(y);if(loud){quiet=0;voiced+=dt;}else quiet+=dt;
     if(quiet>=.9||seg.n>16000*45){const s=seg,vd=voiced;seg=null;if(vd>=.25){cb.busy&&cb.busy(true);const pr=s.end();ch=ch.then(()=>pr).then(H=>{if(alive()){cb.busy&&cb.busy(false);cb.seg(H);}}).catch(()=>{if(alive())cb.busy&&cb.busy(false);});}else cb.drop&&cb.drop();}};}
 function micStop(){MIC.id++;MIC.on=false;try{MIC.node&&(MIC.node.onaudioprocess=null,MIC.node.disconnect());}catch(e){}try{MIC.st&&MIC.st.getTracks().forEach(t=>t.stop());}catch(e){}try{MIC.ctx&&MIC.ctx.close();}catch(e){}MIC.node=MIC.st=MIC.ctx=null;}
@@ -226,7 +234,8 @@ function refine(R,E,H,rows){if(!GB||!rows||R.end-R.from<2)return R;try{const t0=
    النافذة صغيرة: كل كلمة تُحسم (صحيحة) نبدأ بعدها، فلا نرجع إلى أول المقطع مرة أخرى.
    o: {w الكلمة الحالية، lo، hi، exp(from,to)، head(w)، thr حد الإيقاف} */
 const goodP=(E,H,[i,j,ins])=>!ins&&j>=0&&cCost(E[i],H[j])<=.3;
-const LIVE={look:3,commit:5,rel:.45,min:6,far:10,n:2,af1:.2,af2:.35};
+// f1/f2: احتمال الخطأ الذي يكفي للإيقاف بعد حرف أو حرفين فقط من الكلمة التالية، n1: يكفي للإيقاف من أول مرة، sil: سكتة (إطارات) تعني أن الكلمة انتهت
+const LIVE={look:3,commit:5,rel:.45,min:4,far:10,n:2,af1:.2,af2:.35,look0:1,f0:.6,f1:.7,f2:.6,n1:.6,sil:8,fs:3};
 function liveHead(H,fat){for(const ws of fat?[LIVE.A]:[LIVE.A,LIVE.B]){const X=expectUnits(ws,0,0);if(H.length<X.length+3){if(H.length&&alignSeg(X,H,[{u:0,pen:0}]).cost/H.length<.38)return null;}
     const a=alignSeg(X,H.slice(0,X.length),[{u:0,pen:0}]);if(a.cost/X.length<.3)H=H.slice(Math.min(H.length,a.P.filter(p=>p[1]>=0).length));}return H;}
 LIVE.A=['أَعُوذُ','بِٱللَّهِ','مِنَ','ٱلشَّيْطَٰنِ','ٱلرَّجِيمِ'];LIVE.B=['بِسْمِ','ٱللَّهِ','ٱلرَّحْمَٰنِ','ٱلرَّحِيمِ'];
@@ -239,23 +248,25 @@ function dropGap(P,E,H,w,vo,pt=-1){if(!vo)return false;const k0=P.findIndex(p=>!
   for(let k=k0;k<P.length;k++){if(goodP(E,H,P[k])){b=P[k][1];break;}if(!P[k][2]&&!E[P[k][0]].opt)m++;}if(b<0||(a<0&&pt<0))return false;
   for(let q=Math.max(a,0);q<b;q++)if(H[q+1].t-H[q].t>=15&&vo((H[q].t2||H[q].t)+3,H[q+1].t-1).v>=.45)return true;const n=H[b],to=n.t2-n.t>=15?n.t2:n.t;const A=H[a],fr=a<0?pt:A.t2-A.t>=15?A.t:A.t2||A.t;return vo(fr,to).after>=(m>1?LIVE.af2:LIVE.af1);}
 class NqLive{constructor(o){Object.assign(this,{t0:-1,cand:null,off:0,head1:true,thr:.45},o);}
-  tick(rows){const out={marks:[],stop:null};let H=heardUnits(phGreedy(rows));H.pop();H=H.filter(h=>h.t>=this.t0);if(H.length<LIVE.min)return out;
+  tick(rows){const out={marks:[],stop:null};let H=heardUnits(phGreedy(rows));const lu=H[H.length-1],quiet=!!(LIVE.sil&&lu&&rows.length-1-lu.t2>=LIVE.sil);if(!quiet)H.pop();H=H.filter(h=>h.t>=this.t0);if(H.length<LIVE.min)return out;
     const hd=this.head1&&this.head&&this.head(this.w);if(hd){H=liveHead(H,hd.fat);if(!H||H.length<LIVE.min)return out;}
     const E=this.exp(Math.max(this.lo,this.w-12),Math.min(this.hi,this.w+Math.ceil(H.length/2)+6));if(!E.length)return out;
     const st=[];E.forEach((u,i)=>{if((i===0||E[i-1].w!==u.w)&&u.w<=this.w)st.push({u:i,pen:u.w===this.w?0:.6});});const R=judge(E,H,st);
     // نهاية النص، أو «صدق الله العظيم»
     if(H.length>=4&&alignSeg(NQ_ENDU(),H.slice(-Math.min(H.length,8)),[{u:0,pen:0}]).cost/Math.min(H.length,8)<.25)return out;
-    const flag=(w,type,is)=>{const key=type==='far'?'far':w;if(this.cand&&this.cand.w===key)this.cand.n++;else this.cand={w:key,n:1};if(this.cand.n>=LIVE.n)out.stop={w,type,is};return out;};
+    const flag=(w,type,is,now)=>{const key=type==='far'?'far':w;if(this.cand&&this.cand.w===key)this.cand.n++;else this.cand={w:key,n:1};if(now||this.cand.n>=LIVE.n)out.stop={w,type,is};return out;};
     if(R.rel>LIVE.rel){if(H.length<10)return out;if(this.voiced)for(let q=0;q+1<H.length;q++)if(H[q+1].t-H[q].t>=45&&this.voiced((H[q].t2||H[q].t)+3,H[q+1].t-1).v>=1.8)return out;if(this.back(E,H,-1,this.w))return out;
       const F=this.exp(this.w,Math.min(this.hi,this.w+60)),a=alignSeg(F,H,F.map((u,i)=>({u:i,pen:0})).filter(x=>x.u&&F[x.u-1].w!==F[x.u].w&&F[x.u].w>this.w));
       if(a.cost/H.length<.28)return flag(this.w,'skip',null);if(H.length<LIVE.far)return out;let f=this.w;while(f<this.hi-1&&R.words[f]&&['ok','review'].includes(R.words[f].v))f++;return flag(f,'far',null);}
     const last={},first={},good=[];let g=0;for(let k=R.P.length-1;k>=0;k--){const p=R.P[k];if(p[2]||p[0]<0)continue;const w=E[p[0]].w;if(!(w in last))last[w]=g;if(p[1]>=0)first[w]=p[1];if(goodP(E,H,p))g++;}
-    const ks=Object.keys(R.words).map(Number).sort((a,b)=>a-b).filter(w=>w>=this.w&&last[w]>=LIVE.look);if(!ks.length)return out;
+    const ks=Object.keys(R.words).map(Number).sort((a,b)=>a-b).filter(w=>w>=this.w&&last[w]>=(quiet?0:LIVE.look0||LIVE.look));if(!ks.length)return out;
     refine(R,E,H,rows);
-    for(const w of ks){const r=R.words[w],bad=['err','wrong','skipped'].includes(r.v)||((r.p||0)>=this.thr&&!(this.seen&&this.seen(w)));
+    for(const w of ks){const r=R.words[w],g=last[w],pr=r.v==='skipped'||r.v==='wrong'?(g>=LIVE.fs?1:0):r.p||0;
+      if(g<LIVE.look){const pt=R.P.filter(p=>!p[2]&&p[0]>=0&&E[p[0]].w===w).pop(),full=!E.some((u,i)=>i>pt[0]&&u.w===w&&!u.opt);if(!full||!(pr>=(g>=2?LIVE.f2:g>=1?LIVE.f1:LIVE.f0||9)))break;}
+      const bad=['err','wrong','skipped'].includes(r.v)||((r.p||0)>=this.thr&&!(this.seen&&this.seen(w)));
       if(bad&&(r.v==='skipped'||r.v==='wrong'||(r.is&&r.is.k==='del'))&&dropGap(R.P,E,H,w,this.voiced,this.pt)){r.v='review';out.marks.push({w,v:'review',is:null});}
       else if(bad){let lj=-1;for(const p of R.P)if(!p[2]&&p[0]>=0&&E[p[0]].w===w)lj=Math.max(lj,p[1]);if(this.back(E,H,lj,w))return out;
-        return flag(w,r.v==='skipped'?'skip':r.v==='review'?'doubt':'wrong',r.v==='wrong'?null:r.is);}
+        return flag(w,r.v==='skipped'?'skip':r.v==='review'?'doubt':'wrong',r.v==='wrong'?null:r.is,pr>=LIVE.n1);}
       if(last[w]<LIVE.commit)break;const nx=first[w+1];if(nx===undefined)continue; // الكلمة التالية لم تُسمع: نفحصها قبل أن نتقدّم
       out.marks.push({w,v:r.v,is:r.is});this.w=w+1;this.t0=H[nx].t;{const z=H[nx-1];if(z)this.pt=z.t2-z.t>=15?z.t:z.t2||z.t;}this.head1=false;this.cand=null;}
     return out;}
