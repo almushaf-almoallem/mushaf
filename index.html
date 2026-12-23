@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حلقتي</title>
 <link rel="manifest" href="manifest.json">
+<script>/* قد يصل عرض التثبيت قبل اكتمال الصفحة، فنحتفظ به */var INP=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();INP=e;if(window.inReady)inReady();});</script>
+<meta name="apple-mobile-web-app-title" content="حلقتي">
 <meta name="theme-color" content="#0f5132">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -24,7 +26,7 @@ nav button{background:transparent;color:#d8efe2;border:0;padding:3px 2px;border-
 nav button.on{background:#fff!important;color:var(--g)!important}
 main{max-width:900px;margin:0 auto;padding:12px}
 @media(max-width:640px){main{padding:6px}.card{padding:10px!important;border-radius:10px!important;margin-bottom:8px!important}
-  select,input,button.b{font-size:14px!important;padding:6px 9px!important}.hdbtn{top:4px!important;height:28px!important;width:32px!important;font-size:15px!important}#focusBtn{left:46px!important}#voxBtn{left:82px!important}}
+  select,input,button.b{font-size:14px!important;padding:6px 9px!important}.hdbtn{top:4px!important;height:28px!important;width:32px!important;font-size:15px!important}#focusBtn{left:46px!important}#voxBtn{left:82px!important}#inBtn{left:118px!important;width:auto!important;font-size:13px!important}}
 .mbar{display:flex;gap:6px;align-items:center}.mbar select{flex:1;min-width:0}
 .ib{flex:0 0 auto;width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--g);font-size:18px;cursor:pointer;padding:0}
 .ib.on{background:var(--g2);color:#fff;border-color:var(--g2)}.ib.recb{width:auto;padding:0 10px;font:700 14px Cairo,sans-serif}
@@ -45,7 +47,8 @@ body.dark .pw.sel{fill:#2d3a2f}body.dark .pw.playing{fill:#21452f}body.dark .pw.
 .ns{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:12px;margin-top:6px;border:1px solid var(--line,#ddd6c4);border-radius:12px;background:transparent;color:inherit;font:inherit;text-decoration:none;cursor:pointer}.ns b{flex:1}.ns small{opacity:.7}.ns.on{background:#dff1e6}body.dark .ns.on{background:#1f4a35}
 .stg{border-top:1px solid var(--line);padding:10px 0}.stg summary{cursor:pointer}
 .hd{scroll-margin-top:calc(var(--hh,150px) + 10px);border-top:1px solid var(--line);padding:12px 0}.hdt{font-family:'Amiri',serif;font-size:21px;line-height:2;text-align:justify}.hq{color:var(--g);font-weight:700}body.dark .hq{color:#7fd3a5}.hd mark{background:#ffe58a;color:#1d1d1d;border-radius:4px}.hdf{margin-top:6px;align-items:center}
-#rmBar,#phBar{display:none;position:fixed;left:10px;right:10px;bottom:calc(var(--pbh,0px) + 12px);z-index:40;max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--g2);border-radius:14px;padding:12px;box-shadow:0 6px 24px #0005}#rmBar.on,#phBar.on{display:block}#rmTxt{font-weight:700;margin-bottom:8px}
+#inBox{display:none;position:fixed;inset:0;z-index:90;background:#0008;align-items:center;justify-content:center;padding:14px}#inBox.on{display:flex}#inBox>div{background:var(--card);border-radius:16px;padding:16px;max-width:430px;width:100%;max-height:90vh;overflow:auto}#inTxt ol{margin:0;padding-inline-start:22px}
+#rmBar,#phBar,#inBar{display:none;position:fixed;left:10px;right:10px;bottom:calc(var(--pbh,0px) + 12px);z-index:40;max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--g2);border-radius:14px;padding:12px;box-shadow:0 6px 24px #0005}#rmBar.on,#phBar.on,#inBar.on{display:block}#rmTxt{font-weight:700;margin-bottom:8px}
 /* التحكم الجانبي في التمرير */
 #spd{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:22;display:none;flex-direction:column;align-items:center;gap:6px;background:#0f5132e6;border-radius:24px;padding:6px;color:#fff;box-shadow:0 3px 10px #0004}
 body.onmushaf #spd{display:flex}
@@ -240,15 +243,15 @@ body.dark .qtext{background:#232a24}
 table{width:100%;border-collapse:collapse}
 td{padding:10px;border-bottom:1px solid var(--line);font-size:18px}
 tr.next td{background:#e6f4ea;font-weight:700}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:50;font-size:15px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;display:none;z-index:95;font-size:15px}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 12px 80px}
-body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #rmBar,body.shkm #pbar,body.shkm #spd{display:none!important}
+body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,body.shkm #rmBar,body.shkm #pbar,body.shkm #spd{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <h1><svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="45 45 422 422"><defs><radialGradient id="hb" cy=".36" r=".8"><stop offset="0" stop-color="#fdf2d3"/><stop offset="1" stop-color="#f3dba0"/></radialGradient><radialGradient id="hi" cy=".3" r=".8"><stop offset="0" stop-color="#fffefa"/><stop offset="1" stop-color="#fdf3d8"/></radialGradient><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9bcfb7"/><stop offset=".5" stop-color="#6db193"/><stop offset="1" stop-color="#4c9475"/></linearGradient><clipPath id="hc"><circle cx="256" cy="256" r="198"/></clipPath></defs><circle cx="256" cy="256" r="200" fill="url(#hi)"/><g clip-path="url(#hc)"><g transform="translate(256 160)" fill="#f5dc9f" opacity="0.5"><rect x="-70" y="-70" width="140" height="140"/><rect x="-70" y="-70" width="140" height="140" transform="rotate(45)"/></g><g transform="translate(102 290) scale(0.88)"><path d="M-56 170C-56 64.6 -44.800000000000004 20.4 -16.8 0L16.8 0C44.800000000000004 20.4 56 64.6 56 170Z" fill="#f0cb85"/><path d="M0 0L16.8 0C44.800000000000004 20.4 56 64.6 56 170L0 170Z" fill="#062a1c" opacity="0.09"/><g transform="rotate(8) translate(0 -26)"><path d="M-38 0C-40-52 40-52 38 0C38 26 52 44 42 56Q0 78-42 56C-52 44-38 26-38 0Z" fill="#fff3d6"/><path d="M0-39C28-39 39-22 38 0C38 26 52 44 42 56Q22 67 0 67Z" fill="#062a1c" opacity="0.08"/><ellipse cy="1" rx="22" ry="25" fill="#eec39c"/></g></g><g transform="translate(410 290) scale(0.88)"><path d="M-56 170C-56 64.6 -44.800000000000004 20.4 -16.8 0L16.8 0C44.800000000000004 20.4 56 64.6 56 170Z" fill="#f0cb85"/><path d="M0 0L16.8 0C44.800000000000004 20.4 56 64.6 56 170L0 170Z" fill="#062a1c" opacity="0.09"/><g transform="rotate(-8) translate(0 -26)"><rect x="-11" y="12" width="22" height="26" rx="9" fill="#dfae85"/><circle r="31" fill="#eec39c"/><path d="M-32-3C-33-44 33-44 32-3Q0-15-32-3Z" fill="#ffffff"/><path d="M-32-3Q0-15 32-3L31.8-8Q0-20-31.8-8Z" fill="#ecca80"/></g></g><g transform="translate(256 196) scale(1.04)"><path d="M-92 200C-92 76 -73.60000000000001 24 -27.599999999999998 0L27.599999999999998 0C73.60000000000001 24 92 76 92 200Z" fill="#569c7e"/><path d="M0 0L27.599999999999998 0C73.60000000000001 24 92 76 92 200L0 200Z" fill="#062a1c" opacity="0.09"/><path d="M0 26L0 200" stroke="#062a1c" stroke-opacity=".14" stroke-width="3"/><g transform="translate(0 -30)"><rect x="-14" y="14" width="28" height="30" fill="#dfae85"/><circle r="36" fill="#eec39c"/><path d="M-36 0C-36 62 36 62 36 0C25 17-25 17-36 0Z" fill="#7a5f4c"/><path d="M-43-6C-50-56 50-56 43-6Q0-24-43-6Z" fill="#fffdf6"/><path d="M-37-12Q-4-36 39-20M-34-26Q0-42 28-34" stroke="#ecd08f" stroke-width="4" fill="none" stroke-linecap="round"/></g></g><g transform="translate(176 266) scale(0.94)"><path d="M-56 170C-56 64.6 -44.800000000000004 20.4 -16.8 0L16.8 0C44.800000000000004 20.4 56 64.6 56 170Z" fill="#8fc9af"/><path d="M0 0L16.8 0C44.800000000000004 20.4 56 64.6 56 170L0 170Z" fill="#062a1c" opacity="0.09"/><g transform="rotate(7) translate(0 -26)"><rect x="-11" y="12" width="22" height="26" rx="9" fill="#dfae85"/><circle r="31" fill="#eec39c"/><path d="M-32-3C-33-44 33-44 32-3Q0-15-32-3Z" fill="#ffffff"/><path d="M-32-3Q0-15 32-3L31.8-8Q0-20-31.8-8Z" fill="#ecca80"/></g></g><g transform="translate(336 266) scale(0.94)"><path d="M-56 170C-56 64.6 -44.800000000000004 20.4 -16.8 0L16.8 0C44.800000000000004 20.4 56 64.6 56 170Z" fill="#8fc9af"/><path d="M0 0L16.8 0C44.800000000000004 20.4 56 64.6 56 170L0 170Z" fill="#062a1c" opacity="0.09"/><g transform="rotate(-7) translate(0 -26)"><path d="M-38 0C-40-52 40-52 38 0C38 26 52 44 42 56Q0 78-42 56C-52 44-38 26-38 0Z" fill="#e3f3ea"/><path d="M0-39C28-39 39-22 38 0C38 26 52 44 42 56Q22 67 0 67Z" fill="#062a1c" opacity="0.08"/><ellipse cy="1" rx="22" ry="25" fill="#eec39c"/></g></g><ellipse cx="256" cy="484" rx="236" ry="98" fill="#6db193"/><ellipse cx="256" cy="484" rx="222" ry="86" fill="none" stroke="#f7e2ae" stroke-width="4"/></g><circle cx="256" cy="256" r="203" fill="none" stroke="url(#hg)" stroke-width="13"/><g transform="translate(256 376) scale(1.3)"><path d="M0 34C-28 14-62 10-98 20L-98-44C-62-54-28-50 0-30C28-50 62-54 98-44L98 20C62 10 28 14 0 34Z" fill="#3a7d62" stroke="#3a7d62" stroke-width="8" stroke-linejoin="round"/><path d="M0 22C-26 4-56 0-88 8L-88-50C-56-60-26-56 0-36Z" fill="#fffdf6"/><path d="M0 22C26 4 56 0 88 8L88-50C56-60 26-56 0-36Z" fill="#fbeecb"/><path d="M0 22C8 16 14 12 22 9L22-48C14-46 8-42 0-36Z" fill="#c98f2a" opacity=".22"/><path d="M-74-36Q-42-43-16-28M-74-20Q-42-27-16-12M-74-4Q-42-11-16 4M74-36Q42-43 16-28M74-20Q42-27 16-12M74-4Q42-11 16 4" stroke="#e2bb70" stroke-width="5.500" fill="none" stroke-linecap="round"/></g></svg>حلقتي</h1>
-  <button class="hdbtn" id="darkBtn" title="الوضع الليلي">🌙</button><button class="hdbtn" id="focusBtn" title="وضع التركيز" style="left:54px">⛶</button><button class="hdbtn" id="voxBtn" title="شغّل بصوتك" style="left:98px">🎤</button>
+  <button class="hdbtn" id="darkBtn" title="الوضع الليلي">🌙</button><button class="hdbtn" id="focusBtn" title="وضع التركيز" style="left:54px">⛶</button><button class="hdbtn" id="voxBtn" title="شغّل بصوتك" style="left:98px">🎤</button><button class="hdbtn" id="inBtn" title="تثبيت التطبيق" style="left:142px;display:none;width:auto;padding:0 9px;font:700 13px Cairo,sans-serif">📲 ثبّت</button>
   <nav id="nav">
     <div class="n1"><button data-s="mushaf" class="on">المصحف</button><button data-s="listen">الاستماع</button><button data-s="wird">الترديد والتسميع</button><button data-s="adhkar">الأذكار</button><button data-s="hadith">الأحاديث</button></div>
     <div class="n2"><button data-s="plan">خطتي</button><button data-s="stories">القصص</button><button data-s="quiz">اختبر نفسك</button><button data-s="radio">الإذاعة</button><button data-s="search">البحث</button><button data-s="cal">التقويم</button><button data-s="qibla">القبلة</button><button data-s="times">المواقيت</button><button data-s="zakat">الزكاة</button><button data-s="settings">الإعدادات</button></div>
@@ -726,6 +729,7 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #rmBar,b
     <p><label>لون الصفحات: <select id="paperSel"><option value="cream">كريمي (مريح للعين)</option><option value="white">أبيض</option><option value="green">أخضر فاتح</option><option value="sepia">ورق قديم</option></select></label></p>
     <p><label>سرعة القارئ في الاستماع: <select id="rateSel"><option value="0.75">٠٫٧٥ (أبطأ)</option><option value="1">عادية</option><option value="1.25">١٫٢٥</option><option value="1.5">١٫٥ (أسرع)</option></select></label></p>
     <p><button class="b alt" id="dlAll">⬇ تحميل المصحف كاملًا للقراءة من دون إنترنت</button></p>
+    <p><button class="b" id="inSet">📲 تثبيت التطبيق على الهاتف</button></p>
     <p><button class="b alt" id="resetWird">إعادة الورد من أول القرآن</button></p>
   </div>
   <div class="card" id="statCard" style="display:none"><b>📊 عدد المستخدمين</b><div id="statBox" class="mut" style="margin-top:8px">جارٍ التحميل…</div></div>
@@ -761,6 +765,8 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #rmBar,b
   <button class="b alt" id="voxX">إغلاق</button></div>
 <div id="zbar"><div id="zT"></div><button id="zPrev" title="السابق">⏮</button><button id="zPause" title="إيقاف مؤقت">⏸</button><button id="zNext" title="التالي">⏭</button><button id="zStop" title="إغلاق">⏹</button></div>
 <div id="spd"><button id="spdBtn" title="تمرير تلقائي">⇅</button><button class="x" id="spdUp" title="أسرع">＋</button><div class="x" id="spdBar"><i></i></div><span class="x" id="spdN"></span><button class="x" id="spdDn" title="أبطأ">−</button><button class="x" id="spdOff" title="إنهاء التمرير">✕</button></div>
+<div id="inBar"><b>📲 ثبّت «حلقتي» على هاتفك</b><div class="mut" style="margin:4px 0 8px">أيقونة على الشاشة الرئيسية، ويفتح مثل أي تطبيق.</div><div class="row"><button class="b" id="inGo">تثبيت</button><button class="b alt" id="inNo">لاحقًا</button></div></div>
+<div id="inBox"><div role="dialog" aria-label="تثبيت التطبيق"><button class="b alt" id="inX" aria-label="إغلاق" style="float:left;padding:4px 12px">✕</button><b style="font-size:18px">📲 تثبيت «حلقتي»</b><div id="inTxt" style="margin-top:12px;line-height:2"></div></div></div>
 <div id="phBar"><b>📝 أنشئ خطتك اليومية في دقيقة</b><div class="mut" style="margin:4px 0 8px">ورد وحفظ وأحاديث وأذكار بالمقدار الذي يناسبك، ويتابع التطبيق ما أتممته.</div><div class="row"><button class="b" id="phGo">ابدأ خطتي</button><button class="b alt" id="phNo">لاحقًا</button></div></div>
 <div id="rmBar"><div id="rmTxt"></div><div class="row"><button class="b" id="rmGo">📖 افتح وردي</button><button class="b alt" id="rmOk">✔ أتممته</button><button class="b alt" id="rmLater">لاحقًا</button></div></div>
 <div id="toast"></div>
@@ -1932,7 +1938,7 @@ function syncToday(){const L=getLog(),t=day0(new Date()),ws=weekStart(t);for(let
 function markHifzToday(){const d=day0(new Date()),e=dayEntry(d,true);if(e.plan.hifz&&!e.hifz){e.hifz=true;saveEntry(d,e);toast('سُجّل الحفظ في خطة اليوم ✔');}}
 
 // من لم ينشئ خطة بعد: ندعوه إليها، و«لاحقًا» تؤجلها ثلاثة أيام
-function phShow(){if(store.get('plan',null)||Object.keys(getLog()).length||store.get('phNo',0)>Date.now()||$('#rmBar').classList.contains('on')||!$('#mushaf').classList.contains('on')||S&&!S.stopped)return;$('#phBar').classList.add('on');}
+function phShow(){if(store.get('plan',null)||Object.keys(getLog()).length||store.get('phNo',0)>Date.now()||$('#rmBar').classList.contains('on')||$('#inBar').classList.contains('on')||$('#inBox').classList.contains('on')||!$('#mushaf').classList.contains('on')||S&&!S.stopped)return;$('#phBar').classList.add('on');}
 $('#phGo').onclick=()=>{$('#phBar').classList.remove('on');showTab('plan');};$('#phNo').onclick=()=>{$('#phBar').classList.remove('on');store.set('phNo',Date.now()+3*864e5);};
 setTimeout(phShow,6000);
 
@@ -2461,6 +2467,30 @@ rmUI();setInterval(rmTick,20000);document.addEventListener('visibilitychange',()
 const CNT='https://abacus.jasoncameron.dev/',CNS='halaqati-app',cnDay=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
 async function cnHit(key,flag,val){if(store.get(flag,null)===val)return;try{const r=await fetch(`${CNT}hit/${CNS}/${key}`,{referrerPolicy:'no-referrer',credentials:'omit'});if(r.ok)store.set(flag,val);}catch(e){}}
 const cnLive=()=>location.hostname==='almushaf-almoallem.github.io'&&!store.get('cnOff',false);
+/* ===== تثبيت التطبيق ===== */
+const inApp=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
+// نوع الجهاز والمتصفح: ios / and / pc، وwv = متصفح داخل تطبيق آخر (فيسبوك وغيره) لا يستطيع التثبيت
+function inEnv(u=navigator.userAgent,tp=navigator.maxTouchPoints){const ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&tp>1),and=/Android/.test(u),wv=/FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|musical_ly|BytedanceWebview|Twitter/.test(u)||(and&&/; wv\)/.test(u))||(ios&&!/Safari\//.test(u));return {os:ios?'ios':and?'and':'pc',wv};}
+const IN_URL=()=>location.origin+location.pathname+'?install=1';
+const inChrome=()=>`intent://${location.host}${location.pathname}?install=1#Intent;scheme=https;package=com.android.chrome;end`;
+const inLost='<div class="mut" style="margin-top:10px">إن كنت حذفت الأيقونة من الشاشة فقط، فالتطبيق ما زال على هاتفك: افتح قائمة كل التطبيقات، وابحث عن «حلقتي»، ثم اضغط عليه مطوّلًا واسحبه إلى الشاشة.</div>';
+async function inHas(){try{return (await navigator.getInstalledRelatedApps()).length>0;}catch(e){return false;}}
+async function inDraw(){const t=$('#inTxt'),{os,wv}=inEnv(),copy='<button class="b alt" data-in="copy">نسخ الرابط</button>';
+  if(inApp()){t.innerHTML='✔ <b>التطبيق مثبّت، وأنت تستخدمه الآن.</b>'+(os==='ios'?'<div class="mut" style="margin-top:10px">إن اختفت الأيقونة من الشاشة، فابحث عن «حلقتي» في مكتبة التطبيقات، ثم اضغط عليه مطوّلًا واختر إضافته إلى الشاشة الرئيسية.</div>':'<div style="margin-top:10px">هل اختفت الأيقونة من الشاشة؟</div><ol><li>افتح قائمة كل التطبيقات في هاتفك.</li><li>ابحث عن «حلقتي».</li><li>اضغط عليه مطوّلًا واسحبه إلى الشاشة الرئيسية.</li></ol><div class="mut" style="margin-top:8px">ولتثبيته من جديد: اضغط عليه مطوّلًا واختر «إلغاء التثبيت»، ثم افتح الرابط مرة أخرى واضغط «ثبّت».</div>');return;}
+  if(INP){t.innerHTML='<div>اضغط الزر، ثم وافق على التثبيت، وستظهر أيقونة «حلقتي» على الشاشة.</div><button class="b big" data-in="go">📲 ثبّت الآن</button>';return;}
+  if(os==='ios'){t.innerHTML=(wv?'<div><b>افتح الرابط في Safari أولًا:</b> انسخه، ثم الصقه في Safari.</div><div class="row" style="margin:6px 0 10px">'+copy+'</div>':'')+'<div>لا يسمح آيفون بالتثبيت بزر واحد، والطريقة ثلاث خطوات:</div><ol><li>اضغط زر المشاركة <span dir="ltr" style="display:inline-block;vertical-align:middle"><svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="#0a7aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9H4v12h14V9h-3M11 15V2M7 6l4-4 4 4"/></svg></span> في شريط المتصفح. وإن لم تجده فاضغط ⋯ ثم «مشاركة».</li><li>انزل في القائمة، واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>اضغط <b>«إضافة»</b>.</li></ol>';return;}
+  if(os==='and'){const has=await inHas();if(INP)return inDraw();t.innerHTML=(has?'✔ <b>التطبيق مثبّت على هاتفك.</b>'+inLost:wv?'<div>هذه النافذة داخل تطبيق آخر، ولا تسمح بالتثبيت. افتح الرابط في Chrome، ثم اضغط «ثبّت الآن».</div>':'<div>لم يعرض المتصفح التثبيت بعد. افتح الرابط في Chrome وانتظر لحظات، فإن لم يظهر زر «ثبّت الآن»:</div><ol><li>اضغط ⋮ أعلى Chrome.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol>'+inLost)+(has?'':`<a style="display:block;margin-top:12px;padding:10px;text-align:center;text-decoration:none;border-radius:10px;background:var(--g2);color:#fff;font-weight:700" href="${esc(inChrome())}">فتح في Chrome</a><div class="row" style="margin-top:8px">${copy}</div>`);return;}
+  t.innerHTML='<div>على الهاتف: افتح هذا الرابط من هاتفك واضغط «ثبّت».</div><div class="row" style="margin:6px 0 10px">'+copy+'</div><div>على الكمبيوتر: افتح الموقع في Chrome أو Edge، ثم اضغط علامة التثبيت في آخر شريط العنوان.</div>';}
+function inOpen(){$('#inBar').classList.remove('on');$('#inBox').classList.add('on');inDraw();}
+async function inGo(){if(!INP)return inOpen();const e=INP;INP=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted')inDone();else if($('#inBox').classList.contains('on'))inDraw();}catch(x){inOpen();}}
+function inDone(){$('#inBar').classList.remove('on');$('#inBtn').style.display='none';if($('#inBox').classList.contains('on'))$('#inTxt').innerHTML='✔ <b>تم التثبيت.</b> ستجد أيقونة «حلقتي» على شاشة هاتفك أو في قائمة التطبيقات.';else toast('تم التثبيت ✔ ستجد أيقونة «حلقتي» على شاشة هاتفك',4000);}
+function inReady(){if($('#inBox').classList.contains('on'))inDraw();}
+$('#inBtn').onclick=$('#inGo').onclick=$('#inSet').onclick=()=>INP?inGo():inOpen();
+$('#inNo').onclick=()=>{$('#inBar').classList.remove('on');store.set('inNo',Date.now()+7*864e5);setTimeout(phShow,1500);};
+$('#inX').onclick=()=>$('#inBox').classList.remove('on');$('#inBox').onclick=e=>{if(e.target.id==='inBox')$('#inBox').classList.remove('on');const a=e.target.dataset.in;if(a==='go')inGo();if(a==='copy')navigator.clipboard.writeText(IN_URL()).then(()=>toast('نُسخ الرابط')).catch(()=>prompt('انسخ الرابط:',IN_URL()));};
+addEventListener('appinstalled',()=>{INP=null;inDone();});
+if(!inApp()){$('#inBtn').style.display='';setTimeout(()=>{if(inEnv().os!=='pc'&&store.get('inNo',0)<Date.now()&&!$('#inBox').classList.contains('on')&&!$('#rmBar').classList.contains('on')&&$('#mushaf').classList.contains('on')&&$('#inBtn').style.display!=='none')$('#inBar').classList.add('on');},3000);}
+
 const cnInst=()=>{if(cnLive())cnHit('installs','cnI',1);};
 async function cnRun(){if(!cnLive())return;const d=cnDay(new Date());await cnHit('users','cnU',1);await cnHit('day-'+d,'cnD',d);await cnHit('month-'+d.slice(0,6),'cnM',d.slice(0,6));if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)cnInst();}
 addEventListener('appinstalled',cnInst);setTimeout(cnRun,4000);
@@ -2512,7 +2542,7 @@ function zkInit(){if(ZK)return zkDraw();const co=(store.get('city',null)||{}).co
 
 /* ===== بدء ===== */
 initSurahs().then(()=>{renderMarks();if($('#cUnit').value==='surah')fillStart($('#cNum'),'surah',+$('#cNum').value||1);renderIndex();document.body.classList.add('onmushaf');
-  posOpen();if(new URLSearchParams(location.search).has('wird')){history.replaceState(null,'',location.pathname);rmOpen();}else rmTick();const q=new URLSearchParams(location.search);if(q.has('stats'))cnShow();else if(q.has('rec'))showTab('rec');else if(q.has('sheikh'))skOpen();});
+  posOpen();if(new URLSearchParams(location.search).has('wird')){history.replaceState(null,'',location.pathname);rmOpen();}else rmTick();const q=new URLSearchParams(location.search);if(q.has('stats'))cnShow();else if(q.has('rec'))showTab('rec');else if(q.has('sheikh'))skOpen();else if(q.has('install'))inOpen();});
 renderWirdPrompt();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

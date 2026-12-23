@@ -6,6 +6,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "related_applications": [{"platform": "webapp", "url": "https://almushaf-almoallem.github.io/mushaf/manifest.json"}],
   "background_color": "#f7f3e8",
   "theme_color": "#0f5132",
   "icons": [
