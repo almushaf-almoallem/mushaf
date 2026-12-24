@@ -56,13 +56,15 @@ class PhSeg{constructor(){this.n=0;this.x=new Float32Array(16000*20);this.fr=[];
 function phGreedy(rows){let p=-1,out=[];rows.forEach((r,t)=>{let b=0;for(let i=1;i<r.length;i++)if(r[i]>r[b])b=i;if(b!==p&&b!==PH.io.blankId)out.push({k:PH.tok[b],t,p:Math.exp(r[b])});p=b;});return out;}
 /* الميكروفون وتقطيع الكلام بالسكوت */
 const MIC={on:false,ctx:null,st:null,node:null,cb:null,seg:null,id:0};
-async function micStart(cb){micStop();const id=++MIC.id;MIC.cb=cb;
-  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true,channelCount:1}});
+// k: ترتيب المحاولة. إذا لم يصل أي صوت (صمت تام) جرّبنا إعدادًا آخر، ثم أبلغنا القارئ
+async function micStart(cb,k=0){micStop();const id=++MIC.id;MIC.cb=cb;const od=micOrder(),kc=od[k];
+  const st=await micOpen([MICC[kc],...od.filter(x=>x!==kc).map(x=>MICC[x])]);
   if(id!==MIC.id){st.getTracks().forEach(t=>t.stop());return;}
-  const ctx=new (window.AudioContext||window.webkitAudioContext)();await ctx.resume().catch(()=>{});
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();await Promise.race([ctx.resume().catch(()=>{}),new Promise(r=>setTimeout(r,500))]);
   if(id!==MIC.id){st.getTracks().forEach(t=>t.stop());ctx.close();return;}
   const src=ctx.createMediaStreamSource(st),node=ctx.createScriptProcessor(4096,1,1),V=micVad(cb,ctx.sampleRate,()=>id===MIC.id);
-  node.onaudioprocess=e=>{if(id===MIC.id)V(e.inputBuffer.getChannelData(0));};src.connect(node);node.connect(ctx.destination);
+  let mx=0,told=false;node.onaudioprocess=e=>{if(id!==MIC.id)return;const d=e.inputBuffer.getChannelData(0);if(mx<.02){for(const v of d)if(v>mx)mx=v;if(mx>=.02){store.set('micK',kc);if(told)cb.alive&&cb.alive();}}V(d);};src.connect(node);node.connect(ctx.destination);
+  setTimeout(()=>{if(id!==MIC.id||mx>1e-4)return;if(k<2)micStart(cb,k+1).catch(()=>{told=true;cb.dead&&cb.dead();});else{told=true;cb.dead&&cb.dead();}},k?2500:3500);
   Object.assign(MIC,{on:true,ctx,st,node});}
 // تقطيع: بداية كلام لما الصوت يعلى عن الدوشة، ونهاية بعد سكوت ٠٫٩ ثانية
 function micVad(cb,sr,alive){let noise=.004,pre=[],seg=null,quiet=0,voiced=0,ch=Promise.resolve(),carry=new Float32Array(0);const k=sr/16000;
