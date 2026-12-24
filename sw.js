@@ -1,4 +1,4 @@
-const C='mm-v25', DATA='mm-data-v1', MODEL='mm-model-v1', PAGES='mm-pages-v1';
+const C='mm-v26', DATA='mm-data-v1', MODEL='mm-model-v1', PAGES='mm-pages-v1';
 const SHELL=['./','./index.html','./manifest.json','./adhkar.json','./pages.json','./quizdata.json','./qbank.json','./nutq.js','./nutq-gb.json','./tajweed.json','./nasheeds.json','./nufais.json','./stories.json','./sheikh.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==DATA&&k!==MODEL&&k!==PAGES).map(k=>caches.delete(k)))));self.clients.claim();
@@ -15,4 +15,4 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res;}).catch(()=>caches.match(r)));
 });
 // دوسة على إشعار الورد: يفتح التطبيق على الورد
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(L=>{const c=L[0];if(c){c.postMessage('wird');return c.focus();}return clients.openWindow(e.notification.data||'./?wird=1');}));});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(L=>{const c=L[0];if(c){if(e.notification.tag!=='fajr')c.postMessage('wird');return c.focus();}return clients.openWindow(e.notification.data||'./?wird=1');}));});
