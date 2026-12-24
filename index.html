@@ -795,6 +795,9 @@ const RECITERS=[
   {id:'Ahmed_Neana_128kbps',name:'أحمد نعينع'},
   {id:'Muhammad_Jibreel_128kbps',name:'محمد جبريل'},
   {id:'Ali_Hajjaj_AlSuesy_128kbps',name:'علي حجاج السويسي'},
+  {id:'MaherAlMuaiqly128kbps',name:'ماهر المعيقلي'},
+  {id:'Yasser_Ad-Dussary_128kbps',name:'ياسر الدوسري'},
+  {id:'Nasser_Alqatami_128kbps',name:'ناصر القطامي'},
   {id:'Fares_Abbad_64kbps',name:'فارس عباد'},
   {id:'Yaser_Salamah_128kbps',name:'ياسر سلامة'},
   {id:'Ghamadi_40kbps',name:'سعد الغامدي'},
@@ -1669,6 +1672,9 @@ const LREC=[
  {id:'sobhi',name:'إسلام صبحي',srv:MP+'islam-sobhi/r1/',read:null,no:[37,39,40,45,65]},
  {id:'barqi',name:'محمد زاهر البارقي',srv:'https://archive.org/download/mohammed-zaher-al-barqi/',read:null,no:[31]}, // ملف لقمان في المصدر ناقص (دقيقة ونصف)
  {id:'afasy',name:'مشاري راشد العفاسي',srv:MP+'mishary-alafasy/r1/',read:123},
+ {id:'maher',name:'ماهر المعيقلي',srv:MP+'maher-muaiqly/r1/',read:102},
+ {id:'dosari',name:'ياسر الدوسري',srv:MP+'yasser-dosari/r1/',read:92,alt:{4:'https://archive.org/download/Yasser_Aldosari_MP3_Quran/004.mp3'}}, // النساء على mp3quran بجودة 27 kbps، وهذه نفس التلاوة بجودة 128
+ {id:'qatami',name:'ناصر القطامي',srv:MP+'nasser-qatami/r1/',read:86},
  {id:'fares',name:'فارس عباد',srv:MP+'fares-abbad/r1/',read:81},
  {id:'baleela',name:'بندر بليلة',srv:MP+'bandar-baleela/r1/',read:217},
  {id:'salama',name:'ياسر سلامة',srv:MP+'yasser-salama/r1/',read:152},
@@ -1700,7 +1706,7 @@ async function pStart(s,a,follow){if(!hasS(lrec(),s)){toast(`${surahName(s)} غ�
   if(!R.read&&(!cur||cur.n!==s))try{setCurData(s,await cached(`${API}/surah/${s}/editions/quran-tajweed,quran-uthmani,ar.muyassar`));}catch(e){}
   P.tm=await getTiming(s,R.read);
   P.seekTo=(a>1)?(P.tm?((P.tm.find(x=>x.a===a)||{}).st||0):-a):0;
-  P.a2.src=R.srv+pad(s)+'.mp3';P.a2.play().catch(()=>{});pUpd();}
+  P.a2.src=R.alt&&R.alt[s]||R.srv+pad(s)+'.mp3';P.a2.play().catch(()=>{});pUpd();}
 P.a2.addEventListener('loadedmetadata',()=>{if(!P.on)return;if(P.seekTo>0)P.a2.currentTime=P.seekTo;else if(P.seekTo<0)P.a2.currentTime=approxStart(-P.seekTo);P.seekTo=0;pUpd();});
 P.a2.addEventListener('timeupdate',()=>{if(!P.on)return;const t=P.a2.currentTime;
   let a=P.a;if(P.tm){const x=P.tm.find(x=>t>=x.st&&t<x.en);if(x)a=x.a;}else{const g=approxAyah(t);if(g)a=g;}
@@ -2412,7 +2418,7 @@ function quizInit(){qzStats();if(!QZ)quizNew(true);}
 // "سورة الكهف بصوت المنشاوي من الآية عشرة" -> {s,a,rec}
 const VREC=[['minshawi',/(محمد )?(صديق )?(ال)?منشاوي/],['husary',/(محمود )?(خليل )?(ال)?حصري/],['tablawi',/(محمد )?(محمود )?(ال)?طبلاوي/],['basit',/عبد ?(ال)?باسط( عبد ?الصمد)?/],
   ['kasib',/(احمد )?(ال)?كاسب/],['kamel',/عبد ?الله كامل/],['nufais',/(احمد )?(ال)?نفيس/],['hsaleh',/حسن صالح/],['banna',/(محمود )?(علي )?البنا/],
-  ['ismail',/مصطفي اسماعيل/],['refaat',/(محمد )?رفعت/],['sayyad',/(شعبان )?(ال)?صياد/],['hakam',/محمود عبد ?الحكم/],['saber',/صابر( عبد ?الحكم)?/],['naina',/(احمد )?نعينع/],['amer',/احمد عامر/],['jibreel',/(محمد )?جبريل/],['suesy',/(علي )?(حجاج )?(ال)?سويسي/],['sobhi',/(اسلام )?صبحي/],['barqi',/(محمد )?(زاهر )?(ال)?بارقي|(محمد )?زاهر( (ال)?برقي)?/],['afasy',/(مشاري )?(راشد )?(ال)?عفاسي|مشاري( راشد)?/],['fares',/فارس( عباد)?/],['baleela',/بندر( بليل[هة])?|بليل[هة]/],['salama',/ياسر( سلام[هة]?)?/],['humaid',/احمد (بن |ابو )?طالب( بن)?( حميد)?/],['ghamdi',/(سعد )?(ال)?غامدي/],['tunaiji',/(خليفه )?(ال)?طنيجي/]];
+  ['ismail',/مصطفي اسماعيل/],['refaat',/(محمد )?رفعت/],['sayyad',/(شعبان )?(ال)?صياد/],['hakam',/محمود عبد ?الحكم/],['saber',/صابر( عبد ?الحكم)?/],['naina',/(احمد )?نعينع/],['amer',/احمد عامر/],['jibreel',/(محمد )?جبريل/],['suesy',/(علي )?(حجاج )?(ال)?سويسي/],['sobhi',/(اسلام )?صبحي/],['barqi',/(محمد )?(زاهر )?(ال)?بارقي|(محمد )?زاهر( (ال)?برقي)?/],['afasy',/(مشاري )?(راشد )?(ال)?عفاسي|مشاري( راشد)?/],['maher',/((ماهر )?(ال)?(معيقلي|معقلي|معيقل)|ماهر)/],['dosari',/(ياسر )?(ال)?(دوسري|دوسوري)/],['qatami',/((ناصر )?(ال)?(قطامي|قتامي)|ناصر)/],['fares',/فارس( عباد)?/],['baleela',/بندر( بليل[هة])?|بليل[هة]/],['salama',/ياسر( سلام[هة]?)?/],['humaid',/احمد (بن |ابو )?طالب( بن)?( حميد)?/],['ghamdi',/(سعد )?(ال)?غامدي/],['tunaiji',/(خليفه )?(ال)?طنيجي/]];
 const VALIAS={'براءه':9,'تبارك':67,'ياسين':36,'عم':78,'الدهر':76,'تبت':111,'الشرح':94,'الانشراح':94,'الم نشرح':94,'قاف':50,'صاد':38,'نون':68,'بني اسراييل':17,'قل هو الله احد':112,'قل هو الله':112,'الحمد':1,'الزلزال':99,'ايلاف':106};
 const VNUM=(()=>{const o={},add=(v,...w)=>w.forEach(x=>o[norm(x)]=v);
   const U=[['واحد','واحدة','الأولى','أولى','الأول'],['اثنين','اتنين','اثنان','الثانية','التانية'],['ثلاثة','تلاتة','ثلاث','تلات','الثالثة','التالتة'],['أربعة','أربع','الرابعة'],['خمسة','خمس','الخامسة'],['ستة','ست','السادسة'],['سبعة','سبع','السابعة'],['ثمانية','تمانية','ثماني','ثمان','تمن','الثامنة'],['تسعة','تسع','التاسعة'],['عشرة','عشر','العاشرة']];
@@ -2572,7 +2578,7 @@ $('#mcSet').onclick=mcOpen;$('#micHelp').onclick=mcOpen;if(/[?&]mic\b/.test(loca
 
 /* ===== رسالة التحديث =====
    تظهر مرة واحدة لكل إصدار. لإضافة تحديث: زِد UPV واكتب UPN */
-const UPV=27,UPN=['إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات','القارئ محمد زاهر البارقي في الاستماع','قسم «أدعية»: دعاء ليلة ٢٧ من رمضان','منبّه قبل الفجر بعشر دقائق','زر «قراءتي صحيحة» في التسميع، إن نبّهك التطبيق وأنت مصيب','تثبيت التطبيق على الهاتف بزر واحد'];
+const UPV=28,UPN=['ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
 function upAsk(){return store.get('fj',null)===null&&store.get('fjNo',0)<Date.now();}
 function upShow(){if(/[?&](sheikh|stats|install|wird|rec|mic)\b/.test(location.search)||S&&!S.stopped)return;
   if(UPNEW){store.set('updSeen',UPV);store.set('fjNo',Date.now()+864e5);return;} // مستخدم جديد: لا أخبار، ونسأله عن المنبّه في يوم آخر
