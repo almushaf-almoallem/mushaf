@@ -352,6 +352,8 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,b
         <div class="mut" id="nqInfo" style="margin-top:4px"></div>
         <label id="nqSL" style="display:none;margin-top:4px">🔎 التدقيق في الحروف والحركات <select id="nqS"><option value="n">عادي: يوقفك عند الخطأ الواضح</option><option value="h">دقيق: يكشف أكثر، وقد يوقفك أحيانًا وأنت مصيب</option><option value="x">شديد: يوقفك عند أي شك</option></select></label>
         <label id="tjLbl" style="display:none;margin-top:4px"><input type="checkbox" id="tjOn"> 📏 ملاحظات التجويد: المد والغنّة والقلقلة</label>
+        <label id="t2Lbl" style="display:none;margin-top:4px"><input type="checkbox" id="t2On"> 👂 تجويد أدق: يكشف القلقلة الناقصة والغنّة الناقصة أكثر</label>
+        <div class="mut" id="t2Info" style="display:none;margin-top:2px"></div>
         <div class="prog" id="nqProg" style="display:none"><i style="width:0"></i></div>
       </div>
     </div>
@@ -1175,19 +1177,27 @@ $('#nqS').onchange=e=>{store.set('nqS',e.target.value);store.set('nqAdj',0);};
 /* ===== المصحّح الدقيق (nutq.js) ===== */
 const nqReady=()=>store.get('nq',false)&&typeof PH!=='undefined'&&!!PH.sess;
 const NQ_TXT='يتتبّع الحروف والحركات نفسها، لا الكلمات فقط، ويعمل على جهازك من دون إنترنت بعد التحميل، ولا يخرج صوتك من الجهاز. ويعطي ملاحظات تقريبية على المد المتصل واللازم والغنّة والقلقلة، ولا يفحص بقية أحكام التجويد.';
-function nqUI(msg){$('#nqOn').checked=store.get('nq',false);const on=store.get('nq',false);$('#tjOn').checked=store.get('tj',true);$('#tjLbl').style.display=$('#nqSL').style.display=on?'block':'none';$('#nqS').value=store.get('nqS','h');
+function nqUI(msg){$('#nqOn').checked=store.get('nq',false);const on=store.get('nq',false);$('#tjOn').checked=store.get('tj',true);$('#tjLbl').style.display=$('#nqSL').style.display=on?'block':'none';$('#nqS').value=store.get('nqS','h');t2UI();
   $('#nqInfo').innerHTML=msg||(nqReady()?'✔ يعمل. '+NQ_TXT+'<br>⚠ نموذج ذكاء اصطناعي وقد يخطئ: للمساعدة فقط، وليس بديلًا عن شيخ مُتقِن. وما لا يتأكد منه يميّزه بالبرتقالي.'
     :on?'جارٍ التجهيز…':NQ_TXT+' يحتاج إلى تحميل ٧٣ ميجابايت مرة واحدة.<br>⚠ من دونه يصحّح التطبيق الكلمات فقط، لا التشكيل.');}
 async function nqLoad(){const pr=$('#nqProg'),bar=pr.querySelector('i');
   try{if(typeof PH==='undefined')await new Promise((res,rej)=>{const s=document.createElement('script');s.src='nutq.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
-    pr.style.display='';await phLoad(f=>{bar.style.width=f*100+'%';nqUI(`جارٍ التحميل… ${arNum(Math.round(f*100))}٪`);});try{GB=GB||await (await fetch('nutq-gb.json')).json();}catch(e){}try{await tjLoad();}catch(e){}pr.style.display='none';nqUI();return true;}
+    pr.style.display='';await phLoad(f=>{bar.style.width=f*100+'%';nqUI(`جارٍ التحميل… ${arNum(Math.round(f*100))}٪`);});try{GB=GB||await (await fetch('nutq-gb.json')).json();}catch(e){}try{await tjLoad();}catch(e){}pr.style.display='none';nqUI();t2Go();return true;}
   catch(e){pr.style.display='none';store.set('nq',false);nqUI('تعذّر التحميل — تأكد من الإنترنت وحاول مرة أخرى. التصحيح العادي (كلمات) ما زال يعمل.');return false;}}
 $('#nqOn').onchange=e=>{store.set('nq',e.target.checked);nqUI();if(e.target.checked)nqLoad();else stopRec();};
-$('#tjOn').onchange=e=>store.set('tj',e.target.checked);
+$('#tjOn').onchange=e=>{store.set('tj',e.target.checked);t2UI();};
+// مستمع التجويد: نموذج ثانٍ (٢٣ ميجابايت) يُحمَّل بطلب المستخدم فقط
+function t2UI(msg){const show=store.get('nq',false)&&store.get('tj',true),on=store.get('t2',false);$('#t2On').checked=on;$('#t2Lbl').style.display=show?'block':'none';$('#t2Info').style.display=show?'':'none';
+  $('#t2Info').textContent=msg||(!on?'يحتاج إلى تحميل ٢٣ ميجابايت مرة واحدة.':typeof T2!=='undefined'&&T2.ok?'✔ يعمل. ملاحظاته تقريبية، ولا تغني عن شيخ مُتقِن.':'جارٍ التجهيز…');}
+async function t2Go(){if(!store.get('t2',false)||!nqReady())return;try{await t2Load(f=>t2UI(`جارٍ التحميل (٢٣ ميجابايت، مرة واحدة)… ${arNum(Math.round(f*100))}٪`));t2UI();}
+  catch(e){t2UI('تعذّر تشغيل «تجويد أدق» الآن. تأكد من الإنترنت، ثم أعد تفعيله. ملاحظات التجويد المعتادة ما زالت تعمل.');}}
+$('#t2On').onchange=e=>{store.set('t2',e.target.checked);t2UI();if(e.target.checked){if(nqReady())t2Go();else nqLoad();}};
 if(store.get('nq',false))setTimeout(nqLoad,1500);
 // ملاحظات التجويد لمقطع سمعه المصحّح. ks: الكلمات التي قُرئت فيه. لا توقف القراءة، ولو أعاد الكلمة صحيحة تختفي الملاحظة
 function tjNote(ks,H,rows){if(!TJR||!store.get('tj',true))return;const a=S.words[ks[0]].ay,b=S.words[ks[ks.length-1]].ay,L=[];for(let k=a;k<=b;k++){const y=S.ayahs[k];L.push({s:y.s,a:y.a,w0:y.start,n:y.end-y.start});}
-  const F=tjCheck(L,rows,H[0].t);if(!F)return;const M=S.taj||(S.taj=new Map()),seen=new Set(ks);F.forEach(f=>{if(seen.has(f.w))M.set(f.w+f.k+f.i,f);});tjShow();}
+  const F=tjCheck(L,rows,H[0].t);if(!F)return;const M=S.taj||(S.taj=new Map()),seen=new Set(ks);F.forEach(f=>{if(seen.has(f.w))M.set(f.w+f.k+f.i,f);});tjShow();
+  // المستمع الثاني يضيف ما سمعه بعد لحظات، ويزيل ملاحظته هو فقط إذا أعاد القارئ الموضع صحيحًا
+  if(store.get('t2',false)&&typeof T2!=='undefined'&&T2.ok){const s0=S;t2Hear(H.seg,H[0].t).then(h=>{if(!h||S!==s0||S.taj!==M)return;t2Check(L,h).forEach(f=>{if(!seen.has(f.w))return;const k=f.w+f.k+f.i,e=M.get(k);if(f.bad)M.set(k,f);else if(e&&e.h2)M.delete(k);});tjShow();}).catch(()=>{});}}
 function tjShow(){const M=S&&S.taj?[...S.taj.values()].filter(f=>f.bad).sort((x,y)=>x.w-y.w):[];$$('#sessText .w.tj').forEach(x=>x.classList.remove('tj'));$('#tjBox').style.display=M.length?'':'none';
   $('#tjList').innerHTML=M.map(f=>{const el=document.getElementById('w'+f.w);if(el)el.classList.add('tj');const y=S.ayahs[S.words[f.w].ay];return `<div class="tjn">«<b>${esc(S.words[f.w].t)}</b>» <span class="mut">(آية ${arNum(y.a)})</span>: ${esc(tjText(f))}.</div>`;}).join('');}
 // النطق المتوقّع لمقطع من كلمات الورد [from,to)
@@ -2605,7 +2615,7 @@ $('#mcSet').onclick=mcOpen;$('#micHelp').onclick=mcOpen;if(/[?&]mic\b/.test(loca
 
 /* ===== رسالة التحديث =====
    تظهر مرة واحدة لكل إصدار. لإضافة تحديث: زِد UPV واكتب UPN */
-const UPV=30,UPN=['أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
+const UPV=31,UPN=['خيار جديد «تجويد أدق» مع المصحّح الدقيق: يكشف القلقلة الناقصة والغنّة الناقصة أكثر من قبل','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
 function upAsk(){return store.get('fj',null)===null&&store.get('fjNo',0)<Date.now();}
 function upShow(){if(/[?&](sheikh|stats|install|wird|rec|mic)\b/.test(location.search)||S&&!S.stopped)return;
   if(UPNEW){store.set('updSeen',UPV);store.set('fjNo',Date.now()+864e5);return;} // مستخدم جديد: لا أخبار، ونسأله عن المنبّه في يوم آخر

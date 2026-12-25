@@ -304,3 +304,19 @@ const tjText=f=>f.k==='m3'||f.k==='m7'?'المد المتصل يبدو قصير�
   :f.k==='k'?'الغنّة تبدو ناقصة (إخفاء أو إدغام أو إقلاب)، ومقدارها حركتان':f.k==='z'?'النون تبدو فيها غنّة زائدة، والصواب إظهارها':`لم تظهر قلقلة «${f.c}» الساكنة`;
 function tjCheck(list,rows,t0){const R=tjRef(list);if(!R)return null;const qi=PH.tok.map((k,i)=>k&&k.includes('ڇ')?i:-1).filter(i=>i>=0),q=rows.map(r=>{let s=0;for(const i of qi)s+=Math.exp(r[i]);return s;});
   return tjMeasure(R,tjToks(phGreedy(rows).filter(x=>x.t>=t0)),q).map(z=>({...z,bad:tjBad(z)}));}
+
+/* ===== مستمع التجويد (اختياري): نموذج ثانٍ صغير يسمع القلقلة وطول الغنّة =====
+   يعمل في tajweed-worker.js، ويضيف إلى ملاحظات القياس بالزمن ولا يحذف منها. رمز القلقلة «ڇ»، والغنّة الكاملة نون أو ميم مكرّرة ٤ مرات */
+const T2={w:null,ok:false,id:0,wait:new Map(),max:29};
+function t2Load(onp){if(T2.ok)return Promise.resolve();if(T2.loading)return T2.loading;return T2.loading=new Promise((res,rej)=>{const w=new Worker('tajweed-worker.js');T2.w=w;const bad=e=>{w.terminate();T2.w=null;T2.ok=false;T2.wait.forEach(f=>f(null));T2.wait.clear();rej(e);};
+    w.onerror=e=>bad(new Error(e.message||'worker'));w.onmessage=({data:m})=>{if(m.p)onp&&onp(m.p);else if(m.ready){T2.ok=true;res();}else if(m.err)bad(new Error(m.err));else{const f=T2.wait.get(m.id);T2.wait.delete(m.id);f&&f(m.h);}};w.postMessage({load:1});}).finally(()=>{T2.loading=null;});}
+// صوت المقطع من بداية القراءة. المقاطع الأطول من ٢٩ ثانية تُترك، ويكفيها القياس بالزمن
+function t2Hear(seg,t0){if(!T2.ok||!seg)return Promise.resolve(null);const a=seg.x.slice(Math.max(3200,t0*640-4800),seg.n-8000);if(a.length<8000||a.length>T2.max*16000||T2.wait.size>2)return Promise.resolve(null);
+  return new Promise(r=>{const id=++T2.id;T2.wait.set(id,r);T2.w.postMessage({id,a},[a.buffer]);});}
+function t2Toks(g){const o=[];for(const {k,t} of g){const l=o[o.length-1],v=TJV[k]||(k==='۪'?'i':'');if(k==='ڇ'){if(l)l.q=1;continue;}if('ؙۜـ'.includes(k))continue;if(v){o.push(Object.assign([v,t,t],{n:1,raw:k}));continue;}
+    if('اۥۦ'.includes(k)){if(l&&'aiuAIU'.includes(l[0])){l[0]=l[0].toUpperCase();l[2]=t;}continue;}const s=k==='ٲ'?'ء':k==='۾'?'م':k;if(l&&l.raw===k){l.n++;l[2]=t;}else o.push(Object.assign([s,t,t],{n:1,raw:k}));}return o;}
+function t2Check(list,toks){const R=tjRef(list),h=t2Toks(toks||[]),O=[];if(!R||h.length<8)return O;const {at,cost}=tjAlign(R,h);if(cost>.3)return O;
+  R.forEach((r,i)=>{const j=at[i],put=bad=>O.push({k:r.k,w:r.w,i,c:r.c,bad,h2:1});
+    if(r.k==='Q'&&i===R.length-1){const p=at[i-1];if(p>=0&&p>=h.length-3)put(!h.slice(p+1).some(x=>x.q));return;}
+    if(j<0||!h[j+1]||at[i+1]!==j+1)return;if(r.k==='q'){if(h[j][0]===r.c)put(!h[j].q);return;}
+    if(r.k==='g'&&j&&at[i-1]===j-1&&'نم'.includes(h[j][0]))put(h[j].n<=2);});return O;}

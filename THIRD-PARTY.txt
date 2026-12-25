@@ -83,3 +83,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+=== HisnLabs Tajweed v2 (optional model, downloaded by the user from Hugging Face; used unmodified by tajweed-worker.js) ===
+https://huggingface.co/Hisnlabs/tajweed-v2 - Copyright 2026 HisnLabs
+Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Base encoder: tarteel-ai/whisper-base-ar-quran (Apache-2.0). Teacher labels: obadx/muaalem-model-v3_2 (MIT).
