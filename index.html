@@ -52,7 +52,7 @@ body.dark .pw.sel{fill:#2d3a2f}body.dark .pw.playing{fill:#21452f}body.dark .pw.
 #rmBar,#phBar,#inBar{display:none;position:fixed;left:10px;right:10px;bottom:calc(var(--pbh,0px) + 12px);z-index:40;max-width:520px;margin:0 auto;background:var(--card);border:2px solid var(--g2);border-radius:14px;padding:12px;box-shadow:0 6px 24px #0005}#rmBar.on,#phBar.on,#inBar.on{display:block}#rmTxt{font-weight:700;margin-bottom:8px}
 /* التحكم الجانبي في التمرير */
 #spd{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:22;display:none;flex-direction:column;align-items:center;gap:6px;background:#0f5132e6;border-radius:24px;padding:6px;color:#fff;box-shadow:0 3px 10px #0004}
-body.onmushaf #spd{display:flex}
+body.onmushaf #spd{display:flex}#spd{transition:opacity .3s,visibility .3s}#spd.zz{opacity:0;visibility:hidden;pointer-events:none}
 #spd button{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:20px;cursor:pointer;padding:0}
 #spd .x{display:none}#spd.on .x{display:flex;align-items:center;justify-content:center}
 #spdBar{width:8px;height:90px;border-radius:4px;background:#ffffff33;position:relative;overflow:hidden}#spdBar i{position:absolute;bottom:0;left:0;right:0;background:#8fe0b0}
@@ -1022,7 +1022,9 @@ function asGo(){asStop();if(!scrolling||scrollHold||touching||!PG.el||!$('#pgs')
 // بعد ما المستخدم يحرّك الصفحة بإيده: نستنى لحد ما تقف وبعدين نكمّل
 function asLater(){clearTimeout(AS.tm);AS.tm=setTimeout(()=>Date.now()-AS.ls<160?asLater():requestAnimationFrame(asGo),170);}
 window.addEventListener('scroll',()=>AS.ls=Date.now(),{passive:true});
-function spdUI(){$('#spd').classList.toggle('on',scrolling);$('#spdBtn').textContent=!scrolling?'⇅':scrollHold?'▶':'⏸';$('#spdBar i').style.height=spd()+'%';$('#spdN').textContent=arNum(Math.round(spd()/5));}
+// اللوحة بتغطي كلام، فبتختفي بعد ثانيتين ونص من آخر استخدام، وترجع بلمس الصفحة أو تحريكها
+let spdTm=0;function spdWake(){$('#spd').classList.remove('zz');clearTimeout(spdTm);spdTm=setTimeout(()=>$('#spd').classList.add('zz'),2500);}
+function spdUI(){spdWake();$('#spd').classList.toggle('on',scrolling);$('#spdBtn').textContent=!scrolling?'⇅':scrollHold?'▶':'⏸';$('#spdBar i').style.height=spd()+'%';$('#spdN').textContent=arNum(Math.round(spd()/5));}
 function holdScroll(h){scrollHold=h;h?asStop():asGo();spdUI();toast(h?'⏸ متوقف — اضغط على الصفحة مرة أخرى للمتابعة من المكان نفسه':'▶ متابعة',1300);}
 function toggleScroll(on){if(scrolling===on)return;scrolling=on;scrollHold=false;AS.r=0;spdUI();wakeSet();clearInterval(AS.tk);
   document.documentElement.classList.toggle('auto',on);if(on){hdMin(true);AS.tk=setInterval(posSave,1500);asGo();}else asStop();}
@@ -1031,9 +1033,11 @@ let wakeL=null;
 async function wakeSet(){try{if(scrolling&&!document.hidden){if(!wakeL||wakeL.released)wakeL=await navigator.wakeLock.request('screen');if(!scrolling)wakeL.release();}else if(wakeL)await wakeL.release();}catch(e){}}
 document.addEventListener('visibilitychange',wakeSet);
 function setSpd(d){store.set('scrollSpeed',Math.min(100,Math.max(5,spd()+d)));spdUI();asGo();}
-$('#spdBtn').onclick=()=>scrolling?holdScroll(!scrollHold):(toggleScroll(true),toast('اضغط على الصفحة لإيقاف التمرير',1800));
+$('#spdBtn').onclick=()=>scrolling?holdScroll(!scrollHold):(toggleScroll(true),toast('اضغط على الصفحة لإيقاف التمرير وإظهار أزرار السرعة',2500));
 $('#spdUp').onclick=()=>setSpd(5);$('#spdDn').onclick=()=>setSpd(-5);$('#spdOff').onclick=()=>toggleScroll(false);spdUI();
-$('#mushafText').addEventListener('touchstart',()=>{touching=true;asStop();},{passive:true});['touchend','touchcancel'].forEach(n=>$('#mushafText').addEventListener(n,()=>{touching=false;if(scrolling)asLater();}));
+window.addEventListener('scroll',()=>{if(!scrolling)spdWake();},{passive:true});
+$('#mushafText').addEventListener('mousemove',e=>{if(e.movementX||e.movementY)spdWake();});$('#spd').addEventListener('mousemove',spdWake);
+$('#mushafText').addEventListener('touchstart',()=>{touching=true;spdWake();asStop();},{passive:true});['touchend','touchcancel'].forEach(n=>$('#mushafText').addEventListener(n,()=>{touching=false;if(scrolling)asLater();}));
 
 /* ===== الورد ===== */
 const sn=n=>n.replace(/^سُورَةُ\s*/,'سورة ');
@@ -2601,7 +2605,7 @@ $('#mcSet').onclick=mcOpen;$('#micHelp').onclick=mcOpen;if(/[?&]mic\b/.test(loca
 
 /* ===== رسالة التحديث =====
    تظهر مرة واحدة لكل إصدار. لإضافة تحديث: زِد UPV واكتب UPN */
-const UPV=29,UPN=['خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
+const UPV=30,UPN=['أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
 function upAsk(){return store.get('fj',null)===null&&store.get('fjNo',0)<Date.now();}
 function upShow(){if(/[?&](sheikh|stats|install|wird|rec|mic)\b/.test(location.search)||S&&!S.stopped)return;
   if(UPNEW){store.set('updSeen',UPV);store.set('fjNo',Date.now()+864e5);return;} // مستخدم جديد: لا أخبار، ونسأله عن المنبّه في يوم آخر
