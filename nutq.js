@@ -320,3 +320,11 @@ function t2Check(list,toks){const R=tjRef(list),h=t2Toks(toks||[]),O=[];if(!R||h
     if(r.k==='Q'&&i===R.length-1){const p=at[i-1];if(p>=0&&p>=h.length-3)put(!h.slice(p+1).some(x=>x.q));return;}
     if(j<0||!h[j+1]||at[i+1]!==j+1)return;if(r.k==='q'){if(h[j][0]===r.c)put(!h[j].q);return;}
     if(r.k==='g'&&j&&at[i-1]===j-1&&'نم'.includes(h[j][0]))put(h[j].n<=2);});return O;}
+// أخطاء الحروف والحركات كما سمعها المستمع الثاني: حرف متشابه بدل حرف، أو حركة بدل حركة فقط (الناقص والساكن لا يُعتمد عليه فيهما)
+// القياس على تسجيلات قارئة مصرية (٥٥ خطأ مقصودًا، ٣٣١ كلمة صحيحة) وعلى ١٣٦ تلاوة لمشايخ: القسم ٣٥ في CLAUDE.md
+function t2Words(E,toks,fat){let H=heardUnits((toks||[]).map(z=>({k:z.k,t:z.t,p:1})));const O=[];
+  for(const X of (fat?[LIVE.A]:[LIVE.A,LIVE.B]).map(w=>expectUnits(w,0,0)))if(H.length>=X.length*.7){const a=alignSeg(X,H.slice(0,X.length),[{u:0,pen:0}]);if(a.cost/Math.min(H.length,X.length)<.3)H=H.slice(Math.min(H.length,a.P.filter(p=>p[1]>=0).length));}
+  if(H.length<3||!E.length)return O;const j=judge(E,H,[{u:0,pen:0}]),seen=new Set();if(j.rel>.3)return O;
+  for(const [i,k,ins] of j.P){if(ins||i<0||k<0)continue;const e=E[i],h=H[k];if(e.skip||seen.has(e.w))continue;let is=null;
+    if(cCost(e,h)>.3){if(HUMAN.some(x=>x.includes(e.c)&&x.includes(h.c)))is={k:'letter',e,h};}else if(vCost(e,h)>.1&&h.v&&e.v)is={k:'haraka',e,h};
+    if(is){seen.add(e.w);O.push({w:e.w,is});}}return O;}

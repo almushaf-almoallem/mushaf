@@ -77,6 +77,11 @@ body.focus header nav,body.focus #mushaf>.card:first-child{display:none}
 .modes button{text-align:right;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;font:700 15px Cairo,sans-serif;cursor:pointer}
 .modes button small{display:block;font-weight:400;font-size:12px;color:var(--mut);line-height:1.5}
 .modes button.on{border-color:var(--g2);background:#e6f4ea}body.dark .modes button.on{background:#1f3a2a}
+.stp{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--g);margin:14px 0 6px}.stp:first-child{margin-top:0}.stp i{width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 14px Cairo,sans-serif}body.dark .stp{color:#8fd3ab}
+.two #cUnit{flex:0 0 auto}.two #cNum{flex:1;min-width:0}.frt{margin-top:6px;flex-wrap:nowrap}.frt label{flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}.frt select{flex:1;min-width:0}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.opt select{min-width:0;max-width:62%}#setupBox .pbx{margin:8px 0 0}.pbb{padding:0 12px 12px}.pbb select{max-width:100%}
+#sessTitle,#sessRange{display:none}.run #sessTitle,.wrd #sessTitle{display:block;color:var(--g)}body.dark #sessTitle{color:#8fd3ab}#sessMsg{font-weight:700;color:var(--g)}#sessMsg:not(:empty){background:#e6f4ea;border-radius:10px;padding:8px 12px;margin:6px 0 10px}body.dark #sessMsg:not(:empty){background:#1f3a2a;color:#c9efd6}
+.stats{display:flex;justify-content:space-between;gap:6px;margin-top:8px;font-size:14px;color:var(--mut)}.stats b{color:var(--ink);font-size:16px}#sessCtl button.b{flex:1 1 auto}#sessText{margin-top:12px}
 .big{width:100%;font-size:19px!important;padding:12px!important;margin-top:12px}
 #sessCtl{position:sticky;top:78px;z-index:15;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
 #status{font-size:16px}
@@ -315,47 +320,37 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,b
 
 <!-- الورد والتسميع -->
 <section id="wird">
-  <div class="card">
-    <b>اختر ما تريد ترديده أو تسميعه</b>
-    <div class="row" style="margin-top:8px">
-      <select id="cUnit"><option value="surah">سورة</option><option value="rub">ربع</option><option value="page">صفحة</option></select>
-      <select id="cNum"></select>
-      <button class="b alt" id="openCustom">افتح</button>
-    </div>
-  </div>
-  <div class="card" id="sessCard" style="display:none">
+  <div class="card" id="sessCard">
     <b id="sessTitle"></b><div class="mut" id="sessRange"></div>
+    <div id="sessMsg"></div>
     <div id="setupBox">
-      <div style="margin-top:10px;font-weight:700;color:var(--g)">١) اختر الطريقة</div>
+      <div class="stp"><i>١</i>ماذا تقرأ؟</div>
+      <div class="row two"><select id="cUnit" aria-label="نوع المقطع"><option value="surah">سورة</option><option value="rub">ربع</option><option value="page">صفحة</option></select><select id="cNum" aria-label="السورة أو الربع أو الصفحة"></select></div>
+      <div class="row frt"><label>من آية <select id="rFrom"></select></label><label>إلى آية <select id="rTo"></select></label></div>
+      <div class="stp"><i>٢</i>كيف تقرأ؟</div>
       <div class="modes" id="modes">
-        <button data-mode="tardid" class="on">🔁 أردّد خلف الشيخ<small>يقرأ الشيخ آية ثم ينتظرك لتردّدها</small></button>
-        <button data-mode="tasmee">🎙 أسمّع أنا<small>اقرأ من حفظك ويتابعك التطبيق</small></button>
-        <button data-mode="listen">🔊 أستمع فقط<small>يقرأ الشيخ ويكرّر</small></button>
-        <button data-mode="compare">⇄ سجّل وقارن<small>قارن صوتك بصوت الشيخ</small></button>
+        <button data-mode="tardid" class="on">🔁 ترديد<small>يقرأ الشيخ آية، ثم تردّدها</small></button>
+        <button data-mode="tasmee">🎙 تسميع<small>تقرأ من حفظك، ويصحّح لك التطبيق</small></button>
+        <button data-mode="listen">🔊 استماع<small>يقرأ الشيخ ويكرّر لتحفظ</small></button>
+        <button data-mode="compare">⇄ مقارنة<small>سجّل صوتك وقارنه بالشيخ</small></button>
       </div>
-      <div style="margin-top:12px;font-weight:700;color:var(--g)">٢) حدّد المقطع</div>
-      <div class="row" style="margin-top:6px">
-        <label>من <select id="rFrom"></select></label>
-        <label>إلى <select id="rTo"></select></label>
-      </div>
-      <div class="row" style="margin-top:6px">
-        <label>كل آية <select id="repAyah"></select></label>
-        <label>والمقطع كله <select id="repAll"></select></label>
-      </div>
-      <div class="row" style="margin-top:6px">
-        <label>🔊 عند الخطأ أسمِعني <select id="fixSel"><option value="word">الكلمة الصحيحة فقط</option><option value="ayah">الآية كاملة</option></select></label>
-        <label>👁 عرض النص <select id="hideSel"><option value="full">كامل</option><option value="first">أول حرف من كل كلمة</option><option value="all">مخفي (يظهر أثناء القراءة)</option></select></label>
-      </div>
+      <label class="opt" data-for="tardid tasmee">👁 نص الآيات <select id="hideSel"><option value="full">ظاهر كاملًا</option><option value="first">أول حرف من كل كلمة</option><option value="all">مخفي، ويظهر مع قراءتك</option></select></label>
       <button class="b big" id="goBtn">▶ ابدأ</button>
-      <div class="repbox" id="nqBox">
-        <label style="font-weight:700"><input type="checkbox" id="nqOn"> 🎯 المصحّح الدقيق: حروف وتشكيل (تجريبي)</label>
-        <div class="mut" id="nqInfo" style="margin-top:4px"></div>
-        <label id="nqSL" style="display:none;margin-top:4px">🔎 التدقيق في الحروف والحركات <select id="nqS"><option value="n">عادي: يوقفك عند الخطأ الواضح</option><option value="h">دقيق: يكشف أكثر، وقد يوقفك أحيانًا وأنت مصيب</option><option value="x">شديد: يوقفك عند أي شك</option></select></label>
-        <label id="tjLbl" style="display:none;margin-top:4px"><input type="checkbox" id="tjOn"> 📏 ملاحظات التجويد: المد والغنّة والقلقلة</label>
-        <label id="t2Lbl" style="display:none;margin-top:4px"><input type="checkbox" id="t2On"> 👂 تجويد أدق: يكشف القلقلة الناقصة والغنّة الناقصة أكثر</label>
-        <div class="mut" id="t2Info" style="display:none;margin-top:2px"></div>
+      <details class="pbx" id="nqBox" data-for="tardid tasmee"><summary><span class="ic">🎯</span><span class="tt">المصحّح الدقيق<small id="nqSt"></small></span><span class="st"></span></summary><div class="pbb">
+        <label style="font-weight:700"><input type="checkbox" id="nqOn"> كشف أخطاء الحروف والتشكيل (تجريبي)</label>
         <div class="prog" id="nqProg" style="display:none"><i style="width:0"></i></div>
-      </div>
+        <label id="nqSL" style="display:none;margin-top:8px">🔎 التدقيق في الحروف والحركات <select id="nqS"><option value="n">عادي: يوقفك عند الخطأ الواضح</option><option value="h">دقيق: يكشف أكثر، وقد يوقفك أحيانًا وأنت مصيب</option><option value="x">شديد: يوقفك عند أي شك</option></select></label>
+        <label id="tjLbl" style="display:none;margin-top:8px"><input type="checkbox" id="tjOn"> 📏 ملاحظات التجويد: المد والغنّة والقلقلة</label>
+        <label id="t2Lbl" style="display:none;margin-top:8px"><input type="checkbox" id="t2On"> 👂 المستمع الثاني: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر</label>
+        <div class="mut" id="t2Info" style="display:none;margin-top:2px"></div>
+        <div class="mut" id="nqInfo" style="margin-top:8px"></div>
+      </div></details>
+      <details class="pbx" id="optBox"><summary><span class="ic">⚙️</span><span class="tt">التكرار وخيارات أخرى<small id="optSt"></small></span><span class="st"></span></summary><div class="pbb">
+        <label class="opt" data-for="tardid listen">كرّر كل آية <select id="repAyah"></select></label>
+        <label class="opt" data-for="tardid tasmee listen">كرّر المقطع كله <select id="repAll"></select></label>
+        <label class="opt" data-for="tardid tasmee">🔊 عند الخطأ أسمِعني <select id="fixSel"><option value="word">الكلمة الصحيحة فقط</option><option value="ayah">الآية كاملة</option></select></label>
+        <div class="mut" style="margin-top:8px">يمكنك تغيير القارئ من الإعدادات.</div>
+      </div></details>
     </div>
     <div id="sessCtl" style="margin-top:10px;display:none">
       <div id="status"></div>
@@ -367,10 +362,9 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,b
         <button class="b alt" id="againBtn">🔁 إعادة الشيخ</button>
         <button class="b alt" id="skipBtn">تخطّي الكلمة</button>
         <button class="b alt" id="nextBtn">الآية التالية ⏭</button>
-        <span class="stat">✔ <b id="stOk">0</b></span><span class="stat">⚠ <b id="stRev">0</b></span><span class="stat">✖ <b id="stErr">0</b></span>
       </div>
+      <div class="stats"><span>✔ صحيح <b id="stOk">٠</b></span><span>⚠ راجِع <b id="stRev">٠</b></span><span>✖ خطأ <b id="stErr">٠</b></span></div>
     </div>
-    <div id="sessMsg" class="mut" style="margin-top:8px;font-weight:700;color:var(--g)"></div>
     <div id="tjBox" class="repbox" style="display:none"><b>📏 ملاحظات التجويد</b> <span class="mut">(تنبيه تقريبي، راجعه مع شيخك)</span><div id="tjList" style="margin-top:4px"></div></div>
     <div id="errBar"><div id="errMsg"></div><div class="corr" id="errCorr"></div>
       <div class="row"><button class="b alt" id="replayBtn">أعد الاستماع</button><button class="b alt" id="errOkB">✔ قراءتي صحيحة</button><button class="b alt" id="errSkip">تخطّي الكلمة</button></div></div>
@@ -1078,8 +1072,8 @@ $('#wirdPrompt').addEventListener('click',e=>{const b=e.target.closest('[data-w]
 // آخر ما اختاره المستخدم في صفحة الترديد والتسميع
 function openLast(){const l=store.get('lastSrc',{unit:'surah',from:1});$('#cUnit').value=l.unit;fillStart($('#cNum'),l.unit,l.from);openSource({...l,count:1,isWird:false},true);}
 fillStart($('#cNum'),'surah',1);
-$('#cUnit').onchange=()=>fillStart($('#cNum'),$('#cUnit').value,1);
-$('#openCustom').onclick=()=>{const l={unit:$('#cUnit').value,from:+$('#cNum').value};store.set('lastSrc',l);openSource({...l,count:1,isWird:false});};
+const pickOpen=()=>{const l={unit:$('#cUnit').value,from:+$('#cNum').value};store.set('lastSrc',l);openSource({...l,count:1,isWird:false},true);};
+$('#cUnit').onchange=()=>{fillStart($('#cNum'),$('#cUnit').value,1);pickOpen();};$('#cNum').onchange=pickOpen;
 async function fetchSrc(src){const ns=[];for(let x=0;x<src.count;x++){const n=src.from+x;if(n<=MAX[src.unit])ns.push(n);}
   // تقسيم الصفحات من المصحف المعروض نفسه (الـ API بيقسّم على طبعة أقدم في 25 صفحة)
   if(src.unit==='page'){const d=await pdLoad(),K=ns.flatMap(n=>d.p[n-1]),M={};const put=async n=>{if(n>0&&n<605)(await cached(`${API}/page/${n}/quran-uthmani`)).ayahs.forEach(a=>M[a.surah.number+':'+a.numberInSurah]={s:a.surah.number,a:a.numberInSurah,sname:a.surah.name,text:a.text});};
@@ -1106,9 +1100,9 @@ const IGN=new Set(['اعوذ','بالله','من','الشيطان','الرجيم
 let S=null,SRC=null,rec=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function setStatus(m){$('#status').textContent=m;$('#sessMsg').textContent=$('#sessCtl').style.display==='none'?m:'';}
-function setupShow(on){$('#setupBox').style.display=on?'':'none';$('#sessCtl').style.display=on?'none':'block';}
+function setupShow(on){$('#setupBox').style.display=on?'':'none';$('#sessCtl').style.display=on?'none':'block';$('#sessCard').classList.toggle('run',!on);}
 function updStats(){if(!S)return;S.ok=$$('#sessText .w.ok').length;S.rev=$$('#sessText .w.review').length;S.err=$$('#sessText .w.wasErr').length;
-  $('#stOk').textContent=S.ok;$('#stRev').textContent=S.rev;$('#stErr').textContent=S.err;}
+  $('#stOk').textContent=arNum(S.ok);$('#stRev').textContent=arNum(S.rev);$('#stErr').textContent=arNum(S.err);}
 function mark(i,cls){const el=document.getElementById('w'+i);if(!el)return;el.classList.remove('ok','review','err','skipped','cur');if(cls)el.classList.add(cls);if(cls==='err')el.classList.add('wasErr');updStats();}
 function clearMarks(from,to){for(let x=from;x<to;x++){const el=document.getElementById('w'+x);if(el)el.classList.remove('ok','review','err','skipped','cur');}}
 function setCur(){$$('.w.cur').forEach(x=>x.classList.remove('cur'));if(!S||S.i>=S.words.length)return;const el=document.getElementById('w'+S.i);
@@ -1119,7 +1113,7 @@ function wSee(el){const b=$('#errBar'),on=b.classList.contains('on'),r=el.getBou
 function hiAyah(k){$$('.ay.playing').forEach(x=>x.classList.remove('playing'));const el=$('#ay'+k);if(el){el.classList.add('playing');el.scrollIntoView({block:'center',behavior:'smooth'});}}
 
 async function openSource(src,still){
-  stopSession(true);S=null;SRC=src;tjShow();$('#sessCard').style.display='block';setupShow(true);$('#cmpBox').style.display='none';nqUI();
+  stopSession(true);S=null;SRC=src;tjShow();$('#sessCard').classList.toggle('wrd',!!src.isWird);if(src.isWird){$('#cUnit').value=src.unit;fillStart($('#cNum'),src.unit,src.from);}setupShow(true);$('#cmpBox').style.display='none';nqUI();
   $('#sessText').innerHTML='';$('#sessRange').textContent='';hideErr();$('#live').textContent='';
   $('#sessTitle').textContent=(src.isWird?'وردي: ':'')+rangeLabel(src.unit,src.from,src.count);
   setStatus('جارٍ التحميل…');if(!still)$('#sessCard').scrollIntoView({behavior:'smooth'});
@@ -1134,7 +1128,7 @@ async function openSource(src,still){
   S=T;$('#sessText').innerHTML=h;updStats();
   const f=ay[0],l=ay[ay.length-1];
   $('#sessRange').textContent=`من ${sn(f.sname)} آية ${arNum(f.a)} إلى ${sn(l.sname)} آية ${arNum(l.a)} — ${arNum(ay.length)} آية`;
-  const opts=T.ayahs.map((a,k)=>`<option value="${k}">${sn(a.sname).replace('سورة ','')} ${arNum(a.a)}</option>`).join('');
+  const one=f.s===l.s,opts=T.ayahs.map((a,k)=>`<option value="${k}">${one?'':sn(a.sname).replace('سورة ','')+' '}${arNum(a.a)}</option>`).join('');
   $('#rFrom').innerHTML=opts;$('#rTo').innerHTML=opts;$('#rFrom').value=0;$('#rTo').value=T.ayahs.length-1;$('#repInfo').textContent='';
   setStatus('');}
 const nums=(n,sel)=>Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1===1?'مرة واحدة':i+1===2?'مرتان':arNum(i+1)+' مرات'}</option>`).join('');
@@ -1159,16 +1153,23 @@ function startMode(mode){if(Z.on)zStop();
   S.taj=new Map();S.dbt=new Set();tjShow(); // dbt: كلمات أوقفنا القارئ عندها بالشك مرة، فلا نوقفه عندها مرة ثانية إلا لخطأ واضح
   Object.assign(SRF,{n:0,q:0,t:0,er:''});$('#micHelp').style.display='none';
   updStats();hideErr();setRep();setupShow(false);
-  $('#againBtn').style.display=mode==='tardid'?'':'none';
+  {const a=S.ayahs[kF],b=S.ayahs[kT],n=x=>sn(x.sname).replace('سورة ','');$('#sessTitle').textContent=MODEN[mode]+': '+(a.s===b.s?`${sn(a.sname)}، ${kF===kT?'الآية '+arNum(a.a):`الآيات من ${arNum(a.a)} إلى ${arNum(b.a)}`}`:`من ${n(a)} ${arNum(a.a)} إلى ${n(b)} ${arNum(b.a)}`);}
+  window.scrollTo({top:0});
+  $('#againBtn').style.display=mode==='tardid'?'':'none';$('.stats').style.display=mode==='tasmee'||mode==='tardid'?'':'none';
   $('#skipBtn').style.display=mode==='tasmee'?'':'none';$('#nextBtn').style.display=(mode==='tasmee'||mode==='compare')?'none':'';$('#cmpBox').style.display=mode==='compare'?'':'none';
   if(mode==='tasmee'){setStatus('🎙 ابدأ القراءة من الآية المحددة… (الاستعاذة والبسملة مسموحة)');setCur();startRec();}
   else if(mode==='listen')runListen();else if(mode==='compare')cmpGo(S.kF);else runTardid();}
 const selMode=()=>store.get('mode','tardid');
-const modeUI=()=>$$('#modes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===selMode()));
+const MODEN={tardid:'ترديد',tasmee:'تسميع',listen:'استماع',compare:'مقارنة'};
+// يُظهر لكل طريقة خياراتها فقط، ويكتب المختار في عنوان الصندوق المغلق
+function optUI(){const m=selMode(),p=[],T=s=>$(s).selectedOptions[0].textContent;$$('#setupBox [data-for]').forEach(x=>x.style.display=x.dataset.for.split(' ').includes(m)?'':'none');$('#optBox').style.display=m==='compare'?'none':'';
+  if(m==='tardid'||m==='listen')p.push('كل آية: '+T('#repAyah'));p.push('المقطع: '+T('#repAll'));$('#optSt').textContent=p.join('، ');$('#goBtn').textContent={tardid:'▶ ابدأ الترديد',tasmee:'▶ ابدأ التسميع',listen:'▶ ابدأ الاستماع',compare:'▶ ابدأ المقارنة'}[m];}
+const modeUI=()=>{$$('#modes [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===selMode()));optUI();};
+$('#optBox').addEventListener('change',optUI);
 $$('#modes [data-mode]').forEach(b=>b.onclick=()=>{store.set('mode',b.dataset.mode);modeUI();});modeUI();
 // أول مرة: التصحيح العادي كلمات فقط، فنعرض المصحّح الدقيق لأنه وحده يكشف الحروف والحركات
 $('#goBtn').onclick=()=>{const m=selMode();if((m==='tasmee'||m==='tardid')&&!nqReady()&&store.get('nq',null)===null&&S){
-    if(confirm('هل تريد أن يكشف التطبيق أخطاء الحروف والحركات أيضًا؟\n\nيحتاج ذلك إلى تحميل المصحّح الدقيق مرة واحدة (٧٣ ميجابايت، والأفضل عبر الواي فاي).\n\n«إلغاء» يعني تصحيح الكلمات فقط، ويمكنك تفعيله لاحقًا.')){store.set('nq',true);nqUI();nqLoad().then(ok=>toast(ok?'اكتمل تجهيز المصحّح الدقيق. اضغط «ابدأ».':'تعذّر التحميل',4000));$('#nqBox').scrollIntoView({block:'center',behavior:'smooth'});return;}store.set('nq',false);}
+    if(confirm('هل تريد أن يكشف التطبيق أخطاء الحروف والحركات أيضًا؟\n\nيحتاج ذلك إلى تحميل المصحّح الدقيق مرة واحدة (٩٦ ميجابايت، والأفضل عبر الواي فاي).\n\n«إلغاء» يعني تصحيح الكلمات فقط، ويمكنك تفعيله لاحقًا.')){store.set('nq',true);store.set('t2',true);nqUI();nqLoad().then(ok=>toast(ok?'اكتمل تجهيز المصحّح الدقيق. اضغط «ابدأ».':'تعذّر التحميل',4000));$('#nqBox').open=true;$('#nqBox').scrollIntoView({block:'center',behavior:'smooth'});return;}store.set('nq',false);}
   if((m==='tasmee'||m==='tardid')&&store.get('nq',false)&&!nqReady()){toast('المصحّح الدقيق ما زال يُجهَّز، انتظر قليلًا ثم اضغط «ابدأ»',4000);nqLoad();return;}
   startMode(m);};
 $('#fixSel').value=store.get('fixSnd','word');$('#fixSel').onchange=e=>store.set('fixSnd',e.target.value);
@@ -1178,6 +1179,7 @@ $('#nqS').onchange=e=>{store.set('nqS',e.target.value);store.set('nqAdj',0);};
 const nqReady=()=>store.get('nq',false)&&typeof PH!=='undefined'&&!!PH.sess;
 const NQ_TXT='يتتبّع الحروف والحركات نفسها، لا الكلمات فقط، ويعمل على جهازك من دون إنترنت بعد التحميل، ولا يخرج صوتك من الجهاز. ويعطي ملاحظات تقريبية على المد المتصل واللازم والغنّة والقلقلة، ولا يفحص بقية أحكام التجويد.';
 function nqUI(msg){$('#nqOn').checked=store.get('nq',false);const on=store.get('nq',false);$('#tjOn').checked=store.get('tj',true);$('#tjLbl').style.display=$('#nqSL').style.display=on?'block':'none';$('#nqS').value=store.get('nqS','h');t2UI();
+  $('#nqSt').textContent=msg||(nqReady()?'✔ يعمل: يكشف أخطاء الحروف والتشكيل':on?'جارٍ التجهيز…':'متوقف: يصحّح الكلمات فقط، لا التشكيل');
   $('#nqInfo').innerHTML=msg||(nqReady()?'✔ يعمل. '+NQ_TXT+'<br>⚠ نموذج ذكاء اصطناعي وقد يخطئ: للمساعدة فقط، وليس بديلًا عن شيخ مُتقِن. وما لا يتأكد منه يميّزه بالبرتقالي.'
     :on?'جارٍ التجهيز…':NQ_TXT+' يحتاج إلى تحميل ٧٣ ميجابايت مرة واحدة.<br>⚠ من دونه يصحّح التطبيق الكلمات فقط، لا التشكيل.');}
 async function nqLoad(){const pr=$('#nqProg'),bar=pr.querySelector('i');
@@ -1187,24 +1189,28 @@ async function nqLoad(){const pr=$('#nqProg'),bar=pr.querySelector('i');
 $('#nqOn').onchange=e=>{store.set('nq',e.target.checked);nqUI();if(e.target.checked)nqLoad();else stopRec();};
 $('#tjOn').onchange=e=>{store.set('tj',e.target.checked);t2UI();};
 // مستمع التجويد: نموذج ثانٍ (٢٣ ميجابايت) يُحمَّل بطلب المستخدم فقط
-function t2UI(msg){const show=store.get('nq',false)&&store.get('tj',true),on=store.get('t2',false);$('#t2On').checked=on;$('#t2Lbl').style.display=show?'block':'none';$('#t2Info').style.display=show?'':'none';
-  $('#t2Info').textContent=msg||(!on?'يحتاج إلى تحميل ٢٣ ميجابايت مرة واحدة.':typeof T2!=='undefined'&&T2.ok?'✔ يعمل. ملاحظاته تقريبية، ولا تغني عن شيخ مُتقِن.':'جارٍ التجهيز…');}
+function t2UI(msg){const show=store.get('nq',false),on=store.get('t2',false);$('#t2On').checked=on;$('#t2Lbl').style.display=show?'block':'none';$('#t2Info').style.display=show?'':'none';
+  $('#t2Info').textContent=msg||(!on?'يحتاج إلى تحميل ٢٣ ميجابايت مرة واحدة.':typeof T2!=='undefined'&&T2.ok?'✔ يعمل. يراجع قراءتك مع المصحّح بعد كل وقفة. ملاحظاته تقريبية، ولا تغني عن شيخ مُتقِن.':'جارٍ التجهيز…');}
 async function t2Go(){if(!store.get('t2',false)||!nqReady())return;try{await t2Load(f=>t2UI(`جارٍ التحميل (٢٣ ميجابايت، مرة واحدة)… ${arNum(Math.round(f*100))}٪`));t2UI();}
-  catch(e){t2UI('تعذّر تشغيل «تجويد أدق» الآن. تأكد من الإنترنت، ثم أعد تفعيله. ملاحظات التجويد المعتادة ما زالت تعمل.');}}
+  catch(e){t2UI('تعذّر تشغيل المستمع الثاني الآن. تأكد من الإنترنت، ثم أعد تفعيله. المصحّح الدقيق ما زال يعمل.');}}
 $('#t2On').onchange=e=>{store.set('t2',e.target.checked);t2UI();if(e.target.checked){if(nqReady())t2Go();else nqLoad();}};
 if(store.get('nq',false))setTimeout(nqLoad,1500);
+const t2On=()=>store.get('t2',false)&&typeof T2!=='undefined'&&T2.ok;
+// كل مقطع يسمعه المستمع الثاني مرة واحدة، للحروف وللتجويد معًا
+const t2Seg=H=>H.seg.t2p||(H.seg.t2p=t2Hear(H.seg,H[0].t));
 // ملاحظات التجويد لمقطع سمعه المصحّح. ks: الكلمات التي قُرئت فيه. لا توقف القراءة، ولو أعاد الكلمة صحيحة تختفي الملاحظة
 function tjNote(ks,H,rows){if(!TJR||!store.get('tj',true))return;const a=S.words[ks[0]].ay,b=S.words[ks[ks.length-1]].ay,L=[];for(let k=a;k<=b;k++){const y=S.ayahs[k];L.push({s:y.s,a:y.a,w0:y.start,n:y.end-y.start});}
   const F=tjCheck(L,rows,H[0].t);if(!F)return;const M=S.taj||(S.taj=new Map()),seen=new Set(ks);F.forEach(f=>{if(seen.has(f.w))M.set(f.w+f.k+f.i,f);});tjShow();
   // المستمع الثاني يضيف ما سمعه بعد لحظات، ويزيل ملاحظته هو فقط إذا أعاد القارئ الموضع صحيحًا
-  if(store.get('t2',false)&&typeof T2!=='undefined'&&T2.ok){const s0=S;t2Hear(H.seg,H[0].t).then(h=>{if(!h||S!==s0||S.taj!==M)return;t2Check(L,h).forEach(f=>{if(!seen.has(f.w))return;const k=f.w+f.k+f.i,e=M.get(k);if(f.bad)M.set(k,f);else if(e&&e.h2)M.delete(k);});tjShow();}).catch(()=>{});}}
+  if(store.get('t2',false)&&typeof T2!=='undefined'&&T2.ok){const s0=S;t2Seg(H).then(h=>{if(!h||S!==s0||S.taj!==M)return;t2Check(L,h).forEach(f=>{if(!seen.has(f.w))return;const k=f.w+f.k+f.i,e=M.get(k);if(f.bad)M.set(k,f);else if(e&&e.h2)M.delete(k);});tjShow();}).catch(()=>{});}}
 function tjShow(){const M=S&&S.taj?[...S.taj.values()].filter(f=>f.bad).sort((x,y)=>x.w-y.w):[];$$('#sessText .w.tj').forEach(x=>x.classList.remove('tj'));$('#tjBox').style.display=M.length?'':'none';
   $('#tjList').innerHTML=M.map(f=>{const el=document.getElementById('w'+f.w);if(el)el.classList.add('tj');const y=S.ayahs[S.words[f.w].ay];return `<div class="tjn">«<b>${esc(S.words[f.w].t)}</b>» <span class="mut">(آية ${arNum(y.a)})</span>: ${esc(tjText(f))}.</div>`;}).join('');}
 // النطق المتوقّع لمقطع من كلمات الورد [from,to)
 function nqExpect(from,to){const E=[];let k=from;while(k<to){const ay=S.ayahs[S.words[k].ay],e=Math.min(to,ay.end);
     expectUnits(S.words.slice(ay.start,ay.end).map(w=>phStrip(w.t)),ay.s,ay.a).forEach(u=>{const w=u.w+ay.start;if(w>=k&&w<e)E.push({...u,w});});k=e;}return E;}
 // حد الإيقاف: احتمال الخطأ الذي يقف عنده التطبيق. الأرقام من القياس على متعلّمين ومشايخ
-const NQ_THR={n:.6,h:.4,x:.3},nqThr=()=>Math.max(NQ_THR[store.get("nqS","h")]||.4,Math.min(.6,(NQ_THR[store.get("nqS","h")]||.4)+store.get('nqAdj',0))); // nqAdj: يزيد كلما قال القارئ «قراءتي صحيحة»، ولا يتجاوز مستوى «عادي»
+// ومع المستمع الثاني يكفي حدّ أهدأ في مستوى «دقيق»: يمسك أكثر، ويوقف القارئ المصيب أقل
+const NQ_THR={n:.6,h:.4,x:.3},nqBase=()=>{const q=store.get("nqS","h");return q==='h'&&t2On()?.5:NQ_THR[q]||.4;},nqThr=()=>Math.max(nqBase(),Math.min(.6,nqBase()+store.get('nqAdj',0))); // nqAdj: يزيد كلما قال القارئ «قراءتي صحيحة»، ولا يتجاوز مستوى «عادي»
 // أثناء القراءة نفسها: يوقف القارئ بعد الخطأ بكلمة أو كلمتين، ولا ينتظر السكوت
 function nqPart(seg,rows=seg.rows){const td=S.mode==='tardid';if(td&&(S.waitAyah==null||!S.waitRes))return;
   if(!seg.live){seg.w0=S.i;seg.live=new NqLive({seen:w=>S.dbt.has(w),voiced:(a,b)=>segVoiced(seg,a,b),w:S.i,lo:td?S.ayahs[S.waitAyah].start:S.rStart,hi:td?S.ayahs[S.waitAyah].end:S.rEnd,exp:nqExpect,thr:nqThr(),head:w=>{const y=S.ayahs[S.words[Math.min(w,S.words.length-1)].ay];return w===y.start?{fat:y.s===1&&y.a===1}:null;}});}
@@ -1234,7 +1240,16 @@ function nqHeard(H){const rows=H.rows,H0=H,sg=H.seg,lv=sg&&sg.live;if(H.length<2
   while(ks.length&&R.words[ks[ks.length-1]].v==='skipped')ks.pop();
   if(ks.length)try{const l=ks[ks.length-1],a=lv&&lv.t0>=0?Math.min(sg.w0,ks[0]):ks[0];tjNote(a===ks[0]?ks:Array.from({length:l-a+1},(_,i)=>a+i),H0,rows);}catch(e){}
   if(ks.length&&E[R.end]&&E[R.end].w===ks[ks.length-1]&&E[R.end-1]&&E[R.end-1].w===E[R.end].w&&E.slice(R.end).filter(u=>u.w===E[R.end].w&&!u.opt).length>1)ks.pop();
-  let bad=null;
+  // رأي المستمع الثاني يصل بعد لحظة. إن لم يتقدّم القارئ أوقفناه عند الخطأ، وإلا علّمنا الكلمة بالأحمر من غير مقاطعة
+  let bad=null,endI=-1,p2=null;const s0=S,wa=S.waitAyah,a2=ks.length?(lv&&lv.t0>=0?Math.min(sg.w0,ks[0]):ks[0]):0,l2=ks.length?ks[ks.length-1]:-1;
+  const second=fs=>{if(S!==s0||S.stopped||(td&&S.waitAyah!==wa))return false;let hit=false;
+    for(const {w,is} of fs){const el=document.getElementById('w'+w);if(w<a2||w>l2||S.dbt.has(w)||!el||/\b(err|wasErr|skipped)\b/.test(el.className))continue;el.title=issueText(is);
+      if(td){mark(w,'err');S.bad=S.bad||{w,r:{v:'review',is}};hit=true;continue;}
+      if(S.busy){mark(w,'review');continue;}
+      if(S.i===endI){S.i=w;reportErr(w,'doubt',null,issueText(is));return true;}
+      mark(w,'err');S.dbt.add(w);toast(`راجِع «${S.words[w].t}»: ${issueText(is)}`,5000);}return hit;};
+  if(ks.length&&sg&&t2On()){const y=S.ayahs[S.words[a2].ay],X=nqExpect(a2,Math.min(hi,l2+3));p2=Promise.race([t2Seg(H0).then(h=>h?t2Words(X,h,y.s===1&&y.a===1):[]),sleep(5000).then(()=>[])]).catch(()=>[]);}
+  const last=done=>{if(!p2)return done();S.busy=true;setStatus('… لحظة، تجري المراجعة الأخيرة');p2.then(fs=>{if(S!==s0||S.stopped||!S.busy||(td&&S.waitAyah!==wa))return;S.busy=false;if(!second(fs)||td)done();});};
   const thr=nqThr();
   for(const w of ks){const r=R.words[w];if(w<S.i&&r.v!=='ok')continue;
     if(r.v!=='ok'&&sg&&(r.v==='skipped'||r.v==='wrong'||(r.is&&r.is.k==='del'))&&dropGap(R.P,E,H,w,(a,b)=>segVoiced(sg,a,b),lv?lv.pt:-1)){mark(w,'review');if(w>=S.i)S.i=w+1;continue;}
@@ -1242,10 +1257,10 @@ function nqHeard(H){const rows=H.rows,H0=H,sg=H.seg,lv=sg&&sg.live;if(H.length<2
     if(r.v==='ok'||r.v==='review'){mark(w,r.v);if(r.v==='review'&&r.is){const el=document.getElementById('w'+w);if(el)el.title=issueText(r.is);}if(w>=S.i)S.i=w+1;continue;}
     if(td){mark(w,'err');bad=bad||{w,r};if(w>=S.i)S.i=w+1;continue;}
     S.i=w;return reportErr(w,r.v==='skipped'?'skip':'wrong',null,r.v==='err'?issueText(r.is):'');}
-  setCur();
-  if(td){S.bad=S.bad||bad;if(S.i>=hi&&S.waitRes)S.bad?tardidErr(S.bad.w,S.bad.r.v==='skipped'?'skip':S.bad.r.v==='review'?'doubt':'wrong',null,S.bad.r.v==='wrong'?'':issueText(S.bad.r.is)):S.waitRes('done');
+  setCur();endI=S.i;if(p2&&S.i<(td?hi:S.rEnd))p2.then(second);
+  if(td){S.bad=S.bad||bad;if(S.i>=hi&&S.waitRes)last(()=>S.waitRes&&(S.bad?tardidErr(S.bad.w,S.bad.r.v==='skipped'?'skip':S.bad.r.v==='review'?'doubt':'wrong',null,S.bad.r.v==='wrong'?'':issueText(S.bad.r.is)):S.waitRes('done')));
     else if(S.bad)setStatus('🎙 أكمل الآية إلى آخرها…');return;}
-  if(S.i>=S.rEnd)roundDone();}
+  if(S.i>=S.rEnd)last(roundDone);}
 $('#againBtn').onclick=()=>{if(S&&!S.stopped&&S.waitRes)S.waitRes('again');};
 
 // القارئ قال «صدق الله العظيم» أو «قف» وقت التسميع: الجلسة تقف
@@ -1379,10 +1394,10 @@ async function runTardid(){const s0=S;const alive=()=>S===s0&&!s0.stopped;const 
 $('#nextBtn').onclick=()=>{if(!S||S.stopped)return;if(S.mode==='tardid'){if(S.waitRes)S.waitRes('next');else stopAudio();}else if(S.mode==='listen'){S.skipNext=true;stopAudio();}};
 
 function finish(){const s=S;updStats();stopRec();stopAudio();hideErr();$$('.w.cur').forEach(x=>x.classList.remove('cur'));
-  let msg=s.mode==='listen'?'انتهى الاستماع ✔':`انتهى ✔ — صحيح: ${s.ok}، للمراجعة: ${s.rev}، أخطاء: ${s.err}`;
+  let msg=s.mode==='listen'?'انتهى الاستماع ✔':`انتهى ✔ — صحيح: ${arNum(s.ok)}، للمراجعة: ${arNum(s.rev)}، أخطاء: ${arNum(s.err)}`;
   $('#repInfo').textContent='';if(SRC&&SRC.isWird&&s.mode!=='listen'&&s.kF===0&&s.kT===s.ayahs.length-1){const w=getWird();store.set('wird',{...w,doneDate:today()});wardSync();msg+=' — تم تسجيل ورد اليوم.';renderWirdPrompt();if(s.mode==='tasmee')markHifzToday();}
   const tn=$$("#tjList .tjn").length;if(tn)msg+=`، ملاحظات التجويد: ${arNum(tn)}`;
-  s.stopped=true;setupShow(true);setStatus(msg);if(tn)setTimeout(()=>$("#tjBox").scrollIntoView({block:"center"}),150);}
+  s.stopped=true;setupShow(true);setStatus(msg);window.scrollTo({top:0});if(tn)setTimeout(()=>$("#tjBox").scrollIntoView({block:"center"}),150);}
 function stopSession(silent){if(S){S.stopped=true;S.busy=false;clearTimeout(S.judgeT);if(S.waitRes){const r=S.waitRes;S.waitRes=null;r('stop');}}stopRec();stopAudio();hideErr();if(!silent){setupShow(true);$('#cmpBox').style.display='none';setStatus('تم الإيقاف.');}}
 $('#stopBtn').onclick=()=>stopSession(false);
 
@@ -2615,7 +2630,7 @@ $('#mcSet').onclick=mcOpen;$('#micHelp').onclick=mcOpen;if(/[?&]mic\b/.test(loca
 
 /* ===== رسالة التحديث =====
    تظهر مرة واحدة لكل إصدار. لإضافة تحديث: زِد UPV واكتب UPN */
-const UPV=31,UPN=['خيار جديد «تجويد أدق» مع المصحّح الدقيق: يكشف القلقلة الناقصة والغنّة الناقصة أكثر من قبل','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
+const UPV=32,UPN=['صفحة «الترديد والتسميع» بترتيب جديد أوضح: ماذا تقرأ؟ ثم كيف تقرأ؟ ثم ابدأ','«المستمع الثاني» مع المصحّح الدقيق: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر من قبل. فعّله من صندوق المصحّح الدقيق','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
 function upAsk(){return store.get('fj',null)===null&&store.get('fjNo',0)<Date.now();}
 function upShow(){if(/[?&](sheikh|stats|install|wird|rec|mic)\b/.test(location.search)||S&&!S.stopped)return;
   if(UPNEW){store.set('updSeen',UPV);store.set('fjNo',Date.now()+864e5);return;} // مستخدم جديد: لا أخبار، ونسأله عن المنبّه في يوم آخر
