@@ -20,8 +20,8 @@ header{color:#fff;position:sticky;top:0;z-index:20;pointer-events:none}header>*{
 header h1{margin:0;padding:4px 12px 0;font-size:17px;line-height:30px;background:var(--g);position:relative;z-index:2}header h1 .lg{width:30px;height:30px;vertical-align:middle;margin-left:7px}header .hdbtn{z-index:3}
 nav{pointer-events:none!important}nav>div{display:flex;background:var(--g);pointer-events:auto}
 nav .n1{position:relative;z-index:2;gap:2px;padding:3px 4px 5px;justify-content:space-between}.n1 button{flex:1 1 auto;font-size:14px!important;font-weight:700!important;padding:5px 4px!important;background:#ffffff1c!important;color:#fff!important}
-nav .n2{display:grid!important;grid-template-columns:repeat(5,1fr);gap:2px 3px;padding:1px 4px 6px;box-shadow:0 2px 6px #0003;transition:transform .2s,opacity .2s,visibility .2s}
-body.hdmin .n2{transform:translateY(-100%);opacity:0;visibility:hidden}body.hdmin .n1{box-shadow:0 2px 6px #0003}@media(max-width:369px){.n1 button{font-size:12px!important;padding:5px 2px!important}nav .n2 button{font-size:11px}}@media(min-width:800px){nav .n2{grid-template-columns:repeat(10,1fr)}}
+nav .n2{display:grid!important;grid-template-columns:repeat(6,1fr);gap:2px 3px;padding:1px 4px 6px;box-shadow:0 2px 6px #0003;transition:transform .2s,opacity .2s,visibility .2s}
+body.hdmin .n2{transform:translateY(-100%);opacity:0;visibility:hidden}body.hdmin .n1{box-shadow:0 2px 6px #0003}@media(max-width:369px){.n1 button{font-size:12px!important;padding:5px 2px!important}nav .n2 button{font-size:11px}}@media(min-width:800px){nav .n2{grid-template-columns:repeat(11,1fr)}}
 nav button{background:transparent;color:#d8efe2;border:0;padding:3px 2px;border-radius:14px;font:600 12.5px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
 nav button.on{background:#fff!important;color:var(--g)!important}
 main{max-width:900px;margin:0 auto;padding:12px}
@@ -80,6 +80,7 @@ body.focus header nav,body.focus #mushaf>.card:first-child{display:none}
 .stp{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--g);margin:14px 0 6px}.stp:first-child{margin-top:0}.stp i{width:24px;height:24px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 14px Cairo,sans-serif}body.dark .stp{color:#8fd3ab}
 .two #cUnit{flex:0 0 auto}.two #cNum{flex:1;min-width:0}.frt{margin-top:6px;flex-wrap:nowrap}.frt label{flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}.frt select{flex:1;min-width:0}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.opt select{min-width:0;max-width:62%}#setupBox .pbx{margin:8px 0 0}.pbb{padding:0 12px 12px}.pbb select{max-width:100%}
+#amList .now{outline:2px solid var(--g);border-radius:10px}#sessLs .b{margin:4px 0 4px 6px}#sessLs:not(:empty){margin:0 0 12px}
 #sessTitle,#sessRange{display:none}.run #sessTitle,.wrd #sessTitle{display:block;color:var(--g)}body.dark #sessTitle{color:#8fd3ab}#sessMsg{font-weight:700;color:var(--g)}#sessMsg:not(:empty){background:#e6f4ea;border-radius:10px;padding:8px 12px;margin:6px 0 10px}body.dark #sessMsg:not(:empty){background:#1f3a2a;color:#c9efd6}
 .stats{display:flex;justify-content:space-between;gap:6px;margin-top:8px;font-size:14px;color:var(--mut)}.stats b{color:var(--ink);font-size:16px}#sessCtl button.b{flex:1 1 auto}#sessText{margin-top:12px}
 .big{width:100%;font-size:19px!important;padding:12px!important;margin-top:12px}
@@ -261,7 +262,7 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,b
   <button class="hdbtn" id="darkBtn" title="الوضع الليلي">🌙</button><button class="hdbtn" id="focusBtn" title="وضع التركيز" style="left:54px">⛶</button><button class="hdbtn" id="voxBtn" title="شغّل بصوتك" style="left:98px">🎤</button><button class="hdbtn" id="inBtn" title="تثبيت التطبيق" style="left:142px;display:none;width:auto;padding:0 9px;font:700 13px Cairo,sans-serif">📲 ثبّت</button>
   <nav id="nav">
     <div class="n1"><button data-s="mushaf" class="on">المصحف</button><button data-s="listen">الاستماع</button><button data-s="wird">الترديد والتسميع</button><button data-s="adhkar">الأذكار</button><button data-s="hadith">الأحاديث</button></div>
-    <div class="n2"><button data-s="plan">خطتي</button><button data-s="stories">القصص</button><button data-s="quiz">اختبر نفسك</button><button data-s="radio">الإذاعة</button><button data-s="search">البحث</button><button data-s="cal">التقويم</button><button data-s="qibla">القبلة</button><button data-s="times">المواقيت</button><button data-s="zakat">الزكاة</button><button data-s="settings">الإعدادات</button></div>
+    <div class="n2"><button data-s="plan">خطتي</button><button data-s="amer">التجويد</button><button data-s="stories">القصص</button><button data-s="quiz">اختبر نفسك</button><button data-s="radio">الإذاعة</button><button data-s="search">البحث</button><button data-s="cal">التقويم</button><button data-s="qibla">القبلة</button><button data-s="times">المواقيت</button><button data-s="zakat">الزكاة</button><button data-s="settings">الإعدادات</button></div>
   </nav>
 </header>
 <main>
@@ -323,6 +324,7 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,b
   <div class="card" id="sessCard">
     <b id="sessTitle"></b><div class="mut" id="sessRange"></div>
     <div id="sessMsg"></div>
+    <div id="sessLs"></div>
     <div id="setupBox">
       <div class="stp"><i>١</i>ماذا تقرأ؟</div>
       <div class="row two"><select id="cUnit" aria-label="نوع المقطع"><option value="surah">سورة</option><option value="rub">ربع</option><option value="page">صفحة</option></select><select id="cNum" aria-label="السورة أو الربع أو الصفحة"></select></div>
@@ -485,6 +487,20 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,b
 </section>
 
 <!-- القصص -->
+<section id="amer">
+  <div class="card">
+    <b style="font-size:17px">🎓 دروس الشيخ أحمد عامر رحمه الله</b>
+    <div class="mut" style="margin-top:4px">يعلّمك الشيخ أحكام التلاوة آيةً آية في برنامج «اقرأ كتابك». توفي يوم الجمعة ٢٥ ديسمبر ٢٠٢٦. اللهم اغفر له وارحمه، واجعل ما علّمه في ميزان حسناته.</div>
+    <div class="row" style="margin-top:10px"><select id="amS" aria-label="السورة" style="flex:1;min-width:150px"></select><label>الآية <select id="amA" aria-label="الآية"></select></label></div>
+    <div id="amBack"></div>
+    <div id="amMsg" style="margin-top:8px;font-weight:700"></div>
+    <div id="amBox" style="margin-top:8px"></div>
+    <div id="amList" style="margin-top:8px"></div>
+    <div id="amLast"></div>
+    <div class="mut" style="margin-top:10px;font-size:12px">الدروس من <a href="https://www.youtube.com/@ahmedamer-4373" target="_blank" rel="noopener" style="color:inherit">قناة «الشيخ أحمد عامر» على يوتيوب</a>، وتُعرض هنا بمشغّل يوتيوب نفسه. وُزّعت على الآيات بحسب عناوينها في القناة. يتخطى التطبيق موسيقى المقدمة والختام، وقد تظهر إعلانات من يوتيوب. يلزم الاتصال بالإنترنت، وقد يعرض يوتيوب إعلانات. ولا صلة للشيخ رحمه الله ولا للقناة بإعداد هذا التطبيق.</div>
+  </div>
+</section>
+
 <section id="stories">
   <div class="card row" id="stTabs" style="justify-content:center;padding:10px">
     <button class="b" data-v="anb">🕌 قصص الأنبياء</button><button class="b alt" data-v="sah">⭐ قصص الصحابة</button>
@@ -757,7 +773,7 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,b
   <p id="pTafsir"></p>
   <div class="row" style="margin-bottom:8px"><button class="b alt" id="mkRead">📌 قرأت إلى هنا</button><button class="b alt" id="mkHifz">✅ حفظت إلى هنا</button><button class="b alt" id="mkBook">🔖 علامة</button><button class="b alt" id="mkNote">📝 ملاحظة</button></div>
   <div id="pNote" class="mut" style="margin-bottom:8px"></div>
-  <div class="row"><button class="b" id="pPlay">▶ هذه الآية فقط</button><button class="b" id="pFromHere">▶ استمع من هنا وتابع</button><button class="b alt" id="pClose">إغلاق</button></div></div>
+  <div class="row"><button class="b" id="pPlay">▶ هذه الآية فقط</button><button class="b" id="pFromHere">▶ استمع من هنا وتابع</button><button class="b alt" id="pLesson">🎓 درس التجويد في هذه الآية</button><button class="b alt" id="pClose">إغلاق</button></div></div>
 <div id="pbar">
   <div id="pbTitle"></div>
   <div class="row" style="gap:6px"><span id="pT1" style="font-size:12px">0:00</span><input type="range" id="pSeek" min="0" max="1000" value="0" style="flex:1"><span id="pT2" style="font-size:12px">0:00</span></div>
@@ -864,7 +880,7 @@ function showTab(id,keepScroll){posSave();nsStop();if(id==='adhkar')nsView('main
   $('#panel').classList.remove('on');
   document.body.classList.toggle('onmushaf',id==='mushaf');hdHold();hdMin(false);if(id!=='mushaf')toggleScroll(false);
   if(id==='wird'&&!S&&!SRC&&!keepScroll)openLast();$('#phBar').classList.remove('on');if(id==='plan')renderWirdPrompt();if(id==='times')autoTimes();if(id==='zakat')zkInit();if(id==='rec')recInit();
-  if(id==='listen')listenInit();if(id==='adhkar')adhkarInit();if(id==='radio')radioInit();if(id==='stories')stInit();if(id==='hadith')hdInit();if(id==='quiz')quizInit();if(id==='search')setTimeout(()=>$('#sQ').focus(),100);if(id==='plan')planRender();if(id==='cal')calRender();if(!keepScroll&&!(id==='mushaf'&&posRestore()))window.scrollTo(0,0);}
+  if(id==='listen')listenInit();if(id==='adhkar')adhkarInit();if(id==='radio')radioInit();if(id==='stories')stInit();if(id==='amer')amInit();if(id==='hadith')hdInit();if(id==='quiz')quizInit();if(id==='search')setTimeout(()=>$('#sQ').focus(),100);if(id==='plan')planRender();if(id==='cal')calRender();if(!keepScroll&&!(id==='mushaf'&&posRestore()))window.scrollTo(0,0);}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.s);});
 
 /* ===== المصحف ===== */
@@ -917,7 +933,7 @@ $('#mushafText').addEventListener('click',e=>{if($('#panel').classList.contains(
   clearCls('sel');ayEls(s,a).forEach(x=>x.classList.add('sel'));
   $('#pTitle').textContent=`${surahName(s)} — الآية ${arNum(a)}`;
   PK={s,a};showTafsir();renderPNote();$('#panel').classList.add('on');
-  $('#pPlay').onclick=()=>playAyah(s,a);$('#pFromHere').onclick=()=>{$('#panel').classList.remove('on');pStart(s,a,true);};});
+  $('#pLesson').onclick=()=>{closePanel();amOpen(s,a,'mushaf');};$('#pPlay').onclick=()=>playAyah(s,a);$('#pFromHere').onclick=()=>{$('#panel').classList.remove('on');pStart(s,a,true);};});
 $('#pClose').onclick=$('#pX').onclick=closePanel;
 
 
@@ -1100,7 +1116,11 @@ const IGN=new Set(['اعوذ','بالله','من','الشيطان','الرجيم
 let S=null,SRC=null,rec=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function setStatus(m){$('#status').textContent=m;$('#sessMsg').textContent=$('#sessCtl').style.display==='none'?m:'';}
-function setupShow(on){$('#setupBox').style.display=on?'':'none';$('#sessCtl').style.display=on?'none':'block';$('#sessCard').classList.toggle('run',!on);}
+function setupShow(on){$('#setupBox').style.display=on?'':'none';$('#sessCtl').style.display=on?'none':'block';$('#sessCard').classList.toggle('run',!on);lsDraw(on);}
+// بعد الجلسة: دروس الآيات التي فيها خطأ (لا نعرضها أثناء القراءة حتى لا تنقطع)
+function lsDraw(on){const L=[];if(on&&S&&S.words&&(S.mode==='tasmee'||S.mode==='tardid'))S.words.forEach((w,i)=>{const e=document.getElementById('w'+i),y=S.ayahs[w.ay];if(e&&e.classList.contains('wasErr')&&!L.includes(y))L.push(y);});
+  $('#sessLs').innerHTML=L.length?`<div class="mut">🎓 تعلّم تلاوة الآيات التي أخطأت فيها مع الشيخ أحمد عامر رحمه الله:</div>`+L.slice(0,6).map(y=>`<button class="b alt" data-ls="${y.s}:${y.a}">${esc(surahName(y.s))}، الآية ${arNum(y.a)}</button>`).join(''):'';if(L.length)window.scrollTo(0,0);}
+$('#sessLs').addEventListener('click',e=>{const b=e.target.closest('[data-ls]');if(!b)return;const [s,a]=b.dataset.ls.split(':').map(Number);amOpen(s,a,'wird');});
 function updStats(){if(!S)return;S.ok=$$('#sessText .w.ok').length;S.rev=$$('#sessText .w.review').length;S.err=$$('#sessText .w.wasErr').length;
   $('#stOk').textContent=arNum(S.ok);$('#stRev').textContent=arNum(S.rev);$('#stErr').textContent=arNum(S.err);}
 function mark(i,cls){const el=document.getElementById('w'+i);if(!el)return;el.classList.remove('ok','review','err','skipped','cur');if(cls)el.classList.add(cls);if(cls==='err')el.classList.add('wasErr');updStats();}
@@ -2190,13 +2210,15 @@ $('#tbReset').onclick=()=>{const st=store.get(tbKey(),{});delete st[tbSel().id];
 /* ===== الإذاعة ===== */
 /* أناشيد بدون موسيقى + أذكار د. خالد أبو شادي (nasheeds.json): فيديوهات يوتيوب من قنوات أصحابها، بتشتغل جوه التطبيق */
 const NS={L:null,cur:''};
-function nsStop(){if(!NS.cur)return;NS.cur='';$('#nsBox').innerHTML='';$('#stBox').innerHTML='';$('#afBox').innerHTML='';$$('.ns.on').forEach(x=>x.classList.remove('on'));}
-function ytPlay(box,b,next=[]){if(Z.on)zStop();stopSession(true);stopAudio();RA.pause();P.a2.pause();nsStop();NS.cur=b.dataset.yt;b.classList.add('on');
-  $(box).innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${NS.cur}?autoplay=1&rel=0&playsinline=1&hl=ar${next.length?`&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&playlist=`+[NS.cur,...next].join(','):''}" title="${esc(b.querySelector('b').textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px"></iframe>`;
+function nsStop(){if(!NS.cur)return;NS.cur='';$('#nsBox').innerHTML='';$('#stBox').innerHTML='';$('#amBox').innerHTML='';$('#afBox').innerHTML='';$$('.ns.on').forEach(x=>x.classList.remove('on'));}
+function ytPlay(box,b,next=[],am=null){if(Z.on)zStop();stopSession(true);stopAudio();RA.pause();P.a2.pause();nsStop();NS.cur=b.dataset.yt;b.classList.add('on');
+  $(box).innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${NS.cur}?autoplay=1&rel=0&playsinline=1&hl=ar${next.length||am?`&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`:''}${next.length?'&playlist='+[NS.cur,...next].join(','):''}${am&&am.a?`&start=${am.a}&end=${am.z}`:''}" title="${esc(b.querySelector('b').textContent)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px"></iframe>`;
   $(box).scrollIntoView({block:'center',behavior:'smooth'});}
 // لما يوتيوب يكمّل على الحلقة اللي بعدها: نعلّمها في القايمة (يوتيوب بيبعت رقم الفيديو الشغال)
-setInterval(()=>{const f=NS.cur&&$('#stBox iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');},1500);
-addEventListener('message',e=>{const f=$('#stBox iframe');if(!f||e.source!==f.contentWindow||e.origin!=='https://www.youtube-nocookie.com')return;let d;try{d=JSON.parse(e.data);}catch(x){return;}
+const ytF=()=>$('#stBox iframe')||$('#amBox iframe');
+setInterval(()=>{const f=NS.cur&&ytF();if(f)f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');},1500);
+addEventListener('message',e=>{const f=ytF();if(!f||e.source!==f.contentWindow||e.origin!=='https://www.youtube-nocookie.com')return;let d;try{d=JSON.parse(e.data);}catch(x){return;}
+  if($('#amBox iframe'))return amTick(d&&d.info);
   const id=d&&d.info&&d.info.videoData&&d.info.videoData.video_id;if(!id||id===NS.cur)return;const b=$$('#stList [data-yt]').find(x=>x.dataset.yt===id);if(!b)return;$$('.ns.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');NS.cur=id;stMark(b);});
 /* أذكار الصباح والمساء المفضلة: m صباح، e مساء. القيمة رقم فيديو يوتيوب أو رابط خارجي؛ والمحفوظ azFav={m:id,e:id} */
 const AFV=[{id:'shadi',n:'د. خالد أبو شادي',m:'https://soundcloud.com/abdo_alashry/vjjfoxv9x4mw',e:'YIJqwySkGws'},
@@ -2243,6 +2265,41 @@ function stPlay(b){const id=b.dataset.yt;if(NS.cur===id)return nsStop();const v=
 function stMark(b){const id=b.dataset.yt,seen=store.get('stSeen',{});seen[id]=1;store.set('stSeen',seen);store.set('stLast',id);b.querySelector('span').textContent='✔';stLast();}
 $('#stList').addEventListener('click',e=>{const b=e.target.closest('[data-yt]');if(b)stPlay(b);});
 $('#stLast').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const b=$(`#stList [data-yt="${g.dataset.go}"]`);b.closest('details').open=true;if(NS.cur!==g.dataset.go)stPlay(b);});
+
+/* ===== دروس الشيخ أحمد عامر ===== */
+// amer.json: {L:[[id, سورة (0 = عام), من آية (0 = درس عام), إلى آية (0 = آخر السورة), رقم الحلقة, طولها بالثواني]] برنامج «اقرأ كتابك», X:[[…, الجزء]] سلسلة «أحكام التلاوة»}
+// الأرقام من عناوين القناة. العنوان الذي نهايته أصغر من بدايته نأخذ منه البداية فقط، والآية التي لا يذكرها عنوان نعرض لها أقرب حلقة ونقول ذلك.
+const AM={D:null,s:1,a:1,back:''};
+async function amLoad(){if(!AM.D)AM.D=await (await fetch('amer.json')).json();return AM.D;}
+const amN=s=>(surahList[s-1]||{}).numberOfAyahs||286,amHit=(x,a)=>x[2]&&a>=x[2]&&a<=(x[3]||999);
+// درس الآية: الحلقات التي يذكرها عنوانها، وإلا أقرب حلقة قبلها
+function amFind(s,a){const L=AM.D.L.filter(x=>x[1]===s),h=L.filter(x=>amHit(x,a));if(h.length)return {ex:true,x:h[0]};const p=L.filter(x=>x[2]&&x[2]<=a);return {ex:false,x:p[p.length-1]||L.find(x=>x[2])};}
+async function amInit(s,a){try{for(let i=0;i<40&&!surahList.length;i++)await sleep(250);if(!surahList.length)throw 0;await amLoad();}catch(e){$('#amMsg').textContent='تعذّر تحميل قائمة الدروس — تأكد من الإنترنت.';return false;}
+  if(!$('#amS').options.length){fillStart($('#amS'),'surah',1);const p=store.get('amPos',null);if(!s&&p){s=p.s;a=p.a;}s=s||1;}if(s)amDraw(s,a||1);else amLast();return true;}
+async function amOpen(s,a,back){AM.back=back;showTab('amer');if(!await amInit(s,a))return;const b=$('#amList .now');if(b)amPlay(b);}
+function amDraw(s,a){if(NS.cur)nsStop();AM.s=s;AM.a=a=Math.min(a,amN(s));store.set('amPos',{s,a});const seen=store.get('amSeen',{}),f=amFind(s,a);$('#amS').value=s;
+  $('#amA').innerHTML=Array.from({length:amN(s)},(_,i)=>`<option value="${i+1}">${arNum(i+1)}</option>`).join('');$('#amA').value=a;
+  $('#amBack').innerHTML=AM.back?`<button class="b alt" style="margin-top:8px">↩ ارجع إلى ${AM.back==='wird'?'التسميع':'المصحف'}</button>`:'';
+  $('#amMsg').textContent=f.ex?`درس ${surahName(s)}، الآية ${arNum(a)}:`:`لم يُذكر رقم الآية ${arNum(a)} في عناوين الدروس. هذا أقرب درس إليها:`;
+  const row=x=>{const all=!x[3]&&x[2];return `<button class="ns${f.x===x?' now':''}" data-yt="${x[0]}"><span>${seen[x[0]]?'✔':'▶'}</span><b>${all?'السورة كاملة':!x[2]?(x[1]?'درس عام في السورة':'مقدمة البرنامج'):x[2]===x[3]?`الآية ${arNum(x[2])}`:`الآيات ${arNum(x[2])} – ${arNum(x[3])}`}${typeof x[5]==="string"&&x[5]?` (الجزء ${x[5]})`:''}</b><small>الحلقة ${arNum(x[4])}</small></button>`;};
+  const L=AM.D.L.filter(x=>x[1]===s||(s===1&&!x[1])),X=AM.D.X.filter(x=>x[1]===s),xn=X.filter(x=>amHit(x,a)),cor=s===1?`<div class="mut" style="margin:10px 0 4px;font-weight:700">الشيخ يصحّح تلاوة الفاتحة</div><button class="ns" data-yt="G39DIHCVp2Y"><span>${seen.G39DIHCVp2Y?'✔':'▶'}</span><b>تصحيح تلاوة سورة الفاتحة</b><small>من قناة ahmad3392</small></button>`:'';
+  $('#amList').innerHTML=(f.x?row(f.x):'')+xn.map(x=>row(x).replace('<small>','<small>أحكام التلاوة، ')).join('')+cor+`<details class="stg" id="amAll"><summary><b>كل دروس ${esc(surahName(s))}</b><br><small class="mut">عدد الدروس: ${arNum(L.length)}</small></summary>${L.filter(x=>x!==f.x).map(row).join('')}</details>`+(X.length>xn.length?`<details class="stg"><summary><b>سلسلة «أحكام التلاوة»</b><br><small class="mut">دروس أقصر | عدد الدروس: ${arNum(X.length)}</small></summary>${X.filter(x=>!xn.includes(x)).map(row).join('')}</details>`:'');amLast();}
+function amLast(){const l=store.get('amLast',null);$('#amLast').innerHTML=l&&l.id!==NS.cur&&(l.s!==AM.s||l.a!==AM.a)?`<button class="b alt" style="margin-top:8px">↩ آخر درس فتحته: ${esc(surahName(l.s))}، الآية ${arNum(l.a)}</button>`:'';}
+function amMark(b){const id=b.dataset.yt,seen=store.get('amSeen',{}),x=AM.D.L.concat(AM.D.X).find(x=>x[0]===id);seen[id]=1;store.set('amSeen',seen);b.querySelector('span').textContent='✔';if(x&&x[1])store.set('amLast',{id,s:x[1],a:amHit(x,AM.a)?AM.a:x[2]||1});}
+// بعد الدرس يأتي ما يليه في السورة من السلسلة نفسها
+function amPlay(b){const id=b.dataset.yt;if(NS.cur===id)return nsStop();const A=[AM.D.L,AM.D.X].find(L=>L.some(x=>x[0]===id)),V=A?A.filter(x=>x[1]===AM.s):[],k=V.findIndex(x=>x[0]===id);AM.next=k<0?[]:V.slice(k+1).map(x=>x[0]);AM.vid='';AM.t0=Date.now();ytPlay('#amBox',b,[],amAt(id));amMark(b);}
+// «اقرأ كتابك»: موسيقى المقدمة تنتهي قبل الثانية 35، وموسيقى الختام تبدأ في آخر 37 ثانية. فلا نشغّل إلا ما بينهما (x[5] طول الحلقة)
+const amAt=id=>{const x=AM.D.L.find(x=>x[0]===id);return x?{a:37,z:x[5]-40}:{a:0,z:0};};
+const amCmd=(func,...args)=>{const f=$('#amBox iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*');};
+function amTick(i){if(!i)return;if(i.videoData&&i.videoData.video_id)AM.vid=i.videoData.video_id;if(!NS.cur||AM.vid!==NS.cur)return;const w=amAt(NS.cur),t=i.currentTime;
+  if(w.a&&t>=w.z-.6)return amNext();if(w.a&&t>0&&t<w.a-1&&Date.now()-(AM.fx||0)>700){AM.fx=Date.now();amCmd('seekTo',w.a,true);return;}
+  if(i.playerState===0&&Date.now()-AM.t0>4000)amNext();}
+function amNext(){const id=(AM.next||[]).shift(),b=id&&$$('#amList [data-yt]').find(x=>x.dataset.yt===id);if(!b){nsStop();toast('انتهى الدرس');return;}
+  const w=amAt(id);AM.vid='';AM.t0=Date.now();$$('.ns.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');NS.cur=id;amMark(b);amCmd('loadVideoById',w.a?{videoId:id,startSeconds:w.a,endSeconds:w.z}:{videoId:id});}
+$('#amList').addEventListener('click',e=>{const b=e.target.closest('[data-yt]');if(b)amPlay(b);});
+$('#amS').onchange=e=>{AM.back='';amDraw(+e.target.value,1);};$('#amA').onchange=e=>amDraw(AM.s,+e.target.value);
+$('#amLast').addEventListener('click',e=>{const l=store.get('amLast',null);if(l&&e.target.closest('button'))amDraw(l.s,l.a);});
+$('#amBack').addEventListener('click',e=>{if(!e.target.closest('button'))return;const k=AM.back;AM.back='';$('#amBack').innerHTML='';if(k==='wird')showTab('wird');else{showTab('mushaf',true);openAyahPage(AM.s,AM.a,true);}});
 
 /* ===== الأحاديث ===== */
 // hadith-b.json / hadith-m.json: {n, c:[[رقم الكتاب,اسمه]], h:[[رقم الحديث (0 = من غير رقم في المصدر), رقم الكتاب, النص]]}
@@ -2630,7 +2687,7 @@ $('#mcSet').onclick=mcOpen;$('#micHelp').onclick=mcOpen;if(/[?&]mic\b/.test(loca
 
 /* ===== رسالة التحديث =====
    تظهر مرة واحدة لكل إصدار. لإضافة تحديث: زِد UPV واكتب UPN */
-const UPV=32,UPN=['صفحة «الترديد والتسميع» بترتيب جديد أوضح: ماذا تقرأ؟ ثم كيف تقرأ؟ ثم ابدأ','«المستمع الثاني» مع المصحّح الدقيق: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر من قبل. فعّله من صندوق المصحّح الدقيق','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
+const UPV=33,UPN=['قسم جديد «التجويد»: دروس الشيخ أحمد عامر رحمه الله لكل آية. اضغط على الآية في المصحف ثم «درس التجويد في هذه الآية»','صفحة «الترديد والتسميع» بترتيب جديد أوضح: ماذا تقرأ؟ ثم كيف تقرأ؟ ثم ابدأ','«المستمع الثاني» مع المصحّح الدقيق: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر من قبل. فعّله من صندوق المصحّح الدقيق','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
 function upAsk(){return store.get('fj',null)===null&&store.get('fjNo',0)<Date.now();}
 function upShow(){if(/[?&](sheikh|stats|install|wird|rec|mic)\b/.test(location.search)||S&&!S.stopped)return;
   if(UPNEW){store.set('updSeen',UPV);store.set('fjNo',Date.now()+864e5);return;} // مستخدم جديد: لا أخبار، ونسأله عن المنبّه في يوم آخر
