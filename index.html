@@ -317,20 +317,23 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,b
       <label>القارئ <select id="lRec"></select></label>
     </div>
     <div class="row" style="margin-top:8px">
-      <label>السورة <select id="lSurah"></select></label>
-      <label>من آية <select id="lFrom"></select></label>
+      <label>من <select id="lSurah" aria-label="من سورة"></select></label>
+      <label>الآية <select id="lFrom" aria-label="من آية"></select></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label>إلى <select id="lTo" aria-label="إلى سورة"></select></label>
+      <label id="lToL">الآية <select id="lToA" aria-label="إلى آية"></select></label>
     </div>
     <div class="mut" id="lNote" style="margin-top:4px"></div>
     <div class="row" style="margin-top:8px">
-      <label><input type="checkbox" id="pCont"> تابع إلى السورة التالية</label>
       <label>السرعة <select id="lRate"><option value="0.75">٠٫٧٥</option><option value="1">عادية</option><option value="1.25">١٫٢٥</option><option value="1.5">١٫٥</option></select></label>
-      <label>التكرار <select id="lRpt"><option value="">بدون</option><option value="ayah">تكرار الآية</option><option value="surah">تكرار السورة</option></select></label>
+      <label>التكرار <select id="lRpt"><option value="">بدون</option><option value="ayah">تكرار الآية</option><option value="surah">تكرار السورة أو المقطع</option></select></label>
     </div>
     <div class="row" style="margin-top:12px">
       <button class="b" id="lWith">📖 استمع والصفحة مفتوحة</button>
       <button class="b alt" id="lOnly">🎧 استماع فقط</button>
     </div>
-    <div class="mut" style="margin-top:8px">هذه تلاوة السورة كاملة ومتّصلة كإذاعة القرآن الكريم. التحكم من الشريط الأخضر في الأسفل، ويبقى ظاهرًا أثناء تنقلك بين صفحات التطبيق.<br>قرّاء التسميع والترديد (آية بآية) يُحدَّدون من الإعدادات.</div>
+    <div class="mut" style="margin-top:8px">هذه تلاوة متّصلة كإذاعة القرآن الكريم: إذا انتهت السورة بدأت التي بعدها حتى توقفها أنت، أو حتى الموضع الذي تختاره في «إلى». التحكم من الشريط الأخضر في الأسفل، ويبقى ظاهرًا أثناء تنقلك بين صفحات التطبيق.<br>قرّاء التسميع والترديد (آية بآية) يُحدَّدون من الإعدادات.</div>
   </div>
 </section>
 
@@ -1749,32 +1752,40 @@ const fmtT=t=>{t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.
 // تقدير مكان الآية بالنسبة لطول النص لو مفيش توقيت
 function approxStart(a){if(!cur||cur.n!==P.s||!P.a2.duration)return 0;const L=cur.uth.ayahs.map(x=>x.text.length);const tot=L.reduce((x,y)=>x+y,0);let c=0;for(let i=0;i<a-1;i++)c+=L[i];return c/tot*P.a2.duration;}
 function approxAyah(t){if(!cur||cur.n!==P.s||!P.a2.duration)return 0;const L=cur.uth.ayahs.map(x=>x.text.length);const tot=L.reduce((x,y)=>x+y,0);let c=0;const target=t/P.a2.duration*tot;for(let i=0;i<L.length;i++){c+=L[i];if(c>=target)return i+1;}return L.length;}
-async function pStart(s,a,follow){if(!hasS(lrec(),s)){toast(`${surahName(s)} غير متاحة بصوت ${lrec().name} — اختر قارئًا آخر`,5000);return;}if(Z.on)zStop();stopSession(true);stopAudio();try{RA.pause();}catch(e){}P.lockA=a||1;const R=lrec();
-  P.s=s;P.a=a||1;P.follow=follow;P.on=true;P.rec=R;P.n=await ensureLen(s);P.tm=null;
+// to = نهاية المقطع {s,a}، ومن غيرها التلاوة بتكمّل لحد ما المستخدم يوقفها. from = بداية المقطع (لتكراره)
+async function pStart(s,a,follow,to=null,from=null){if(!hasS(lrec(),s)){toast(`${surahName(s)} غير متاحة بصوت ${lrec().name} — اختر قارئًا آخر`,5000);return;}if(Z.on)zStop();stopSession(true);stopAudio();try{RA.pause();}catch(e){}P.lockA=a||1;const R=lrec();
+  P.s=s;P.a=a||1;P.follow=follow;P.on=true;P.rec=R;P.tm=null;P.to=to;P.from=from||{s,a:P.a};P.wait=true;P.pre=0;const k=P.k=(P.k||0)+1,old=()=>P.k!==k||!P.on,src=R.alt&&R.alt[s]||R.srv+pad(s)+'.mp3';
+  // من أول السورة: الصوت يبدأ فورًا قبل تحميل التوقيت والصفحة، علشان الانتقال بين السور مايقفش والشاشة مقفولة
+  if(P.a===1){P.seekTo=0;P.a2.src=src;P.a2.play().catch(()=>{});}else P.a2.pause();
   document.body.classList.add('hasbar');$('#pbar').classList.add('on');
   if(follow)await pShowPage();
   if(!R.read&&(!cur||cur.n!==s))try{setCurData(s,await cached(`${API}/surah/${s}/editions/quran-tajweed,quran-uthmani,ar.muyassar`));}catch(e){}
-  P.tm=await getTiming(s,R.read);
-  P.seekTo=(a>1)?(P.tm?((P.tm.find(x=>x.a===a)||{}).st||0):-a):0;
-  P.a2.src=R.alt&&R.alt[s]||R.srv+pad(s)+'.mp3';P.a2.play().catch(()=>{});pUpd();}
+  if(old())return;const tm=await getTiming(s,R.read);if(old())return;P.tm=tm;P.wait=false;P.n=await ensureLen(s);if(old())return;
+  if(a>1){P.seekTo=P.tm?((P.tm.find(x=>x.a===a)||{}).st||0):-a;P.a2.src=src;P.a2.play().catch(()=>{});}pUpd();}
 P.a2.addEventListener('loadedmetadata',()=>{if(!P.on)return;if(P.seekTo>0)P.a2.currentTime=P.seekTo;else if(P.seekTo<0)P.a2.currentTime=approxStart(-P.seekTo);P.seekTo=0;pUpd();});
 P.a2.addEventListener('timeupdate',()=>{if(!P.on)return;const t=P.a2.currentTime;
-  let a=P.a;if(P.tm){const x=P.tm.find(x=>t>=x.st&&t<x.en);if(x)a=x.a;}else{const g=approxAyah(t);if(g)a=g;}
+  let a=P.a;if(P.tm){const x=P.tm.find(x=>t>=x.st&&t<x.en);if(x)a=x.a;}else if(!P.wait){const g=approxAyah(t);if(g)a=g;}
   if(a!==P.a){P.a=a;if(store.get('pRpt','')!=='ayah')P.lockA=a;pUpd();}
+  if(P.to&&!P.wait&&!P.a2.seeking&&P.s===P.to.s&&P.to.a<P.n&&store.get('pRpt','')!=='ayah'){const x=P.tm&&P.tm.find(x=>x.a===P.to.a),e=x?x.en-.05:P.tm?0:approxStart(P.to.a+1);if(e>0&&t>=e)return pEnd();}
+  if(!P.pre&&P.a2.duration-t<40){P.pre=1;if(P.rec&&P.s<114)getTiming(P.s+1,P.rec.read);}
   if(!P.seeking&&P.a2.duration){$('#pSeek').value=Math.round(t/P.a2.duration*1000);}$('#pT1').textContent=fmtT(t);$('#pT2').textContent=fmtT(P.a2.duration);});
-P.a2.addEventListener('ended',()=>{if(!P.on)return;if(store.get('pRpt','')==='surah'){P.a2.currentTime=0;P.a2.play();return;}if(store.get('pCont',false)&&P.s<114){pNextSurah();}else{pStop();toast('انتهت السورة ✔');}});
+P.a2.addEventListener('ended',()=>{if(!P.on)return;const m=store.get('pRpt','');if(m==='surah'&&!P.to){P.a2.currentTime=0;P.a2.play();return;}
+  if(m==='ayah'&&P.tm){const x=P.tm.find(x=>x.a===P.lockA)||P.tm[P.tm.length-1];P.a2.currentTime=x.st+.01;P.a2.play().catch(()=>{});return;}pNextSurah();});
+// نهاية المقطع المحدد: يعيده لو التكرار شغال، وإلا يقف
+function pEnd(){const f=P.from;if(store.get('pRpt','')!=='surah'){pStop();toast('انتهى المقطع ✔');return;}
+  if(f.s===P.s){P.a2.currentTime=f.a>1?(P.tm?(P.tm.find(x=>x.a===f.a)||{st:0}).st:approxStart(f.a)):0;P.a2.play().catch(()=>{});}else pStart(f.s,f.a,P.follow&&$('#mushaf').classList.contains('on'),P.to,f);}
 P.a2.addEventListener('error',()=>{if(P.on&&P.a2.getAttribute('src')){toast('تعذّر تشغيل هذه السورة بصوت هذا القارئ — جرّب قارئًا آخر أو تأكد من الإنترنت',5000);P.a2.pause();pUpd();}});
 P.a2.addEventListener('play',()=>pUpd());P.a2.addEventListener('pause',()=>pUpd());
-async function pNextSurah(){const f=P.follow&&$('#mushaf').classList.contains('on');let n=P.s+1;while(n<=114&&!hasS(lrec(),n))n++;if(n>114){pStop();toast('انتهت السور المتاحة لهذا القارئ ✔');return;}await pStart(n,1,f);}
+async function pNextSurah(){const f=P.follow&&$('#mushaf').classList.contains('on');let n=P.s+1;while(n<=114&&!hasS(lrec(),n))n++;if(P.to&&n>P.to.s)return pEnd();if(n>114){pStop();toast('انتهت السور المتاحة لهذا القارئ ✔');return;}await pStart(n,1,f,P.to,P.from);}
 function pJump(d){if(!P.on)return;P.lockA=null;setTimeout(()=>{P.lockA=P.a;},300);if(P.tm){const i=P.tm.findIndex(x=>x.a===P.a);const x=P.tm[i+d];
-    if(x)P.a2.currentTime=x.st+0.01;else if(d>0&&store.get('pCont',false)&&P.s<114)pNextSurah();else if(d<0)P.a2.currentTime=0;}
+    if(x)P.a2.currentTime=x.st+0.01;else if(d>0)pNextSurah();else if(d<0)P.a2.currentTime=0;}
   else P.a2.currentTime=Math.max(0,P.a2.currentTime+d*10);}
 function pToggle(){if(!P.on)return;if(P.a2.paused){stopAudio();P.a2.play().catch(()=>{});}else P.a2.pause();}
 function pStop(){P.on=false;if(EAR.on)earStop();P.a2.pause();P.a2.removeAttribute('src');try{P.a2.load();}catch(e){}$('#pbar').classList.remove('on');document.body.classList.remove('hasbar');clearCls('playing');}
 async function pShowPage(){P.follow=true;showTab('mushaf',true);if(viewMode()==='page'){if(!ayEls(P.s,P.a).length)await openAyahPage(P.s,P.a);}else if(!cur||cur.n!==P.s||!$('#mushafText .ayah')){await loadSurah(P.s);}pUpd();}
 function pUpd(noFlip){if(!P.on)return;const R=P.rec||lrec();
-  $('#pbTitle').textContent=`${surahName(P.s)} — الآية ${arNum(P.a)}${P.tm?'':' (تقريباً)'} | ${R.name}`;
-  $('#pbPlay').textContent=P.a2.paused?'▶':'⏸';$('#pbRpt').textContent=({'':'🔁','ayah':'🔂 آية','surah':'🔁 سورة'})[store.get('pRpt','')];
+  $('#pbTitle').textContent=`${surahName(P.s)} — الآية ${arNum(P.a)}${P.tm||P.wait?'':' (تقريباً)'} | ${R.name}`;
+  $('#pbPlay').textContent=P.a2.paused?'▶':'⏸';$('#pbRpt').textContent=({'':'🔁','ayah':'🔂 آية','surah':P.to?'🔁 مقطع':'🔁 سورة'})[store.get('pRpt','')];
   $('#pbPrev').title=P.tm?'الآية السابقة':'رجوع ١٠ ثوانٍ';$('#pbNext').title=P.tm?'الآية التالية':'تقديم ١٠ ثوانٍ';
   clearCls('playing');
   {const els=ayEls(P.s,P.a);els.forEach(x=>x.classList.add('playing'));const el=els[0],vis=P.follow&&$('#mushaf').classList.contains('on')&&!scrolling;
@@ -1789,22 +1800,28 @@ $('#pSeek').addEventListener('change',()=>{P.seeking=false;if(P.a2.duration)P.a2
 function lNote(){const R=lrec();$('#lNote').textContent=[R.read?'':'مع هذا القارئ يكون البدء من آية معيّنة ومتابعة الآية على الصفحة تقريبيَّين.',missTxt(R)].filter(Boolean).join(' ');}
 async function listenInit(){
   if(!$('#lRec').options.length)$('#lRec').innerHTML=lrecOpts();
-  $('#lRec').value=lrec().id;$('#pCont').checked=store.get('pCont',false);lNote();
+  $('#lRec').value=lrec().id;lNote();
   if($('#lSurah').options.length<114){
     $('#lSurah').innerHTML=Array.from({length:114},(_,i)=>`<option value="${i+1}">${i+1}. ${surahName(i+1).replace('سورة ','')}</option>`).join('');
-    $('#lSurah').value=store.get('lSurah',1);await lFill(store.get('lFrom',1));}}
+    $('#lSurah').value=store.get('lSurah',1);await lFill(store.get('lFrom',1));lToFill();}}
+// «إلى»: 0 = أكمل حتى أوقفها. لا نعرض إلا ما بعد البداية
+function lToFill(){const s=+$('#lSurah').value,f=+$('#lFrom').value||1;let t=store.get('lTo',null);if(t&&(t.s<s||t.s===s&&t.a<f)){t=null;store.set('lTo',null);}
+  $('#lTo').innerHTML='<option value="0">أكمل حتى أوقفها</option>'+Array.from({length:115-s},(_,i)=>`<option value="${s+i}">${s+i}. ${surahName(s+i).replace('سورة ','')}</option>`).join('');$('#lTo').value=t?t.s:0;
+  $('#lToL').style.display=t?'':'none';if(!t)return;const a0=t.s===s?f:1;$('#lToA').innerHTML=Array.from({length:Math.max(1,surahLen(t.s)-a0+1)},(_,i)=>`<option value="${a0+i}">${arNum(a0+i)}</option>`).join('');$('#lToA').value=t.a;}
+$('#lTo').onchange=e=>{const s=+e.target.value;store.set('lTo',s?{s,a:surahLen(s)||999}:null);lToFill();};
+$('#lToA').onchange=e=>store.set('lTo',{s:+$('#lTo').value,a:+e.target.value});
+const lGo=w=>pStart(+$('#lSurah').value,+$('#lFrom').value||1,w,store.get('lTo',null));
 async function lFill(v){const n=await ensureLen(+$('#lSurah').value);$('#lFrom').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${arNum(i+1)}</option>`).join('');$('#lFrom').value=Math.min(v||1,n||1);}
-$('#lSurah').onchange=()=>{store.set('lSurah',+$('#lSurah').value);store.set('lFrom',1);lFill(1);};
-$('#lFrom').onchange=()=>store.set('lFrom',+$('#lFrom').value);
+$('#lSurah').onchange=()=>{store.set('lSurah',+$('#lSurah').value);store.set('lFrom',1);lFill(1).then(lToFill);};
+$('#lFrom').onchange=()=>{store.set('lFrom',+$('#lFrom').value);lToFill();};
 $('#lRec').onchange=e=>{store.set('lrec',e.target.value);$('#mRec').value=e.target.value;lNote();};
-$('#pCont').onchange=e=>store.set('pCont',e.target.checked);
 $('#lRate').value=String(store.get('pRate',1));$('#lRate').onchange=e=>{store.set('pRate',+e.target.value);$('#rateSel').value=e.target.value;applySpeed();};
 $('#lRpt').value=store.get('pRpt','');$('#lRpt').onchange=e=>{store.set('pRpt',e.target.value);P.lockA=P.a;pUpd();};
 $('#pbRpt').onclick=()=>{const c=store.get('pRpt',''),n=RPT[(RPT.indexOf(c)+1)%3];if(n==='ayah'&&!P.tm){toast('تكرار الآية متاح مع القرّاء الذين تتوفر لهم أوقات الآيات');store.set('pRpt','surah');}else store.set('pRpt',n);P.lockA=P.a;$('#lRpt').value=store.get('pRpt','');toast(RPTL[store.get('pRpt','')]);pUpd();};
-$('#lWith').onclick=()=>pStart(+$('#lSurah').value,+$('#lFrom').value||1,true);
-$('#lOnly').onclick=()=>pStart(+$('#lSurah').value,+$('#lFrom').value||1,false);
+$('#lWith').onclick=()=>lGo(true);
+$('#lOnly').onclick=()=>lGo(false);
 $('#mRec').innerHTML=lrecOpts('🎙 ');$('#mRec').value=lrec().id;
-$('#mRec').onchange=e=>{store.set('lrec',e.target.value);if($('#lRec').options.length)$('#lRec').value=e.target.value;lNote();if(P.on)pStart(P.s,P.a,P.follow);};
+$('#mRec').onchange=e=>{store.set('lrec',e.target.value);if($('#lRec').options.length)$('#lRec').value=e.target.value;lNote();if(P.on)pStart(P.s,P.a,P.follow,P.to,P.from);};
 $('#playSurahBtn').onclick=()=>pStart(+$('#surahSel').value||1,viewMode()==='page'&&PG.first&&PG.first.s===+$('#surahSel').value?PG.first.a:1,true);
 
 /* ===== الفهرس ===== */
@@ -2069,7 +2086,7 @@ function renderPNote(){const n=store.get('notes',{})[PK.s+':'+PK.a];$('#pNote').
 $('#mkNote').onclick=()=>{const N=store.get('notes',{}),k=PK.s+':'+PK.a;const v=prompt('اكتب ملاحظتك على الآية (اتركها فارغة للمسح):',N[k]||'');if(v===null)return;if(v.trim())N[k]=v.trim();else delete N[k];store.set('notes',N);renderPNote();markAyahs();};
 
 /* ===== سرعة وتكرار الاستماع ===== */
-const RPT=['','ayah','surah'],RPTL={'':'بدون تكرار','ayah':'🔁 تكرار الآية','surah':'🔁 تكرار السورة'};
+const RPT=['','ayah','surah'],RPTL={'':'بدون تكرار','ayah':'🔁 تكرار الآية','surah':'🔁 تكرار السورة أو المقطع'};
 function applySpeed(){P.a2.playbackRate=+store.get('pRate',1);P.a2.preservesPitch=true;}
 P.a2.addEventListener('loadedmetadata',applySpeed);P.a2.addEventListener('play',applySpeed);
 P.a2.addEventListener('timeupdate',()=>{if(!P.on||store.get('pRpt','')!=='ayah'||!P.tm)return;const x=P.tm.find(x=>x.a===P.lockA);if(x&&P.a2.currentTime>=x.en-0.05)P.a2.currentTime=x.st+0.01;});
@@ -2646,7 +2663,7 @@ $('#mcSet').onclick=mcOpen;$('#micHelp').onclick=mcOpen;if(/[?&]mic\b/.test(loca
 
 /* ===== رسالة التحديث =====
    تظهر مرة واحدة لكل إصدار. لإضافة تحديث: زِد UPV واكتب UPN */
-const UPV=34,UPN=['يفتح التطبيق أسرع من قبل، حتى مع بطء الإنترنت، وتصلك التحديثات تلقائيًا في الخلفية','صفحة «الترديد والتسميع» بترتيب جديد أوضح: ماذا تقرأ؟ ثم كيف تقرأ؟ ثم ابدأ','«المستمع الثاني» مع المصحّح الدقيق: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر من قبل. فعّله من صندوق المصحّح الدقيق','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
+const UPV=35,UPN=['التلاوة تستمر: إذا انتهت السورة بدأت التي بعدها حتى توقفها أنت. ولتحديد مقطع، اختر «من» و«إلى» في صفحة الاستماع','يفتح التطبيق أسرع من قبل، حتى مع بطء الإنترنت، وتصلك التحديثات تلقائيًا في الخلفية','صفحة «الترديد والتسميع» بترتيب جديد أوضح: ماذا تقرأ؟ ثم كيف تقرأ؟ ثم ابدأ','«المستمع الثاني» مع المصحّح الدقيق: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر من قبل. فعّله من صندوق المصحّح الدقيق','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
 function upAsk(){return store.get('fj',null)===null&&store.get('fjNo',0)<Date.now();}
 function upShow(){if(/[?&](sheikh|stats|install|wird|rec|mic)\b/.test(location.search)||S&&!S.stopped)return;
   if(UPNEW){store.set('updSeen',UPV);store.set('fjNo',Date.now()+864e5);return;} // مستخدم جديد: لا أخبار، ونسأله عن المنبّه في يوم آخر
