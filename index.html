@@ -1754,7 +1754,7 @@ function approxStart(a){if(!cur||cur.n!==P.s||!P.a2.duration)return 0;const L=cu
 function approxAyah(t){if(!cur||cur.n!==P.s||!P.a2.duration)return 0;const L=cur.uth.ayahs.map(x=>x.text.length);const tot=L.reduce((x,y)=>x+y,0);let c=0;const target=t/P.a2.duration*tot;for(let i=0;i<L.length;i++){c+=L[i];if(c>=target)return i+1;}return L.length;}
 // to = نهاية المقطع {s,a}، ومن غيرها التلاوة بتكمّل لحد ما المستخدم يوقفها. from = بداية المقطع (لتكراره)
 async function pStart(s,a,follow,to=null,from=null){if(!hasS(lrec(),s)){toast(`${surahName(s)} غير متاحة بصوت ${lrec().name} — اختر قارئًا آخر`,5000);return;}if(Z.on)zStop();stopSession(true);stopAudio();try{RA.pause();}catch(e){}P.lockA=a||1;const R=lrec();
-  P.s=s;P.a=a||1;P.follow=follow;P.on=true;P.rec=R;P.tm=null;P.to=to;P.from=from||{s,a:P.a};P.wait=true;P.pre=0;const k=P.k=(P.k||0)+1,old=()=>P.k!==k||!P.on,src=R.alt&&R.alt[s]||R.srv+pad(s)+'.mp3';
+  P.sel=0;P.s=s;P.a=a||1;P.follow=follow;P.on=true;P.rec=R;P.tm=null;P.to=to;P.from=from||{s,a:P.a};P.wait=true;P.pre=0;const k=P.k=(P.k||0)+1,old=()=>P.k!==k||!P.on,src=R.alt&&R.alt[s]||R.srv+pad(s)+'.mp3';
   // من أول السورة: الصوت يبدأ فورًا قبل تحميل التوقيت والصفحة، علشان الانتقال بين السور مايقفش والشاشة مقفولة
   if(P.a===1){P.seekTo=0;P.a2.src=src;P.a2.play().catch(()=>{});}else P.a2.pause();
   document.body.classList.add('hasbar');$('#pbar').classList.add('on');
@@ -1776,15 +1776,17 @@ function pEnd(){const f=P.from;if(store.get('pRpt','')!=='surah'){pStop();toast(
   if(f.s===P.s){P.a2.currentTime=f.a>1?(P.tm?(P.tm.find(x=>x.a===f.a)||{st:0}).st:approxStart(f.a)):0;P.a2.play().catch(()=>{});}else pStart(f.s,f.a,P.follow&&$('#mushaf').classList.contains('on'),P.to,f);}
 P.a2.addEventListener('error',()=>{if(P.on&&P.a2.getAttribute('src')){toast('تعذّر تشغيل هذه السورة بصوت هذا القارئ — جرّب قارئًا آخر أو تأكد من الإنترنت',5000);P.a2.pause();pUpd();}});
 P.a2.addEventListener('play',()=>pUpd());P.a2.addEventListener('pause',()=>pUpd());
-async function pNextSurah(){const f=P.follow&&$('#mushaf').classList.contains('on');let n=P.s+1;while(n<=114&&!hasS(lrec(),n))n++;if(P.to&&n>P.to.s)return pEnd();if(n>114){pStop();toast('انتهت السور المتاحة لهذا القارئ ✔');return;}await pStart(n,1,f,P.to,P.from);}
+async function pNextSurah(){const f=P.follow&&$('#mushaf').classList.contains('on');let n=P.s+1;while(n<=114&&!hasS(lrec(),n))n++;if(P.to&&n>P.to.s)return pEnd();if(n>114){pStop();toast('انتهت السور المتاحة لهذا القارئ ✔');return;}const q=P.sel,r=pStart(n,1,f,P.to,P.from);P.sel=q;await r;}
 function pJump(d){if(!P.on)return;P.lockA=null;setTimeout(()=>{P.lockA=P.a;},300);if(P.tm){const i=P.tm.findIndex(x=>x.a===P.a);const x=P.tm[i+d];
     if(x)P.a2.currentTime=x.st+0.01;else if(d>0)pNextSurah();else if(d<0)P.a2.currentTime=0;}
   else P.a2.currentTime=Math.max(0,P.a2.currentTime+d*10);}
-function pToggle(){if(!P.on)return;if(P.a2.paused){stopAudio();P.a2.play().catch(()=>{});}else P.a2.pause();}
-function pStop(){P.on=false;if(EAR.on)earStop();P.a2.pause();P.a2.removeAttribute('src');try{P.a2.load();}catch(e){}$('#pbar').classList.remove('on');document.body.classList.remove('hasbar');clearCls('playing');}
+// اختيار جديد في صفحة الاستماع والشريط ظاهر: ▶ في الشريط يشغّل الجديد مش القديم. 1 = الشريط بقى على الجديد، 2 = القديم لسه شغال ويتبدّل لو اتوقف من صفحة الاستماع
+function lPick(){if(!P.on)return;P.sel=P.a2.paused?1:2;pUpd(true);}
+function pToggle(){if(!P.on)return;if(P.a2.paused){if(P.sel===1){lGo(false);return;}stopAudio();P.a2.play().catch(()=>{});}else{if(P.sel===2&&$('#listen').classList.contains('on'))P.sel=1;P.a2.pause();}}
+function pStop(){P.on=false;P.sel=0;if(EAR.on)earStop();P.a2.pause();P.a2.removeAttribute('src');try{P.a2.load();}catch(e){}$('#pbar').classList.remove('on');document.body.classList.remove('hasbar');clearCls('playing');}
 async function pShowPage(){P.follow=true;showTab('mushaf',true);if(viewMode()==='page'){if(!ayEls(P.s,P.a).length)await openAyahPage(P.s,P.a);}else if(!cur||cur.n!==P.s||!$('#mushafText .ayah')){await loadSurah(P.s);}pUpd();}
 function pUpd(noFlip){if(!P.on)return;const R=P.rec||lrec();
-  $('#pbTitle').textContent=`${surahName(P.s)} — الآية ${arNum(P.a)}${P.tm||P.wait?'':' (تقريباً)'} | ${R.name}`;
+  $('#pbTitle').textContent=P.sel===1?`▶ ${surahName(+$('#lSurah').value)} — الآية ${arNum(+$('#lFrom').value||1)} | ${lrec().name}`:`${surahName(P.s)} — الآية ${arNum(P.a)}${P.tm||P.wait?'':' (تقريباً)'} | ${R.name}`;
   $('#pbPlay').textContent=P.a2.paused?'▶':'⏸';$('#pbRpt').textContent=({'':'🔁','ayah':'🔂 آية','surah':P.to?'🔁 مقطع':'🔁 سورة'})[store.get('pRpt','')];
   $('#pbPrev').title=P.tm?'الآية السابقة':'رجوع ١٠ ثوانٍ';$('#pbNext').title=P.tm?'الآية التالية':'تقديم ١٠ ثوانٍ';
   clearCls('playing');
@@ -1812,9 +1814,9 @@ $('#lTo').onchange=e=>{const s=+e.target.value;store.set('lTo',s?{s,a:surahLen(s
 $('#lToA').onchange=e=>store.set('lTo',{s:+$('#lTo').value,a:+e.target.value});
 const lGo=w=>pStart(+$('#lSurah').value,+$('#lFrom').value||1,w,store.get('lTo',null));
 async function lFill(v){const n=await ensureLen(+$('#lSurah').value);$('#lFrom').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${arNum(i+1)}</option>`).join('');$('#lFrom').value=Math.min(v||1,n||1);}
-$('#lSurah').onchange=()=>{store.set('lSurah',+$('#lSurah').value);store.set('lFrom',1);lFill(1).then(lToFill);};
-$('#lFrom').onchange=()=>{store.set('lFrom',+$('#lFrom').value);lToFill();};
-$('#lRec').onchange=e=>{store.set('lrec',e.target.value);$('#mRec').value=e.target.value;lNote();};
+$('#lSurah').onchange=()=>{store.set('lSurah',+$('#lSurah').value);store.set('lFrom',1);lFill(1).then(()=>{lToFill();lPick();});};
+$('#lFrom').onchange=()=>{store.set('lFrom',+$('#lFrom').value);lToFill();lPick();};
+$('#lRec').onchange=e=>{store.set('lrec',e.target.value);$('#mRec').value=e.target.value;lNote();lPick();};
 $('#lRate').value=String(store.get('pRate',1));$('#lRate').onchange=e=>{store.set('pRate',+e.target.value);$('#rateSel').value=e.target.value;applySpeed();};
 $('#lRpt').value=store.get('pRpt','');$('#lRpt').onchange=e=>{store.set('pRpt',e.target.value);P.lockA=P.a;pUpd();};
 $('#pbRpt').onclick=()=>{const c=store.get('pRpt',''),n=RPT[(RPT.indexOf(c)+1)%3];if(n==='ayah'&&!P.tm){toast('تكرار الآية متاح مع القرّاء الذين تتوفر لهم أوقات الآيات');store.set('pRpt','surah');}else store.set('pRpt',n);P.lockA=P.a;$('#lRpt').value=store.get('pRpt','');toast(RPTL[store.get('pRpt','')]);pUpd();};
@@ -2663,7 +2665,7 @@ $('#mcSet').onclick=mcOpen;$('#micHelp').onclick=mcOpen;if(/[?&]mic\b/.test(loca
 
 /* ===== رسالة التحديث =====
    تظهر مرة واحدة لكل إصدار. لإضافة تحديث: زِد UPV واكتب UPN */
-const UPV=35,UPN=['التلاوة تستمر: إذا انتهت السورة بدأت التي بعدها حتى توقفها أنت. ولتحديد مقطع، اختر «من» و«إلى» في صفحة الاستماع','يفتح التطبيق أسرع من قبل، حتى مع بطء الإنترنت، وتصلك التحديثات تلقائيًا في الخلفية','صفحة «الترديد والتسميع» بترتيب جديد أوضح: ماذا تقرأ؟ ثم كيف تقرأ؟ ثم ابدأ','«المستمع الثاني» مع المصحّح الدقيق: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر من قبل. فعّله من صندوق المصحّح الدقيق','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
+const UPV=36,UPN=['إصلاح: إذا أوقفت التلاوة واخترت سورة أو قارئًا آخر في صفحة الاستماع، فزر التشغيل في الشريط الأخضر يشغّل اختيارك الجديد','التلاوة تستمر: إذا انتهت السورة بدأت التي بعدها حتى توقفها أنت. ولتحديد مقطع، اختر «من» و«إلى» في صفحة الاستماع','يفتح التطبيق أسرع من قبل، حتى مع بطء الإنترنت، وتصلك التحديثات تلقائيًا في الخلفية','صفحة «الترديد والتسميع» بترتيب جديد أوضح: ماذا تقرأ؟ ثم كيف تقرأ؟ ثم ابدأ','«المستمع الثاني» مع المصحّح الدقيق: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر من قبل. فعّله من صندوق المصحّح الدقيق','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
 function upAsk(){return store.get('fj',null)===null&&store.get('fjNo',0)<Date.now();}
 function upShow(){if(/[?&](sheikh|stats|install|wird|rec|mic)\b/.test(location.search)||S&&!S.stopped)return;
   if(UPNEW){store.set('updSeen',UPV);store.set('fjNo',Date.now()+864e5);return;} // مستخدم جديد: لا أخبار، ونسأله عن المنبّه في يوم آخر
