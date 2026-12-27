@@ -2362,16 +2362,37 @@ $('#hdList').addEventListener('click',e=>{const b=e.target.closest('[data-x]');i
   else navigator.clipboard.writeText(`${h[2]}\n[${D.n}${h[0]?'، رقم '+h[0]:''}]`).then(()=>toast('تم النسخ ✔')).catch(()=>toast('المتصفح منع النسخ'));});
 
 const RA=new Audio();let radios=null;RA.addEventListener('play',nsStop);
-async function radioInit(){if(radios)return renderRadios();$('#raList').innerHTML='<div class="mut">جارٍ التحميل…</div>';
+/* متصفح Edge على الكمبيوتر لا يبدأ البث المفتوح من الرابط مباشرة، فنقرؤه بـ fetch ونمرّره للمشغّل (raFeed).
+   وباقي المتصفحات بالرابط العادي، وإن لم يبدأ خلال 8 ثوانٍ نجرّب الطريقة الثانية. RAk يلغي أي محاولة قديمة */
+let RAk=0,RAc=null,RAt=0;
+const raMSE=()=>!!(window.MediaSource&&MediaSource.isTypeSupported('audio/mpeg')),raEdge=/\bEdg\//.test(navigator.userAgent);
+function raEnd(){RAk++;clearTimeout(RAt);if(RAc){RAc.abort();RAc=null;}}
+function raOff(msg){raEnd();RA.pause();RA.removeAttribute('src');$('#raNow').textContent='';$('#raStop').style.display='none';if(msg)toast(msg,5000);}
+RA.addEventListener('pause',()=>{if(RA.hasAttribute('src'))raOff();});
+function raPlay(x,feed){raEnd();const k=RAk,bad=()=>{if(k===RAk)raOff('تعذّر تشغيل هذه الإذاعة الآن. جرّب إذاعة أخرى، أو أعد المحاولة بعد قليل');},next=()=>{if(k!==RAk)return;if(!feed&&raMSE())raPlay(x,true);else bad();};
+  $('#raNow').textContent='⏳ جارٍ الاتصال: '+x.n;$('#raStop').style.display='';
+  if(feed)raFeed(x.u,k,bad);else RA.src=x.u;
+  RA.play().then(()=>{if(k!==RAk)return;clearTimeout(RAt);$('#raNow').textContent='🔴 بث مباشر: '+x.n;}).catch(next);RAt=setTimeout(next,feed?15000:8000);}
+function raFeed(u,k,bad){const ms=new MediaSource(),c=RAc=new AbortController(),url=URL.createObjectURL(ms);RA.src=url;
+  ms.addEventListener('sourceopen',async()=>{URL.revokeObjectURL(url);if(k!==RAk)return;try{const sb=ms.addSourceBuffer('audio/mpeg'),up=f=>new Promise((ok,no)=>{sb.addEventListener('updateend',ok,{once:true});sb.addEventListener('error',no,{once:true});f();});
+    for(let t=0;t<5&&k===RAk;t++){ // انقطع البث: نعيد الاتصال حتى 5 مرات
+      try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw r.status;const rd=r.body.getReader();
+        for(;;){const {done,value}=await rd.read();if(done||k!==RAk)break;await up(()=>sb.appendBuffer(value));t=0;
+          const b=sb.buffered;if(b.length){const e=b.end(b.length-1);if(RA.currentTime<b.start(b.length-1))RA.currentTime=b.start(b.length-1);if(RA.currentTime-b.start(0)>60)await up(()=>sb.remove(b.start(0),RA.currentTime-20));if(e-RA.currentTime>40)RA.currentTime=e-5;}}}
+      catch(e){if(k!==RAk||e===401||e===403||e===404||ms.readyState!=='open')throw e;}
+      await new Promise(r=>setTimeout(r,1500));}
+    bad();}catch(e){bad();}},{once:true});}
+async function radioInit(){if(location.protocol==='https:'&&!$('#raSec')){const m=document.createElement('meta');m.id='raSec';m.httpEquiv='Content-Security-Policy';m.content='upgrade-insecure-requests';document.head.append(m);} // إذاعتا القاهرة والسعودية تحوّلان إلى رابط http
+  if(radios)return renderRadios();$('#raList').innerHTML='<div class="mut">جارٍ التحميل…</div>';
   try{const r=await fetch('https://www.mp3quran.net/api/v3/radios?language=ar');const j=await r.json();radios=(j.radios||[]).map(x=>({n:x.name,u:x.url}));
     radios.unshift({n:'إذاعة القرآن الكريم من القاهرة (مصر)',u:'https://stream.radiojar.com/8s5u5tpdtwzuv'});
     const pri=[/القاهرة/,/إذاعة القرآن الكريم/,/العامة/,/تلاوات خاشعة/];const rank=x=>{const i=pri.findIndex(r=>r.test(x.n));return i<0?99:i;};radios.sort((a,b)=>rank(a)-rank(b));renderRadios();}
   catch(e){$('#raList').innerHTML='<div class="mut">تعذّر تحميل قائمة الإذاعات — تأكد من الإنترنت.</div>';}}
-function renderRadios(){const q=norm($('#raQ').value||'',false);$('#raList').innerHTML=radios.filter(x=>!q||norm(x.n,false).includes(q)).slice(0,150).map((x,i)=>`<button class="b alt" data-ra="${radios.indexOf(x)}">📻 ${esc(x.n)}</button>`).join('');}
+function renderRadios(){const q=norm($('#raQ').value||'',false);$('#raList').innerHTML=radios.filter(x=>!q||norm(x.n,false).includes(q)).map(x=>`<button class="b alt" data-ra="${radios.indexOf(x)}">📻 ${esc(x.n)}</button>`).join('');}
 $('#raQ').oninput=()=>radios&&renderRadios();
 $('#raList').addEventListener('click',e=>{const b=e.target.closest('[data-ra]');if(!b)return;const x=radios[+b.dataset.ra];stopSession(true);stopAudio();if(P.on)pStop();
-  if(Z.on)zStop();RA.src=x.u;RA.play().then(()=>{$('#raNow').textContent='🔴 بث مباشر: '+x.n;$('#raStop').style.display='';}).catch(()=>toast('تعذّر تشغيل هذه الإذاعة'));});
-$('#raStop').onclick=()=>{RA.pause();RA.removeAttribute('src');$('#raNow').textContent='';$('#raStop').style.display='none';};
+  if(Z.on)zStop();raPlay(x,raEdge&&raMSE());window.scrollTo({top:0,behavior:'smooth'});});
+$('#raStop').onclick=()=>raOff();
 
 /* ===== بدون إنترنت ===== */
 $('#dlAll').onclick=async()=>{if(!confirm('ستُحمَّل صفحات المصحف كاملة (٦٠٤ صفحات) مع التفسير الميسّر، ويُفضَّل الاتصال بشبكة Wi‑Fi (نحو ١٠٠ ميجابايت). هل تريد المتابعة؟'))return;
@@ -2664,8 +2685,9 @@ $('#mcBox').onclick=async e=>{if(e.target.id==='mcBox'||e.target.id==='mcX')retu
 $('#mcSet').onclick=mcOpen;$('#micHelp').onclick=mcOpen;if(/[?&]mic\b/.test(location.search))setTimeout(mcOpen,600);
 
 /* ===== رسالة التحديث =====
-   تظهر مرة واحدة لكل إصدار. لإضافة تحديث: زِد UPV واكتب UPN */
-const UPV=36,UPN=['إصلاح: إذا أوقفت التلاوة واخترت سورة أو قارئًا آخر في صفحة الاستماع، فزر التشغيل في الشريط الأخضر يشغّل اختيارك الجديد','التلاوة تستمر: إذا انتهت السورة بدأت التي بعدها حتى توقفها أنت. ولتحديد مقطع، اختر «من» و«إلى» في صفحة الاستماع','يفتح التطبيق أسرع من قبل، حتى مع بطء الإنترنت، وتصلك التحديثات تلقائيًا في الخلفية','صفحة «الترديد والتسميع» بترتيب جديد أوضح: ماذا تقرأ؟ ثم كيف تقرأ؟ ثم ابدأ','«المستمع الثاني» مع المصحّح الدقيق: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر من قبل. فعّله من صندوق المصحّح الدقيق','أزرار سرعة التمرير في المصحف تختفي وحدها بعد ضبط السرعة، وتعود بلمس الصفحة','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','إصلاح الميكروفون على بعض الهواتف، وزر «فحص الميكروفون» في الإعدادات'];
+   تظهر مرة واحدة لكل إصدار. لإضافة تحديث: زِد UPV واكتب UPN.
+   الإضافات الجديدة فقط (ميزة، قارئ، قسم). الإصلاحات لا تُكتب ولا نزيد لها UPV */
+const UPV=36,UPN=['التلاوة تستمر: إذا انتهت السورة بدأت التي بعدها حتى توقفها أنت. ولتحديد مقطع، اختر «من» و«إلى» في صفحة الاستماع','«المستمع الثاني» مع المصحّح الدقيق: يكشف أخطاء الحروف والحركات والقلقلة والغنّة أكثر من قبل. فعّله من صندوق المصحّح الدقيق','خانة «أذكار الصباح والمساء المفضلة»: اختر الصوت الذي تحبه وثبّته في أول صفحة الأذكار','ثلاثة قرّاء جدد: ماهر المعيقلي، وياسر الدوسري، وناصر القطامي','زر «فحص الميكروفون» في الإعدادات'];
 function upAsk(){return store.get('fj',null)===null&&store.get('fjNo',0)<Date.now();}
 function upShow(){if(/[?&](sheikh|stats|install|wird|rec|mic)\b/.test(location.search)||S&&!S.stopped)return;
   if(UPNEW){store.set('updSeen',UPV);store.set('fjNo',Date.now()+864e5);return;} // مستخدم جديد: لا أخبار، ونسأله عن المنبّه في يوم آخر

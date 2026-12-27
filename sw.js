@@ -1,4 +1,4 @@
-const C='mm-v36', DATA='mm-data-v1', MODEL='mm-model-v1', PAGES='mm-pages-v1';
+const C='mm-v37', DATA='mm-data-v1', MODEL='mm-model-v1', PAGES='mm-pages-v1';
 const SHELL=['./','./manifest.json','./adhkar.json','./pages.json','./quizdata.json','./qbank.json','./nutq.js','./tajweed-worker.js','./nutq-gb.json','./tajweed.json','./nasheeds.json','./nufais.json','./stories.json','./sheikh.json','./icon-192.png','./icon-512.png'];
 // النسخة الجديدة بتنزل كلها الأول (من غير كاش المتصفح). لو ملف واحد فشل، القديمة بتفضل شغالة والمتصفح بيحاول تاني بعدين
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'no-cache'})))).then(()=>self.skipWaiting()));});
