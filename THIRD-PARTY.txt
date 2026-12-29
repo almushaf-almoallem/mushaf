@@ -88,3 +88,6 @@ SOFTWARE.
 https://huggingface.co/Hisnlabs/tajweed-v2 - Copyright 2026 HisnLabs
 Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
 Base encoder: tarteel-ai/whisper-base-ar-quran (Apache-2.0). Teacher labels: obadx/muaalem-model-v3_2 (MIT).
+
+=== GeoNames (city names, coordinates and time zones in index.html and cities.json; filtered and reformatted) ===
+https://www.geonames.org/ - Licensed under Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/

@@ -3,6 +3,9 @@
    النموذج: Muno459/zipformer_p-arabic-v2 (نسخة swaraadam/quran-phoneme-zipformer) — رخصة Quran-Lab No-Profit 1.1:
    مسموح للتطبيقات المجانية فقط (ممنوع إعلانات أو اشتراكات أو بيع).
    1) ميكروفون 16k -> مقاطع كلام  2) النموذج -> رموز صوتية بالحركات  3) مقارنة بالنطق المتوقّع من نص المصحف */
+// الملفات من نسخة ثابتة (rev)، ونتأكد من بصمتها قبل استعمالها. base اسمها في المحفوظ فقط، حتى لا يعيد من حمّلها من قبل التحميل
+const PHR={rev:'2193d07a7d02761f6177ed12a56ecaf30658d123',sha:{'model-io.json':'1d6591c0a89622fb895ef152890ca73e17c2a229717fc2311394c7c0920bebf4','tokens.txt':'252c10687e442aa9291973065fae19fa39bcd681c4f5612ec496a647e20b43a1','model.int8.onnx':'97da4c2fcaa192bfd1e0deb79f2a76cc30882dfc5f077ffa41ac9fe87f80f667'}};
+const phOk=async(name,b)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')===PHR.sha[name];
 const PH={base:'https://huggingface.co/swaraadam/quran-phoneme-zipformer/resolve/main/',sess:null,io:null,tok:null};
 function fbankInit(){const N=512,SRt=16000,M=80,lo=20,hi=SRt/2-400;const mel=f=>1127*Math.log(1+f/700);
   const w=new Float32Array(400);for(let i=0;i<400;i++)w[i]=Math.pow(.5-.5*Math.cos(2*Math.PI*i/399),.85);
@@ -21,11 +24,11 @@ function fbank(x,scale){const S=160,W=400,T=Math.floor((x.length+S/2)/S),out=new
     fft(re,im);for(let m=0;m<FB.M;m++){let e=0;for(const [k,c] of FB.bins[m])e+=c*(re[k]*re[k]+im[k]*im[k]);out[t*FB.M+m]=Math.log(Math.max(e,1.1920929e-7));}}
   return {T,d:out};}
 const ORTV='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
-const phScript=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s);});
-async function phGet(name,onp){const u=PH.base+name,c=self.caches?await caches.open('mm-model-v1').catch(()=>null):null;const hit=c&&await c.match(u);if(hit)return hit.arrayBuffer();
-  const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const tot=+r.headers.get('content-length')||72705392,rd=r.body.getReader(),ch=[];let n=0;
+const phScript=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.crossOrigin='anonymous';s.integrity='sha384-viYmIzsXdPb1ErOTdWrs+j0B4FjltSSGeHvt08cedBpoO5xvp3qMRSo05NZTuuzh';s.onload=res;s.onerror=()=>rej(new Error('script'));document.head.appendChild(s);});
+async function phGet(name,onp){const u=PH.base+name,c=self.caches?await caches.open('mm-model-v1').catch(()=>null):null;const hit=c&&await c.match(u);if(hit){const h=await hit.arrayBuffer();if(await phOk(name,h))return h;await c.delete(u);}
+  const r=await fetch(u.replace('/main/',`/${PHR.rev}/`));if(!r.ok)throw new Error('HTTP '+r.status);const tot=+r.headers.get('content-length')||72705392,rd=r.body.getReader(),ch=[];let n=0;
   while(true){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onp&&onp(Math.min(1,n/tot));}
-  const b=new Blob(ch);if(c)try{await c.put(u,new Response(b));}catch(e){}return b.arrayBuffer();}
+  const b=await new Blob(ch).arrayBuffer();if(!await phOk(name,b))throw new Error('sha');if(c)try{await c.put(u,new Response(b));}catch(e){}return b;}
 async function phHas(){try{return !!(await (await caches.open('mm-model-v1')).match(PH.base+'model.int8.onnx'));}catch(e){return false;}}
 async function phLoad(onp){if(PH.sess)return;if(PH.loading)return PH.loading;
   return PH.loading=(async()=>{if(!self.ort){await phScript(ORTV+'ort.min.js');ort.env.wasm.wasmPaths=ORTV;ort.env.wasm.numThreads=1;try{ort.env.wasm.proxy=true;}catch(e){}}
@@ -265,7 +268,7 @@ class NqLive{constructor(o){Object.assign(this,{t0:-1,cand:null,off:0,head1:true
     refine(R,E,H,rows);
     for(const w of ks){const r=R.words[w],g=last[w],pr=r.v==='skipped'||r.v==='wrong'?(g>=LIVE.fs?1:0):r.p||0;
       if(g<LIVE.look){const pt=R.P.filter(p=>!p[2]&&p[0]>=0&&E[p[0]].w===w).pop(),full=!E.some((u,i)=>i>pt[0]&&u.w===w&&!u.opt);if(!full||!(pr>=(g>=2?LIVE.f2:g>=1?LIVE.f1:LIVE.f0||9)))break;}
-      const bad=['err','wrong','skipped'].includes(r.v)||((r.p||0)>=this.thr&&!(this.seen&&this.seen(w)));
+      const bad=!(this.same&&this.same(E,H,R.P,w))&&(['err','wrong','skipped'].includes(r.v)||((r.p||0)>=this.thr&&!(this.seen&&this.seen(w)))); // same: أعاد كلمة صُحّحت، ونطقها مطابق
       if(bad&&(r.v==='skipped'||r.v==='wrong'||(r.is&&r.is.k==='del'))&&dropGap(R.P,E,H,w,this.voiced,this.pt)){r.v='review';out.marks.push({w,v:'review',is:null});}
       else if(bad){let lj=-1;for(const p of R.P)if(!p[2]&&p[0]>=0&&E[p[0]].w===w)lj=Math.max(lj,p[1]);if(this.back(E,H,lj,w))return out;
         return flag(w,r.v==='skipped'?'skip':r.v==='review'?'doubt':'wrong',r.v==='wrong'?null:r.is,pr>=LIVE.n1);}
