@@ -765,6 +765,7 @@ body.shkm header nav,body.shkm header button,body.shkm #phBar,body.shkm #inBar,b
     صفحات المصحف من مصحف المدينة (مجمع الملك فهد، طبعة ١٤٤١هـ، رواية حفص عن عاصم) عبر quran.ws، ونصوص الورد والبحث عبر alquran.cloud، والتلاوات من everyayah.com، والمواقيت من aladhan.com.<br>
     التسميع يحتاج متصفح Chrome أو Edge واتصال بالإنترنت.
   </div>
+  <div class="mut" style="text-align:center;margin:10px 0">الإصدار ٣٩</div>
 </section>
 </main>
 
@@ -875,10 +876,10 @@ function playAyah(s,a){stopAudio();if(typeof Z!=='undefined'&&Z.on)zStop();if(ty
   audio.onended=()=>{audioDone=null;res(true)};audio.onerror=()=>{audioDone=null;toast('تعذّر تشغيل الصوت، تأكد من الإنترنت');res(false)};
   audio.playbackRate=+store.get('pRate',1);audio.play().catch(()=>{audioDone=null;res(false)});});}
 const WBWX=new Set(['37:130']); // قورن عدّ الكلمات في ٦٢٣٦ آية: هذه وحدها مختلفة
-// الكلمة وحدها (تسجيلات كلمة بكلمة من quran.com). إن اختلف عدّ الكلمات أو تعذّر الصوت فالآية كاملة
+// الكلمة وحدها (تسجيلات كلمة بكلمة من quran.com). إن تعذّر الصوت أرجعت false، ولا نشغّل الآية كاملة بدلًا منها
 const wbwUrl=(ay,k)=>`https://audio.qurancdn.com/wbw/${pad(ay.s)}_${pad(ay.a)}_${pad(k+1)}.mp3`;
-function playWord(ay,k){if(WBWX.has(ay.s+':'+ay.a))return playAyah(ay.s,ay.a);stopAudio();return new Promise(res=>{audioDone=res;audio.src=wbwUrl(ay,k);
-  const bad=()=>{audioDone=null;if(ay.end-ay.start>12)res(false);else playAyah(ay.s,ay.a).then(res);};audio.onended=()=>{audioDone=null;res(true);};audio.onerror=bad;audio.playbackRate=1;audio.play().catch(()=>{if(audioDone===res&&!audio.error){audioDone=null;res(false);}});});}
+function playWord(ay,k){if(WBWX.has(ay.s+':'+ay.a))return Promise.resolve(false);stopAudio();return new Promise(res=>{audioDone=res;audio.src=wbwUrl(ay,k);
+  const bad=()=>{if(audioDone===res)audioDone=null;res(false);};audio.onended=()=>{audioDone=null;res(true);};audio.onerror=bad;audio.playbackRate=1;audio.play().catch(()=>{if(audioDone===res&&!audio.error){audioDone=null;res(false);}});});}
 function stopAudio(){audio.onended=audio.onerror=null;try{audio.pause()}catch(e){}if(audioDone){const r=audioDone;audioDone=null;r(false);}}
 
 /* ===== التنقل ===== */
@@ -1170,7 +1171,7 @@ function startMode(mode){if(Z.on)zStop();
   stopSession(true);if(P.on&&!P.a2.paused){P.a2.pause();}
   const kF=+$('#rFrom').value||0,kT=Math.max(kF,+$('#rTo').value||0);
   S={...S,mode,eng,heard:[],kF,kT,rStart:S.ayahs[kF].start,rEnd:S.ayahs[kT].end,repAyah:+$('#repAyah').value||1,repAll:+$('#repAll').value||1,round:1,cyc:0,
-     i:S.ayahs[kF].start,busy:false,listening:false,resync:false,stopped:false,waitAyah:null,waitRes:null,skipNext:false,ek:0,mis:null,tl:-1,tr:new Map(),okd:new Set(),skp:new Set()};
+     i:S.ayahs[kF].start,busy:false,listening:false,resync:false,stopped:false,waitAyah:null,waitRes:null,skipNext:false,ek:0,mis:null,ask:false,bad:new Map(),tl:-1,tr:new Map(),okd:new Set(),skp:new Set()};
   clearMarks(0,S.words.length);$$('#sessText .w').forEach(x=>x.classList.remove('wasErr'));$$('.ay.playing').forEach(x=>x.classList.remove('playing'));
   $$('#sessText .ay').forEach((el,k)=>el.style.opacity=(k<kF||k>kT)?'.35':'');
   S.taj=new Map();S.dbt=new Set();tjShow(); // dbt: كلمات أوقفنا القارئ عندها بالشك مرة، فلا نوقفه عندها مرة ثانية إلا لخطأ واضح
@@ -1234,13 +1235,14 @@ function nqExpect(from,to){const E=[];let k=from;while(k<to){const ay=S.ayahs[S.
 // ومع المستمع الثاني يكفي حدّ أهدأ في مستوى «دقيق»: يمسك أكثر، ويوقف القارئ المصيب أقل
 const NQ_THR={n:.6,h:.4,x:.3},nqBase=()=>{const q=store.get("nqS","h");return q==='h'&&t2On()?.5:NQ_THR[q]||.4;},nqThr=()=>S&&S.mode==='tardid'?Math.min(.8,(store.get('nqS','h')==='x'?.45:.6)+store.get('nqAdj',0)):Math.max(nqBase(),Math.min(.6,nqBase()+store.get('nqAdj',0))); // nqAdj: يزيد كلما قال القارئ «قراءتي صحيحة»، ولا يتجاوز مستوى «عادي»
 // أثناء القراءة نفسها: يوقف القارئ بعد الخطأ بكلمة أو كلمتين، ولا ينتظر السكوت
-function nqPart(seg,rows=seg.rows){const td=S.mode==='tardid';if(td&&(S.waitAyah==null||!S.waitRes))return;
+function nqPart(seg,rows=seg.rows){const td=S.mode==='tardid';if(td&&(S.waitAyah==null||!S.waitRes||S.mis))return;
   if(!seg.live){seg.w0=S.i;seg.live=new NqLive({seen:w=>S.dbt.has(w),same:(E,H,P,w)=>S.tr.has(w)&&nqSame(E,H,P,w),voiced:(a,b)=>segVoiced(seg,a,b),w:S.i,lo:td?S.ayahs[S.waitAyah].start:S.rStart,hi:td?S.ayahs[S.waitAyah].end:S.rEnd,exp:nqExpect,thr:nqThr(),head:w=>{const y=S.ayahs[S.words[Math.min(w,S.words.length-1)].ay];return w===y.start?{fat:y.s===1&&y.a===1}:null;}});}
   const r=seg.live.tick(rows);r.marks.forEach(m=>{mark(m.w,m.v==='ok'?'ok':'review');if(m.v!=='ok'&&m.is){const el=document.getElementById('w'+m.w);if(el)el.title=issueText(m.is);}if(m.w>=S.i)S.i=m.w+1;});if(r.marks.length)setCur();
+  if(td){const z=r.stop;if(z&&z.type!=='far'&&z.type!=='skip'){seg.live.bw=z.w;S.bad.set(z.w,issueText(z.is));mark(z.w,'err');}return;} // نجمعه ولا نقاطع القارئ
   if(r.stop){const {w,type,is}=r.stop;reportErr(w,type,null,issueText(is));}}
 function nqStart(){const s0=S;micStart({part(g,R){if(S===s0&&!S.stopped&&!S.busy&&S.listening)nqPart(g,R);},start(){if(S===s0)$('#live').textContent='🎙 أستمع إليك…';},busy(b){if(S===s0)$('#live').textContent=b?'… تجري مراجعة قراءتك':'';},drop(){if(S===s0)$('#live').textContent='';},
     dead(){if(S===s0&&!S.stopped&&S.listening)micFail('🎙 لا يصل أي صوت من الميكروفون.');},alive(){if(S===s0)$('#micHelp').style.display='none';},
-    seg(H){if(S!==s0||S.stopped||S.busy)return;nqHeard(H);if(S===s0&&S.mode==='tardid'&&S.waitRes&&!S.busy){const i=S.i;if(okJump())S.waitRes('done');else if(S.i!==i)setCur();}}}).catch(e=>{if(S===s0){S.listening=false;micFail(micWhy(e.name));}});}
+    seg(H){if(S!==s0||S.stopped||S.busy)return;nqHeard(H);if(S===s0&&S.mode==='tardid'&&S.waitRes&&!S.busy){if(S.mis){if(S.i>S.mis[0]){hideErr();goOn();}}else if(okJump())readDone();else{setCur();setStatus('🎙 أكمل من الكلمة المعلّمة، أنا في انتظارك.');}}}}).catch(e=>{if(S===s0){S.listening=false;micFail(micWhy(e.name));}});}
 // هل ما سُمع يطابق الكلمة w تمامًا؟ (الحروف والحركات، ويجوز الوقف بالسكون)
 function nqSame(E,H,P,w){let ok=true;const got=new Set();for(const [i,j,ins] of P){if(i<0||E[i].w!==w)continue;if(ins){ok=false;continue;}if(j>=0){got.add(i);if(cCost(E[i],H[j])>.05||vCost(E[i],H[j])>.05)ok=false;}}return ok&&E.every((u,i)=>u.w!==w||u.opt||got.has(i));}
 // إعادة كلمة واحدة بعد تصحيحها، أو كلمة قصيرة مثل «ما»: نقبلها فورًا إن طابقت
@@ -1261,6 +1263,7 @@ function nqHeard(H){const rows=H.rows,H0=H,sg=H.seg,lv=sg&&sg.live;if(canFix()&&
     if(a.cost/H.length<.25)return reportErr(S.i,'skip');}
   if(R.rel<=.5)refine(R,E,H,rows);
   if(R.rel>.5&&H.length>=8&&lv){let f=S.i;while(f<hi-1&&R.words[f]&&['ok','review'].includes(R.words[f].v))f++;S.i=f;return reportErr(f,'far');}
+  if(R.rel>.5&&td&&S.mis)return reportErr(S.i,'wrong');
   if(R.rel>.5){$('#live').textContent='لم يكن الصوت واضحًا — أعد قراءة هذه الكلمة بصوت واضح';return;}
   const ks=Object.keys(R.words).map(Number).sort((a,b)=>a-b);if(!ks.length)return;
   // كلمة ناقصة في آخر المقطع = لسه ماتقرتش
@@ -1276,13 +1279,14 @@ function nqHeard(H){const rows=H.rows,H0=H,sg=H.seg,lv=sg&&sg.live;if(canFix()&&
       mark(w,'err');S.dbt.add(w);toast(`راجِع «${S.words[w].t}»: ${issueText(is)}`,5000);}return false;};
   if(!td&&ks.length&&sg&&t2On()){const y=S.ayahs[S.words[a2].ay],X=nqExpect(a2,Math.min(hi,l2+3));p2=Promise.race([t2Seg(H0).then(h=>h?t2Words(X,h,y.s===1&&y.a===1):[]),sleep(5000).then(()=>[])]).catch(()=>[]);}
   const last=done=>{if(!p2)return done();S.busy=true;setStatus('… لحظة، تجري المراجعة الأخيرة');p2.then(fs=>{if(S!==s0||S.stopped||!S.busy)return;S.busy=false;if(!second(fs))done();});};
-  const thr=nqThr(),er=(w,...x)=>{if(td)for(const q of ks)if(q>w){const r=R.words[q];if(r.v==='ok'||r.v==='review'&&(r.p||0)<thr){S.okd.add(q);mark(q,r.v);}}return reportErr(w,...x);};
+  const thr=nqThr(),er=(w,...x)=>{if(td&&S.mis){if(w===S.mis[0])reportErr(w,...x);return false;}if(!td){reportErr(w,...x);return false;}S.bad.set(w,x[2]||'');mark(w,'err');if(w>=S.i)S.i=w+1;return true;}; // في الترديد: نجمع الخطأ ونكمل
   for(const w of ks){const r=R.words[w];if(w<S.i&&r.v!=='ok')continue;
     if(r.v!=='ok'&&S.tr.has(w)&&nqSame(E,H,R.P,w)){mark(w,'ok');if(w>=S.i)S.i=w+1;continue;}
     if(r.v!=='ok'&&sg&&(r.v==='skipped'||r.v==='wrong'||(r.is&&r.is.k==='del'))&&dropGap(R.P,E,H,w,(a,b)=>segVoiced(sg,a,b),lv?lv.pt:-1)){mark(w,'review');if(w>=S.i)S.i=w+1;continue;}
-    if(r.v==='review'&&(r.p||0)>=thr&&!S.dbt.has(w))return er(w,'doubt',null,issueText(r.is));
-    if(r.v==='ok'||r.v==='review'){mark(w,r.v);if(r.v==='review'&&r.is){const el=document.getElementById('w'+w);if(el)el.title=issueText(r.is);}if(w>=S.i)S.i=w+1;continue;}
-    return er(w,r.v==='skipped'?'skip':'wrong',null,r.v==='err'?issueText(r.is):'');}
+    if(r.v==='review'&&(r.p||0)>=thr&&!S.dbt.has(w)){if(er(w,'doubt',null,issueText(r.is)))continue;return;}
+    if(td&&!S.mis&&lv&&lv.bw===w){if(w>=S.i)S.i=w+1;continue;}
+    if(r.v==='ok'||r.v==='review'){mark(w,r.v);S.bad.delete(w);if(r.v==='review'&&r.is){const el=document.getElementById('w'+w);if(el)el.title=issueText(r.is);}if(w>=S.i)S.i=w+1;continue;}
+    if(er(w,r.v==='skipped'?'skip':'wrong',null,r.v==='err'?issueText(r.is):''))continue;return;}
   setCur();endI=S.i;if(p2&&S.i<S.rEnd)p2.then(second);
   if(td)return;
   if(S.i>=S.rEnd)last(roundDone);}
@@ -1312,9 +1316,10 @@ function bestAlt(r){let b=r[0].transcript,bs=-1;if(!S||S.i>=S.words.length)retur
 function matchAyah(ws,ex){const n=ex.length,m=ws.length,D=Array.from({length:n+1},()=>new Float32Array(m+1)),hit=Array(n).fill(0),un=new Set(ws.keys());
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const s=wsim(ws[j-1],ex[i-1]);let b=Math.max(D[i-1][j],D[i][j-1]);if(s>=.55)b=Math.max(b,D[i-1][j-1]+s);
     if(j>1&&wsim(ws[j-2]+ws[j-1],ex[i-1])>=.8)b=Math.max(b,D[i-1][j-2]+1);if(i>1&&wsim(ws[j-1],{n1:ex[i-2].n1+ex[i-1].n1,n2:ex[i-2].n2+ex[i-1].n2})>=.8)b=Math.max(b,D[i-2][j-1]+2);D[i][j]=b;}
-  let i=n,j=m;while(i&&j){const v=D[i][j],s=wsim(ws[j-1],ex[i-1]);if(i>1&&wsim(ws[j-1],{n1:ex[i-2].n1+ex[i-1].n1,n2:ex[i-2].n2+ex[i-1].n2})>=.8&&Math.abs(v-D[i-2][j-1]-2)<1e-4){hit[i-1]=hit[i-2]=1;un.delete(j-1);i-=2;j--;}
+  let i=n,j=m;while(i&&j){const v=D[i][j],s=wsim(ws[j-1],ex[i-1]);if(Math.abs(v-D[i-1][j])<1e-6){i--;continue;} // كلمة مكررة في الآية: نأخذ أقرب موضع، لا آخر موضع
+    if(i>1&&wsim(ws[j-1],{n1:ex[i-2].n1+ex[i-1].n1,n2:ex[i-2].n2+ex[i-1].n2})>=.8&&Math.abs(v-D[i-2][j-1]-2)<1e-4){hit[i-1]=hit[i-2]=1;un.delete(j-1);i-=2;j--;}
     else if(j>1&&wsim(ws[j-2]+ws[j-1],ex[i-1])>=.8&&Math.abs(v-D[i-1][j-2]-1)<1e-4){hit[i-1]=1;un.delete(j-1);un.delete(j-2);i--;j-=2;}
-    else if(s>=.55&&Math.abs(v-D[i-1][j-1]-s)<1e-4){hit[i-1]=s;un.delete(j-1);i--;j--;}else if(Math.abs(v-D[i-1][j])<1e-6)i--;else j--;}
+    else if(s>=.55&&Math.abs(v-D[i-1][j-1]-s)<1e-4){hit[i-1]=s;un.delete(j-1);i--;j--;}else j--;}
   let last=-1;hit.forEach((h,k)=>{if(h)last=k;});let mx=-1;ws.forEach((x,j)=>{if(!un.has(j))mx=j;});return {hit,last,un,extra:mx<m-1};}
 // التعرّف العادي: نراجع الكلام وهو يُقال (قبل أن ينتهي المقطع). نوقف القارئ إذا فاتت كلمة وبعدها كلمتان صحيحتان، في قراءتين متتاليتين
 function srPeek(im){if(!S||S.stopped||S.busy||S.mode!=='tasmee'||S.i>=S.rEnd)return;let ws=words(im);const st=S.i===S.ayahs[S.words[S.i].ay].start;if(st)while(ws.length&&IGN.has(norm(ws[0],false))&&wsim(ws[0],S.words[S.i])<.75)ws.shift();ws=muqAll(ws,S.words[S.i]);
@@ -1322,22 +1327,28 @@ function srPeek(im){if(!S||S.stopped||S.busy||S.mode!=='tasmee'||S.i>=S.rEnd)ret
   const back=()=>{const p=S.words.slice(Math.max(S.rStart,S.i-15),S.i),m=matchAyah(ws,p).hit.filter(h=>h).length;return m>=2&&m>n;};
   let e=null;if(k>=0&&k<last&&hit.slice(k+1).filter(h=>h).length>=2)e=k;else if(!n&&ws.length>=5)e=0;if(e===null||back()){S.pk=null;return;}
   const key=S.i+e;if(S.pk!==key){S.pk=key;return;}S.pk=null;for(let q=0;q<e;q++)mark(S.i+q,hit[q]>=.75?'ok':'review');S.i=key;reportErr(key,hit.length>e+1&&hit[e+1]&&ws.length<last+1?'skip':n?'wrong':'far');}
-// الترديد بالتعرّف العادي: يسمع الآية كلها، ثم يصحّح الكلمات التي فاتت واحدة واحدة. mis: الكلمات الباقية للتصحيح
+// الترديد بالتعرّف العادي: يسمع الآية كلها، ثم يصحّح الكلمات التي فاتت واحدة واحدة. okd: ما سُمع صحيحًا ولو على دفعات، mis: الكلمات الباقية للتصحيح
+function tardidHits(){const ay=S.ayahs[S.waitAyah],ex=S.words.slice(ay.start,ay.end),H=muqAll(S.heard,ex[0]),{hit,un,extra}=matchAyah(H,ex);let last=-1,n=0;
+  hit.forEach((h,k)=>{const w=ay.start+k;if(h&&!S.skp.has(w)){S.okd.add(w);mark(w,h>=.75?'ok':'review');}hit[k]=h||(S.okd.has(w)||S.skp.has(w)?1:0);if(hit[k]){last=k;n++;}});return {ay,ex,H,hit,un,extra,last,n};}
 function tardidHeard(text){const ay=S.ayahs[S.waitAyah];S.heard.push(...words(text));S.lastTalk=Date.now();clearTimeout(S.judgeT);
   if(S.mis){const lo=S.mis[0],{hit}=matchAyah(muqAll(S.heard,S.words[lo]),S.words.slice(lo,ay.end));const left=S.mis.filter(w=>!hit[w-lo]);S.mis.forEach(w=>{if(hit[w-lo])mark(w,hit[w-lo]>=.75?'ok':'review');});
     if(left[0]!==lo){hideErr();S.heard=[];S.mis=left;if(!left.length)return S.waitRes('done');return reportErr(left[0],'wrong');}
-    S.judgeT=setTimeout(()=>{if(canFix()&&!S.busy&&S.mis&&S.mis[0]===lo)reportErr(lo,'wrong');},1800);return;}
-  const ex=S.words.slice(ay.start,ay.end),{hit,last,extra}=matchAyah(muqAll(S.heard,ex[0]),ex);hit.forEach((h,k)=>{if(h)mark(ay.start+k,h>=.75?'ok':'review');});S.i=Math.min(ay.end-1,ay.start+last+1);setCur();
+    S.judgeT=setTimeout(()=>{if(canFix()&&!S.busy&&S.mis&&S.mis[0]===lo)reportErr(lo,'wrong');},1500);return;}
+  const {ex,last,extra}=tardidHits();S.i=Math.min(ay.end-1,ay.start+last+1);setCur();
   S.judgeT=setTimeout(tardidJudge,last>=ex.length-1?500:extra&&last===ex.length-2?1200:4500);}
 function tardidJudge(){if(!canFix()||S.busy||S.mis)return;if(Date.now()-(S.lastTalk||0)<450){S.judgeT=setTimeout(tardidJudge,1500);return;}
-  const ay=S.ayahs[S.waitAyah],ex=S.words.slice(ay.start,ay.end),H=muqAll(S.heard,ex[0]),{hit,last,un,extra}=matchAyah(H,ex),n=hit.filter(h=>h).length;
+  const {ay,ex,H,hit,un,extra,last,n}=tardidHits();
   if(!n){S.heard=[];setStatus('🎙 لم تُسمع الآية بوضوح — ردّدها مرة أخرى، أنا في انتظارك.');return;}
   // لم يُكمل الآية بعد: ننتظره، ولا نحسب الباقي خطأ
-  if(last<ex.length-1&&!(extra&&last===ex.length-2)&&S.tl!==last&&!S.skp.has(ay.start+last+1)){S.tl=last;S.i=ay.start+last+1;setCur();setStatus('🎙 أكمل الآية من الكلمة المعلّمة، أنا في انتظارك.');return;}
-  if(ex.length>3&&n<ex.length*.4){S.heard=[];S.tl=-1;clearMarks(ay.start,ay.end);S.i=ay.start;setCur();setStatus('🎙 لم أسمع أكثر الآية. ردّدها مرة أخرى بصوت واضح، أو اضغط «إعادة الشيخ».');return;}
+  if(last<ex.length-1&&!(extra&&last===ex.length-2)&&S.tl!==last){S.tl=last;S.i=ay.start+last+1;setCur();setStatus('🎙 أكمل الآية من الكلمة المعلّمة، أنا في انتظارك.');return;}
+  // فات أكثرها: نطلب الباقي مرة واحدة من أول كلمة لم تُسمع، ولا نعيد الآية من أولها
+  if(ex.length>3&&n<ex.length*.4&&!S.ask){S.ask=true;S.i=ay.start+hit.findIndex(h=>!h);setCur();setStatus('🎙 لم أسمع كل الكلمات. أكمل من الكلمة المعلّمة بصوت واضح.');return;}
   // كلمة قصيرة، أو قريبة مما سُمع، وجيرانها صحيحة: الغالب أن التعرّف لم يلتقطها، فنعلّمها للمراجعة ولا نوقفه
-  const mis=[];hit.forEach((h,k)=>{const w=ay.start+k;if(h||S.skp.has(w))return;const e=ex[k],near=(k?hit[k-1]:1)&&(k<ex.length-1?hit[k+1]:1);if(near&&(e.n1.length<=2||[...un].some(j=>wsim(H[j],e)>=.4)))mark(w,'review');else{mark(w,'err');mis.push(w);}});
-  if(!mis.length)return S.waitRes('done');S.mis=mis;S.heard=[];reportErr(mis[0],'wrong');}
+  const mis=[];hit.forEach((h,k)=>{const w=ay.start+k;if(h)return;const e=ex[k],near=(k?hit[k-1]:1)&&(k<ex.length-1?hit[k+1]:1);if(near&&(e.n1.length<=2||[...un].some(j=>wsim(H[j],e)>=.4)))mark(w,'review');else{mark(w,'err');mis.push(w);}});
+  fixAll(mis);}
+// انتهت الآية: نُسمعه الكلمات الخطأ وحدها، وبعد ترديدها ننتقل إلى الآية التالية
+function fixAll(mis){S.heard=[];if(!mis.length){stopRec();return S.waitRes('done');}S.mis=mis;reportErr(mis[0],'wrong',null,S.bad.get(mis[0]));}
+function readDone(){if(S.eng==='sr'){S.i=curEnd()-1;S.lastTalk=0;clearTimeout(S.judgeT);return tardidJudge();}fixAll([...S.bad.keys()].filter(w=>!S.skp.has(w)).sort((a,b)=>a-b));}
 
 function handleHeard(text){
   if(!S||S.busy||S.stopped||S.mode==='listen')return;
@@ -1371,33 +1382,35 @@ function showErr(i,type,heard,tail,why){const w=S.words[i],ay=S.ayahs[w.ay],a=Ma
 // آخر كلمة مطلوبة الآن: نهاية الآية في الترديد، ونهاية المقطع في التسميع
 const curEnd=()=>S.mode==='tardid'?S.ayahs[S.waitAyah==null?S.words[Math.min(S.i,S.words.length-1)].ay:S.waitAyah].end:S.rEnd;
 const canFix=()=>S&&!S.stopped&&(S.mode==='tasmee'||S.mode==='tardid'&&S.waitAyah!=null&&S.waitRes)&&S.i<curEnd();
-/* الخطأ في كلمة: نُسمعه الكلمة وحدها ويكمل منها، ولا نعيد الآية. وبعد تصحيحين للكلمة نفسها نكمل، حتى لا يعلق القارئ عندها.
+/* الخطأ في كلمة: نُسمعه الكلمة وحدها ويكمل منها، ولا نعيد الآية. ولا يعلق القارئ عند كلمة: في الترديد ننتقل بعد أن يعيدها مرة، وفي التسميع بعد تصحيحين.
+   وفي الترديد لا نقاطعه: يكمل الآية، ثم نُسمعه الكلمات الخطأ وحدها (S.bad ثم S.mis).
    ek: رقم آخر خطأ، فأي زر أو خطأ جديد يُلغي ما قبله */
-async function reportErr(i,type,heard,why){const td=S.mode==='tardid';if(td&&!S.waitRes)return;
+async function reportErr(i,type,heard,why){const td=S.mode==='tardid';if(td&&!S.waitRes)return;if(td&&S.mis&&type==='far')type='wrong';
   const s0=S,ay=S.ayahs[S.words[i].ay],ek=S.ek=(S.ek||0)+1,ok=()=>S===s0&&!S.stopped&&S.ek===ek;S.i=i;
-  if(td&&type==='far'){stopRec();S.busy=false;setStatus('🎙 لم أسمعك بوضوح. أكمل من الكلمة المعلّمة، أو اضغط «إعادة الشيخ».');setCur();startRec();return;}
+  if(td&&!S.mis){setStatus('🎙 لم أسمعك بوضوح. أكمل من الكلمة المعلّمة.');setCur();return;}
   const n=(S.tr.get(i)||0)+1;S.tr.set(i,n);if(type==='doubt')S.dbt.add(i);
-  if(n>2&&type!=='far'){mark(i,'err');S.busy=false;hideErr();S.skp.add(i);S.i=i+1;return goOn('🎙 لا بأس، أكمل من الكلمة التالية، وراجع هذه الكلمة لاحقًا.');}
+  if(n>(td?1:2)&&type!=='far'){mark(i,'err');S.busy=false;hideErr();S.skp.add(i);S.i=i+1;return goOn('🎙 لا بأس، أكمل من الكلمة التالية، وراجع هذه الكلمة لاحقًا.');}
   new Audio(wbwUrl(ay,i-ay.start)).preload='auto'; // نجهّز صوت الكلمة أثناء النغمة
-  S.busy=true;stopRec();mark(i,'err');errBeep();showErr(i,type,heard,td?'استمع إليها، ثم أعدها وأكمل.':'استمع إليها، ثم أكمل منها.',why);
+  S.busy=true;stopRec();mark(i,'err');errBeep();showErr(i,type,heard,td?'استمع إليها، ثم أعدها.':'استمع إليها، ثم أكمل منها.',why);
   await sleep(220);if(ok())await sayWord(i,ek);}
 // يُسمعه الكلمة i ثم ينتظر قراءته
 async function sayWord(i,ek){const s0=S,ay=S.ayahs[S.words[i].ay],ok=()=>S===s0&&!S.stopped&&S.ek===ek;S.busy=true;stopRec();setStatus('🔊 استمع إلى الكلمة الصحيحة…');
-  await playWord(ay,i-ay.start);if(!ok())return;
+  const pl=await playWord(ay,i-ay.start);if(!ok())return;if(!pl)toast('تعذّر تشغيل صوت الكلمة. اقرأها من الشاشة.');
   S.busy=false;S.resync=S.mode==='tasmee';S.heard=[];setStatus(S.mis?'🎙 أعد الكلمة المعلّمة.':S.mode==='tardid'?'🎙 أعد الكلمة المعلّمة، ثم أكمل الآية.':'🎙 أكمل من الكلمة المعلّمة، أو أعد الآية من أولها.');setCur();startRec();
   setTimeout(()=>{if(ok())hideErr();},7000);} // لا تبقى الرسالة أمام القارئ
 // ما قرأه صحيحًا بعد الكلمة الخطأ لا نطلبه مرة ثانية
 function okJump(){const hi=curEnd();if(S.mode==='tardid')while(S.i<hi&&(S.okd.has(S.i)||S.skp.has(S.i)))S.i++;return S.i>=hi;}
 // نكمل بعد كلمة صُحّحت أو تُخُطّيت، بتسجيل جديد
-function goOn(msg){if(S.mis){S.mis=S.mis.filter(w=>w>=S.i);if(S.mis.length)return reportErr(S.mis[0],'wrong');stopRec();return S.waitRes('done');}
-  if(okJump()){stopRec();setCur();return S.mode==='tardid'?S.waitRes('done'):roundDone();}
+function goOn(msg){if(S.mis){S.mis=S.mis.filter(w=>w>=S.i);if(S.mis.length)return reportErr(S.mis[0],'wrong',null,S.bad.get(S.mis[0]));stopRec();setCur();return S.waitRes('done');}
+  if(okJump()){setCur();if(S.mode==='tardid')return readDone();stopRec();return roundDone();}
+  if(S.mode==='tardid'){setStatus('🎙 أكمل من الكلمة المعلّمة…');setCur();if(!S.listening)startRec();return;}
   stopRec();S.heard=[];setStatus(msg||'🎙 أكمل القراءة…');setCur();startRec();}
 // تنبيه قصير فور الخطأ: نغمة واهتزاز
 let BEEP=null;function errBeep(){try{if(navigator.vibrate)navigator.vibrate([120,60,120]);BEEP=BEEP||new (window.AudioContext||window.webkitAudioContext)();BEEP.resume();const o=BEEP.createOscillator(),g=BEEP.createGain(),t=BEEP.currentTime;o.frequency.value=440;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(BEEP.destination);o.start(t);o.stop(t+.3);}catch(e){}}
 function hideErr(){$('#errBar').classList.remove('on');if(S)S.errI=null;}
 $('#errX').onclick=hideErr;
 $('#replayBtn').onclick=()=>{if(!canFix())return;const i=S.i;sayWord(i,S.ek=(S.ek||0)+1);};
-function skipWord(as){if(!canFix())return;const i=S.i;S.ek=(S.ek||0)+1;stopAudio();hideErr();S.busy=false;S.resync=false;
+function skipWord(as){if(S&&!S.stopped&&S.mode==='tardid'&&!S.waitRes){S.go='turn';stopAudio();return;}if(!canFix())return;const i=S.i;S.ek=(S.ek||0)+1;stopAudio();hideErr();S.busy=false;S.resync=false;
   mark(i,as==='ok'?'ok':'skipped');S.skp.add(i);S.i=i+1;goOn();}
 $('#skipBtn').onclick=$('#errSkip').onclick=()=>skipWord();
 // أوقفنا القارئ وهو مصيب: نكمل من بعد الكلمة، ونخفّف التدقيق معه قليلًا
@@ -1422,7 +1435,7 @@ async function runTardid(){const s0=S;const alive=()=>S===s0&&!s0.stopped;
      while(true){if(!alive())return;S.ek=(S.ek||0)+1;S.waitAyah=null;S.waitRes=null;S.busy=false;S.go=null;stopRec();hideErr();hiAyah(k);setRep();
       setStatus(`🔊 استمع: الآية ${arNum(ay.a)}`);
       const pl=await playAyah(ay.s,ay.a);if(!alive())return;if(!pl&&!S.go)toast('تعذّر تشغيل صوت الشيخ. تأكد من الإنترنت.',4000);if(S.go==='again')continue;if(S.go==='next'){skipAyah=true;break;}
-      clearMarks(ay.start,ay.end);Object.assign(S,{i:ay.start,heard:[],mis:null,tl:-1,tr:new Map(),okd:new Set(),skp:new Set()});setCur();S.waitAyah=k;
+      clearMarks(ay.start,ay.end);Object.assign(S,{i:ay.start,heard:[],mis:null,ask:false,bad:new Map(),tl:-1,tr:new Map(),okd:new Set(),skp:new Set()});setCur();S.waitAyah=k;
       setStatus(`🎙 دورك: ردّد الآية، أنا في انتظارك…${s0.repAyah>1?` (مرة ${arNum(s0.cyc)} من ${arNum(s0.repAyah)})`:''}`);if(navigator.vibrate)navigator.vibrate(60);
       const r=await new Promise(res=>{S.waitRes=res;startRec();});
       if(!alive())return;clearTimeout(S.judgeT);S.ek++;S.busy=false;S.waitRes=null;S.waitAyah=null;stopRec();stopAudio();hideErr();
@@ -2995,7 +3008,9 @@ function zkInit(){if(ZK)return zkDraw();const co=(store.get('city',null)||{}).co
 initSurahs().then(()=>{renderMarks();if($('#cUnit').value==='surah')fillStart($('#cNum'),'surah',+$('#cNum').value||1);renderIndex();document.body.classList.add('onmushaf');
   posOpen();if(new URLSearchParams(location.search).has('wird')){history.replaceState(null,'',location.pathname);rmOpen();}else rmTick();const q=new URLSearchParams(location.search);if(q.has('stats'))cnShow();else if(q.has('rec'))showTab('rec');else if(q.has('sheikh'))skOpen();else if(q.has('install'))inOpen();});
 renderWirdPrompt();
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // وصل إصدار جديد في أول الفتح والمستخدم لم يبدأ شيئًا: نعرضه فورًا بدل انتظار الفتح التالي
+  let used=false;addEventListener('pointerdown',()=>used=true,{once:true,capture:true});let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!used&&!rl&&performance.now()<40000){rl=true;location.reload();}});}
 </script>
 </body>
 </html>
